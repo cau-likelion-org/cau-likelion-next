@@ -5,7 +5,7 @@ import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
-import EditButton from '@mypage/admin/component/EditButton';
+import EditButton from '@mypage/admin/EditButton';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 

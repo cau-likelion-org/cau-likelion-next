@@ -10,7 +10,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import Button from '@common/button/Button';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
-import EditButton from '@mypage/admin/component/EditButton';
+import EditButton from '@mypage/admin/EditButton';
 import Alert from '@common/alert/Alert';
 import { IcSearch } from '@assets/svg';
 import { NUMERIC_ONLY_REGEX, ROLE_LABEL } from '@utils/constant';
