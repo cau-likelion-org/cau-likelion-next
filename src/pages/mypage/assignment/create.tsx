@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
-import AssignmentCreateForm from '@mypage/component/assignment/AssignmentCreateForm';
+import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
 import { AssignmentCreateRequest, createAssignments } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
 import useTokenStore from 'src/store/useTokenStore';

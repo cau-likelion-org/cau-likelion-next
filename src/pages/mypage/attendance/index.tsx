@@ -11,11 +11,11 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
-import PartAttendanceTable from '@mypage/component/attendance/PartAttendanceTable';
+import PartAttendanceTable from '@mypage/attendance/PartAttendanceTable';
 import WeeklyAttendanceCard, {
   WeeklyAttendanceRecord,
   WeeklyAttendanceStatus,
-} from '@mypage/component/attendance/WeeklyAttendanceCard';
+} from '@mypage/attendance/WeeklyAttendanceCard';
 import { getGenerations } from 'src/apis/account';
 import {
   AttendanceStatus,

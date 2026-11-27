@@ -12,8 +12,8 @@ import EmptyState from '@common/emptyState/EmptyState';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import MyPageShell from '@mypage/component/MyPageShell';
 import TextSelect from '@common/select/TextSelect';
-import StaffAssignmentCard from '@mypage/component/assignment/StaffAssignmentCard';
-import WeeklyAssignmentCard, { WeeklyAssignmentGroup } from '@mypage/component/assignment/WeeklyAssignmentCard';
+import StaffAssignmentCard from '@mypage/assignment/StaffAssignmentCard';
+import WeeklyAssignmentCard, { WeeklyAssignmentGroup } from '@mypage/assignment/WeeklyAssignmentCard';
 import { getGenerations } from 'src/apis/account';
 import {
   AssignmentSummary,
