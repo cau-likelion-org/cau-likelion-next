@@ -8,7 +8,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import PageHeader from '@common/pageHeader/PageHeader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import LoginButton from 'src/components/login/component/LoginButton';
+import LoginButton from 'src/components/login/LoginButton';
 import useAuthRedirect from 'src/hooks/useAuthRedirect';
 import useTokenStore from 'src/store/useTokenStore';
 import { googleLogin } from 'src/apis/account';
