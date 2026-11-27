@@ -15,7 +15,7 @@ import { toDateString } from '@utils/date';
 import { Label } from '@utils/constant/color';
 import { track } from 'src/lib/amplitude';
 
-import BlogCard from './component/BlogCard';
+import BlogCard from './BlogCard';
 import { containerCss, media } from '@utils/constant/breakpoint';
 
 const ALL_OPTION = '전체';

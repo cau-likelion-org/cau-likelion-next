@@ -32,15 +32,15 @@ import { containerCss, media } from '@utils/constant/breakpoint';
 import useUserProfile from 'src/apis/useUserProfile';
 
 // 모달 9종은 열렸을 때만 렌더되므로, 갤러리 페이지 첫 로드 번들에서 빼고 여는 시점에 받는다
-const HistoryDetailModal = dynamic(() => import('./component/history/HistoryDetailModal'), { ssr: false });
-const HistoryEditModal = dynamic(() => import('./component/history/HistoryEditModal'), { ssr: false });
-const HistoryUploadModal = dynamic(() => import('./component/history/HistoryUploadModal'), { ssr: false });
-const ProjectDetailModal = dynamic(() => import('./component/project/ProjectDetailModal'), { ssr: false });
-const ProjectEditModal = dynamic(() => import('./component/project/ProjectEditModal'), { ssr: false });
-const ProjectUploadModal = dynamic(() => import('./component/project/ProjectUploadModal'), { ssr: false });
-const SessionDetailModal = dynamic(() => import('./component/session/SessionDetailModal'), { ssr: false });
-const SessionEditModal = dynamic(() => import('./component/session/SessionEditModal'), { ssr: false });
-const SessionUploadModal = dynamic(() => import('./component/session/SessionUploadModal'), { ssr: false });
+const HistoryDetailModal = dynamic(() => import('./history/HistoryDetailModal'), { ssr: false });
+const HistoryEditModal = dynamic(() => import('./history/HistoryEditModal'), { ssr: false });
+const HistoryUploadModal = dynamic(() => import('./history/HistoryUploadModal'), { ssr: false });
+const ProjectDetailModal = dynamic(() => import('./project/ProjectDetailModal'), { ssr: false });
+const ProjectEditModal = dynamic(() => import('./project/ProjectEditModal'), { ssr: false });
+const ProjectUploadModal = dynamic(() => import('./project/ProjectUploadModal'), { ssr: false });
+const SessionDetailModal = dynamic(() => import('./session/SessionDetailModal'), { ssr: false });
+const SessionEditModal = dynamic(() => import('./session/SessionEditModal'), { ssr: false });
+const SessionUploadModal = dynamic(() => import('./session/SessionUploadModal'), { ssr: false });
 
 type GalleryTabKey = 'session' | 'project' | 'gallery';
 
