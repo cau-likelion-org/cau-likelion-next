@@ -5,7 +5,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/component/AdminEditLayout';
 import LinearLoading from '@common/loading/LinearLoading';
 import TalentSection, { TalentItem, isTalentItemsInvalid } from '@mypage/admin/about/TalentSection';

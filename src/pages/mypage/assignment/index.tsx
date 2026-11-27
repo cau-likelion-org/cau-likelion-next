@@ -10,7 +10,7 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import TextSelect from '@common/select/TextSelect';
 import StaffAssignmentCard from '@mypage/assignment/StaffAssignmentCard';
 import WeeklyAssignmentCard, { WeeklyAssignmentGroup } from '@mypage/assignment/WeeklyAssignmentCard';

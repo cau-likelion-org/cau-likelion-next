@@ -6,7 +6,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import { APPLICANT_GENERATIONS } from '@mypage/recruit/applicantMock';
 import DistributionPieChart from '@mypage/recruit/dashboard/DistributionPieChart';
 import MajorRanking from '@mypage/recruit/dashboard/MajorRanking';

@@ -1,4 +1,4 @@
-import { FaqItem } from '@mypage/component/FaqCardList';
+import { FaqItem } from '@mypage/FaqCardList';
 
 export interface RecruitGenerationSetting {
   generation: string;

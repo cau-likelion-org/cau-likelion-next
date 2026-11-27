@@ -5,7 +5,7 @@ import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Switch from '@common/switch/Switch';
 import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
-import RemoveCardButton from '@mypage/component/RemoveCardButton';
+import RemoveCardButton from '@mypage/RemoveCardButton';
 import { createId } from '@utils/listSync';
 import { IcCircleClose, IcHandleDesktop, IcPlus } from '@assets/svg';
 import useDragReorder from 'src/hooks/useDragReorder';

@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import Button from '@common/button/Button';
 import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
-import RemoveCardButton from '@mypage/component/RemoveCardButton';
+import RemoveCardButton from '@mypage/RemoveCardButton';
 import { IcAdd, IcCircleClose, IcLink, IcSearch } from '@assets/svg';
 import useListItems from 'src/hooks/useListItems';
 import { BlogCategory } from 'src/apis/blog';

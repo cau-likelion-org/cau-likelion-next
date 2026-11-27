@@ -10,7 +10,7 @@ import TextSelect from '@common/select/TextSelect';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import { APPLICANT_GENERATIONS } from '@mypage/recruit/applicantMock';
 import ScreeningStageView from '@mypage/recruit/results/ScreeningStageView';
 import { ScreeningStage, getScreeningData } from '@mypage/recruit/results/resultMock';

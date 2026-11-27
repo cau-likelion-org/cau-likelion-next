@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ProfileCard from '@mypage/home/ProfileCard';
 import AttendanceCheckCard from '@mypage/home/AttendanceCheckCard';

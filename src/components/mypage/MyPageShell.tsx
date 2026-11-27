@@ -3,7 +3,7 @@ import { Router } from 'next/router';
 import styled from 'styled-components';
 
 import LogoutButton from '@common/header/LogoutButton';
-import Sidebar, { PATHNAME_TO_ACTIVE, SidebarActive } from '@mypage/component/Sidebar';
+import Sidebar, { PATHNAME_TO_ACTIVE, SidebarActive } from '@mypage/Sidebar';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcChevronRight } from '@assets/svg';
