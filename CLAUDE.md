@@ -129,7 +129,7 @@ src/
 - `component/` 같은 중간 층은 만들지 않는다
 - 다른 기능 폴더의 파일을 가져다 써야 하면, 그 파일을 `common`으로 옮기는 것부터 검토한다
 
-**import alias**: 단일 `@/`가 아니라 **기능별로 세분화된 alias**를 사용합니다: `@common`, `@home`, `@about`, `@gallery`, `@blog`, `@project`, `@signup`, `@login`, `@mypage`, `@pages`, `@styles`, `@utils`, `@@types`, `@image`, `@assets`.
+**import alias**: 단일 `@/`가 아니라 **기능별로 세분화된 alias**를 사용합니다: `@common`, `@home`, `@about`, `@gallery`, `@blog`, `@project`, `@signup`, `@login`, `@mypage`, `@styles`, `@utils`, `@@types`, `@image`, `@assets`.
 alias는 `tsconfig.json`의 `paths`와 `next.config.js`의 webpack `resolve.alias` **두 곳에 동일하게** 등록되어 있으므로, alias를 추가/변경할 때는 두 파일을 함께 수정합니다.
 
 ```ts
