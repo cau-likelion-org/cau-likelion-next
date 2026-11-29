@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import FaqCardList, { FaqItem } from '@mypage/component/FaqCardList';
+import FaqCardList, { FaqItem } from '@mypage/FaqCardList';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 

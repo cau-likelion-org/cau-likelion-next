@@ -9,7 +9,7 @@ import { Black } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import TalentListBlock from './component/TalentListBlock';
+import TalentListBlock from './TalentListBlock';
 
 // 인재상 관리에서 한 파트당 한 건으로 저장하고, 줄바꿈으로 구분한 문장을 목록으로 노출
 const toItems = (content: string) =>

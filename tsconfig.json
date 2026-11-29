@@ -26,7 +26,6 @@
       "@login/*": ["src/components/login/*"],
       "@mypage/*": ["src/components/mypage/*"],
       "@recruit/*": ["src/components/recruit/*"],
-      "@pages/*": ["src/pages/*"],
       "@styles/*": ["src/styles/*"],
       "@@types/*": ["src/types/*"],
       "@utils/*": ["src/utils/*"],

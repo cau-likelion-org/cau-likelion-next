@@ -5,7 +5,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import ApplicantListSection from '@mypage/recruit/ApplicantListSection';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import { canManageRecruit } from '@utils/role';

@@ -11,8 +11,8 @@ import { getCurriculums } from 'src/apis/curriculum';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import CurriculumInfoCard from './component/CurriculumInfoCard';
-import WeekAccordion from './component/WeekAccordion';
+import CurriculumInfoCard from './CurriculumInfoCard';
+import WeekAccordion from './WeekAccordion';
 import { media } from '@utils/constant/breakpoint';
 
 const CurriculumSection = () => {

@@ -14,7 +14,7 @@ import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { MOBILE } from '@home/common/responsive';
 
-import ProjectCard from './component/ProjectCard';
+import ProjectCard from './ProjectCard';
 
 // Swiper loop 모드가 매끄럽게 돌려면 실제 슬라이드가 slidesPerView의 2배 정도는 있어야 해서
 // 받아온 프로젝트를 반복시켜 채운다. 노출 프로젝트가 2~3개처럼 적으면 고정 3배로도 부족해

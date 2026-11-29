@@ -2,7 +2,7 @@ import { ReactElement, useState } from 'react';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
-import MyPageShell from '@mypage/component/MyPageShell';
+import MyPageShell from '@mypage/MyPageShell';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';

@@ -6,8 +6,8 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import MyPageShell from '@mypage/component/MyPageShell';
-import AdminEditLayout from '@mypage/admin/component/AdminEditLayout';
+import MyPageShell from '@mypage/MyPageShell';
+import AdminEditLayout from '@mypage/admin/AdminEditLayout';
 import CircularLoading from '@common/loading/CircularLoading';
 import BlogSection, {
   BlogItem,

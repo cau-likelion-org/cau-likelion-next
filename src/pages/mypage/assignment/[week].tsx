@@ -11,7 +11,7 @@ import { ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
 import AssignmentSubmitCard, {
   AssignmentSubmitItem,
   AssignmentSubmitValue,
-} from '@mypage/component/assignment/AssignmentSubmitCard';
+} from '@mypage/assignment/AssignmentSubmitCard';
 import {
   MyAssignmentHistoryWeekGroup,
   canSubmitAssignment,

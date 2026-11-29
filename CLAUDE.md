@@ -120,7 +120,18 @@ src/
 └── types/               # 전역 타입 정의
 ```
 
-**import alias**: 단일 `@/`가 아니라 **기능별로 세분화된 alias**를 사용합니다: `@common`, `@home`, `@about`, `@gallery`, `@blog`, `@project`, `@signup`, `@login`, `@mypage`, `@pages`, `@styles`, `@utils`, `@@types`, `@image`, `@assets`.
+**`src/components` 폴더 규칙**: 폴더는 페이지(라우트)를 따른다.
+
+- `common/<컴포넌트명>/`: 여러 기능에서 함께 쓰는 공용 UI
+- `<기능>/`: 그 기능의 여러 페이지에서 함께 쓰는 부품 (예: `mypage/MyPageShell.tsx`)
+- `<기능>/<하위 페이지>/`: 한 페이지에서만 쓰는 부품. `src/pages`의 하위 경로와 같은 이름을 쓴다 (예: `pages/mypage/attendance` → `components/mypage/attendance/`)
+- 한 페이지가 여러 섹션으로 나뉘면 섹션별 폴더에 섹션과 그 부품을 함께 둔다 (예: `home/main/`, `about/curriculum/`)
+- `component/` 같은 중간 층은 만들지 않는다
+- 다른 기능 폴더의 파일을 가져다 써야 하면, 그 파일을 `common`으로 옮기는 것부터 검토한다
+
+**`src/pages` 파일 규칙**: 하위 경로가 없으면 파일 하나(`about.tsx`), 하위 경로가 있으면 폴더 + `index.tsx`(`signup/index.tsx`, `signup/success.tsx`)로 둔다.
+
+**import alias**: 단일 `@/`가 아니라 **기능별로 세분화된 alias**를 사용합니다: `@common`, `@home`, `@about`, `@gallery`, `@blog`, `@project`, `@signup`, `@login`, `@mypage`, `@styles`, `@utils`, `@@types`, `@image`, `@assets`.
 alias는 `tsconfig.json`의 `paths`와 `next.config.js`의 webpack `resolve.alias` **두 곳에 동일하게** 등록되어 있으므로, alias를 추가/변경할 때는 두 파일을 함께 수정합니다.
 
 ```ts

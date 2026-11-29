@@ -8,7 +8,7 @@ import LoadingArea from '@common/loading/LoadingArea';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import CircularLoading from '@common/loading/CircularLoading';
 import Button from '@common/button/Button';
-import EditButton from '@mypage/admin/component/EditButton';
+import EditButton from '@mypage/admin/EditButton';
 import { IcCaretDown, IcCaretUp, IcPlus } from '@assets/svg';
 import { getServerMessage } from '@utils/index';
 import { isEmailFormatInvalid, isUnfilled } from '@utils/validation';

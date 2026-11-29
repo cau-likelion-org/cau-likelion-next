@@ -5,7 +5,7 @@ import Button from '@common/button/Button';
 import ContentBadge from '@common/badge/ContentBadge';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import Switch from '@common/switch/Switch';
-import FaqCardList, { isFaqItemInvalid } from '@mypage/component/FaqCardList';
+import FaqCardList, { isFaqItemInvalid } from '@mypage/FaqCardList';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
