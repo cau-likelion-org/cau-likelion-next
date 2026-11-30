@@ -4,7 +4,6 @@ import {
   formatPhoneNumber,
   getPasswordError,
   isEmailFormatInvalid,
-  isNameFormatInvalid,
   isPhoneFormatInvalid,
   isUnfilled,
 } from './validation';
@@ -31,23 +30,6 @@ describe('isEmailFormatInvalid', () => {
   it('비어 있는 값은 형식 오류로 보지 않는다', () => {
     expect(isEmailFormatInvalid('')).toBe(false);
     expect(isEmailFormatInvalid('   ')).toBe(false);
-  });
-});
-
-describe('isNameFormatInvalid', () => {
-  it('한글·영문 2~20자는 통과시킨다', () => {
-    expect(isNameFormatInvalid('홍길동')).toBe(false);
-    expect(isNameFormatInvalid('Gil Dong')).toBe(false);
-  });
-
-  it('한 글자이거나 숫자·특수문자가 섞이면 잘못된 것으로 본다', () => {
-    expect(isNameFormatInvalid('홍')).toBe(true);
-    expect(isNameFormatInvalid('홍길동1')).toBe(true);
-    expect(isNameFormatInvalid('홍길동!')).toBe(true);
-  });
-
-  it('비어 있는 값은 형식 오류로 보지 않는다', () => {
-    expect(isNameFormatInvalid('')).toBe(false);
   });
 });
 

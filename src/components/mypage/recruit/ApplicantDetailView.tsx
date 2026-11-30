@@ -32,18 +32,14 @@ import { getServerErrorCode } from '@utils/index';
 import { toDateTimeLabel } from '@utils/date';
 import { formatInterviewTimes } from '@utils/interviewTimes';
 import { parseKstDateTime } from '@utils/recruitNotice';
-import {
-  formatPhoneNumber,
-  isEmailFormatInvalid,
-  isNameFormatInvalid,
-  isPhoneFormatInvalid,
-  isUnfilled,
-} from '@utils/validation';
+import { formatPhoneNumber, isEmailFormatInvalid, isPhoneFormatInvalid, isUnfilled } from '@utils/validation';
+import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 const LIST_PATH = '/mypage/recruit/applicants';
 
+const PHONE_FORMAT_MESSAGE = '010-0000-0000 형식으로 입력해 주세요.';
 const DUPLICATE_EMAIL_MESSAGE = '이미 다른 지원자가 사용 중인 이메일입니다.';
 
 interface ApplicantFile {
@@ -190,21 +186,20 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
     viewMutation.mutate({ file, tab });
   };
 
+  const emailError =
+    isUnfilled(contact.email) || isEmailFormatInvalid(contact.email)
+      ? EMAIL_FORMAT_MESSAGE
+      : contact.email === duplicatedEmail
+        ? DUPLICATE_EMAIL_MESSAGE
+        : undefined;
   const contactErrors = {
-    name:
-      isUnfilled(contact.name) || isNameFormatInvalid(contact.name)
-        ? '한글 또는 영문 2~20자로 입력해 주세요.'
+    name: isUnfilled(contact.name) ? REQUIRED_FIELD_MESSAGE : undefined,
+    phone: isUnfilled(contact.phone)
+      ? REQUIRED_FIELD_MESSAGE
+      : isPhoneFormatInvalid(contact.phone)
+        ? PHONE_FORMAT_MESSAGE
         : undefined,
-    phone:
-      isUnfilled(contact.phone) || isPhoneFormatInvalid(contact.phone)
-        ? '010-0000-0000 형식으로 입력해 주세요.'
-        : undefined,
-    email:
-      isUnfilled(contact.email) || isEmailFormatInvalid(contact.email)
-        ? EMAIL_FORMAT_MESSAGE
-        : contact.email === duplicatedEmail
-          ? DUPLICATE_EMAIL_MESSAGE
-          : undefined,
+    email: emailError,
   };
 
   const saveContact = () => {
@@ -227,6 +222,7 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
         value={contact[key]}
         status={showErrors && contactErrors[key] ? 'negative' : 'normal'}
         description={showErrors ? contactErrors[key] : undefined}
+        maxLength={key === 'name' ? 10 : undefined}
         onChange={(event) =>
           setContact((prev) => ({
             ...prev,

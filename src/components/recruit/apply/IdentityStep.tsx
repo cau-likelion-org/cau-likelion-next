@@ -13,13 +13,7 @@ import EmailVerificationField from '@recruit/EmailVerificationField';
 import PasswordFields, { isPasswordFieldsValid } from '@recruit/PasswordFields';
 import { ApplicantProfile, signupApplicant } from 'src/apis/recruitment';
 import { getServerErrorCode } from '@utils/index';
-import {
-  formatPhoneNumber,
-  isEmailFormatInvalid,
-  isNameFormatInvalid,
-  isPhoneFormatInvalid,
-  isUnfilled,
-} from '@utils/validation';
+import { formatPhoneNumber, isEmailFormatInvalid, isPhoneFormatInvalid, isUnfilled } from '@utils/validation';
 import { Label } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -78,13 +72,11 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
 
   const touch = (key: FieldKey) => setTouched((prev) => ({ ...prev, [key]: true }));
 
-  const nameError = touched.name && isNameFormatInvalid(name) ? '한글 또는 영문 2~20자로 입력해 주세요.' : undefined;
   const phoneError = touched.phone && isPhoneFormatInvalid(phone) ? '010-0000-0000 형식으로 입력해 주세요.' : undefined;
   const emailError = touched.email && isEmailFormatInvalid(email) ? EMAIL_FORMAT_MESSAGE : undefined;
 
   const canProceed =
     !isUnfilled(name) &&
-    !isNameFormatInvalid(name) &&
     !isUnfilled(phone) &&
     !isPhoneFormatInvalid(phone) &&
     !!verificationToken &&
@@ -98,11 +90,9 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           heading="이름"
           required
           placeholder="홍길동"
-          maxLength={20}
+          maxLength={10}
           autoComplete="name"
           value={name}
-          status={nameError ? 'negative' : 'normal'}
-          description={nameError}
           onChange={(event) => setName(event.target.value)}
           onBlur={() => touch('name')}
         />
@@ -154,7 +144,14 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           onCancel={() => setDialog(null)}
           onConfirm={() =>
             verificationToken &&
-            createAccountMutation.mutate({ name, phone, email, password, privacyAgreed: isAgreed, verificationToken })
+            createAccountMutation.mutate({
+              name: name.trim(),
+              phone,
+              email,
+              password,
+              privacyAgreed: isAgreed,
+              verificationToken,
+            })
           }
         />
       )}
