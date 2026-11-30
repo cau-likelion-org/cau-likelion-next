@@ -50,14 +50,7 @@ export const RECRUIT_NOTICE_SETTING_MOCK: RecruitNoticeSetting = {
     { key: 'finalResult', title: '최종 결과 발표', fields: [emptyField('at', '일시')], isVisible: true },
     { key: 'orientation', title: '오티', fields: [emptyField('at', '일시')], isVisible: true },
   ],
-  faqs: [
-    {
-      id: '1',
-      question: 'Q. 모집은 언제 이뤄지나요?',
-      answer: '보통 12월에 리크루팅 모집을 시작하고 2월에 최종 발표합니다.',
-    },
-    { id: '2', question: '', answer: '' },
-  ],
+  faqs: [{ id: '1', question: '', answer: '' }],
 };
 
 export interface RecruitInterviewSetting {
