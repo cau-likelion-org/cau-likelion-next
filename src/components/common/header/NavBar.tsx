@@ -7,7 +7,6 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import useTokenStore from 'src/store/useTokenStore';
-import { useRecruitMenuClick } from 'src/apis/useRecruitInfo';
 import LikelionCAULogo from 'src/assets/svg/logo/logo-likelion-chungang.svg';
 import { track, getDeviceType, markNextAction } from 'src/lib/amplitude';
 
@@ -32,7 +31,6 @@ const NavBar = () => {
   const { access: tokenState } = useTokenStore((state) => state.token);
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
   const isLogin = hasHydrated && !!tokenState;
-  const clickRecruitMenu = useRecruitMenuClick();
   const [isScrolled, setIsScrolled] = useState(false);
 
   const trackTabClick = (tabName: string, isExternal: boolean) => {
@@ -47,7 +45,7 @@ const NavBar = () => {
   const handleRecruitClick = () => {
     trackTabClick(RECRUIT_MENU_TITLE, false);
     markNextAction();
-    clickRecruitMenu();
+    router.push('/recruit');
   };
 
   useEffect(() => {

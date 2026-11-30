@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-type RecruitModalStep = 'closed' | 'closedAlert' | 'notify';
+type RecruitModalStep = 'closed' | 'notify';
 type RecruitToastVariant = 'positive' | 'negative';
 
 interface RecruitToast {
@@ -11,7 +11,6 @@ interface RecruitToast {
 interface RecruitModalStore {
   step: RecruitModalStep;
   toast: RecruitToast | null;
-  openClosedAlert: () => void;
   openNotifyModal: () => void;
   close: () => void;
   closeWithToast: (variant: RecruitToastVariant, message: string) => void;
@@ -21,7 +20,6 @@ interface RecruitModalStore {
 const useRecruitModalStore = create<RecruitModalStore>((set) => ({
   step: 'closed',
   toast: null,
-  openClosedAlert: () => set({ step: 'closedAlert' }),
   openNotifyModal: () => set({ step: 'notify' }),
   close: () => set({ step: 'closed' }),
   // 신청 결과 토스트는 모달이 닫힌 뒤 랜딩 화면 위에 떠야 해서, 모달을 닫음과 동시에 예약한다

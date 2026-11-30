@@ -13,7 +13,6 @@ import { BackgroundColor, Black, Line } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useUserProfile from 'src/apis/useUserProfile';
-import { useRecruitMenuClick } from 'src/apis/useRecruitInfo';
 
 const SITE_MENU = [
   { title: '소개', routing: '/about' },
@@ -37,16 +36,10 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
   const isLogin = hasHydrated && !!access;
 
-  const clickRecruitMenu = useRecruitMenuClick();
-
   const { data: userProfile } = useUserProfile({ enabled: hasHydrated });
 
   const handleNavigate = (routing: string) => {
     onClose?.();
-    if (routing === '#') {
-      clickRecruitMenu();
-      return;
-    }
     router.push(routing);
   };
 
@@ -101,7 +94,7 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
                 onClick={() => {
                   trackTabClick(item.title);
                   markNextAction();
-                  handleNavigate(item.routing);
+                  handleNavigate('/recruit');
                 }}
               >
                 {item.title}
