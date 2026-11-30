@@ -10,15 +10,15 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import { createId } from '@utils/listSync';
 import { IcPlus } from '@assets/svg';
+import { getCurrentRoundNotice, getPartQuestions } from 'src/apis/recruitment';
 import {
+  ROUND_PARTS_QUERY_KEY,
   createQuestion,
   deleteQuestion,
-  getCurrentRoundNotice,
-  getPartQuestions,
   getRoundParts,
   reorderQuestions,
   updateQuestion as saveQuestion,
-} from 'src/apis/recruitment';
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
@@ -237,7 +237,7 @@ const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   const [formKey, setFormKey] = useState(0);
-  const roundPartsQuery = useQuery({ queryKey: ['recruitRoundParts'], queryFn: () => getRoundParts(tokenState) });
+  const roundPartsQuery = useQuery({ queryKey: ROUND_PARTS_QUERY_KEY, queryFn: () => getRoundParts(tokenState) });
   const noticeQuery = useQuery({ queryKey: ['recruitNotice'], queryFn: getCurrentRoundNotice });
   // 정원을 등록한 파트만 문항을 둘 수 있다
   const parts = excludeCommonPart(

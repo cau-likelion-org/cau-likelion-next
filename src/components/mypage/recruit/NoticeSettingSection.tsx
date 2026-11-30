@@ -10,14 +10,13 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import Switch from '@common/switch/Switch';
 import FaqCardList, { isFaqItemInvalid } from '@mypage/FaqCardList';
+import { RoundNoticeResponse, getCurrentRoundNotice } from 'src/apis/recruitment';
 import {
   RoundNoticeDateKey,
   RoundNoticeRequest,
-  RoundNoticeResponse,
   createRoundNotice,
-  getCurrentRoundNotice,
   updateRoundNotice,
-} from 'src/apis/recruitment';
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';

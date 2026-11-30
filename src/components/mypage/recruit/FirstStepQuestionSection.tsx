@@ -10,7 +10,11 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid from '@recruit/InterviewTimeGrid';
 import { IcLineHorizontal } from '@assets/svg';
-import { InterviewTimeSettingResponse, getInterviewTimeSetting, saveInterviewTimeSetting } from 'src/apis/recruitment';
+import {
+  InterviewTimeSettingResponse,
+  getInterviewTimeSetting,
+  saveInterviewTimeSetting,
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';

@@ -9,7 +9,12 @@ import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
-import { ApplicantSummaryResponse, getApplicants, getRoundParts } from 'src/apis/recruitment';
+import {
+  ApplicantSummaryResponse,
+  ROUND_PARTS_QUERY_KEY,
+  getApplicants,
+  getRoundParts,
+} from 'src/apis/recruitmentAdmin';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadCsv } from '@utils/csv';
@@ -19,7 +24,6 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { buildApplicantCsvRows } from './applicantCsv';
 import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from './applicantMock';
 import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from './applicantStatus';
-import { ROUND_PARTS_QUERY_KEY } from './GenerationSettingSection';
 import { RECRUIT_INTERVIEW_SETTING_MOCK } from './mock';
 import StatCounts from './StatCounts';
 import useApplicantFilter, { ALL } from './useApplicantFilter';

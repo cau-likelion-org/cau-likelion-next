@@ -18,15 +18,13 @@ import InfoList from '@recruit/InfoList';
 import ApplyFieldHeading from '@recruit/apply/ApplyFieldHeading';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
 import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
+import { FormOptionItem, getApplyFormOptions, getPartQuestions } from 'src/apis/recruitment';
 import {
   ApplicantDetailResponse,
   ApplicantSummaryResponse,
-  FormOptionItem,
   deleteApplicant,
-  getApplyFormOptions,
-  getPartQuestions,
   updateApplicantProfile,
-} from 'src/apis/recruitment';
+} from 'src/apis/recruitmentAdmin';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';

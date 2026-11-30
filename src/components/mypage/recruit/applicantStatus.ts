@@ -1,4 +1,4 @@
-import { ApplicantSubmitStatus, ApplicationResult } from 'src/apis/recruitment';
+import { ApplicantSubmitStatus, ApplicationResult } from 'src/apis/recruitmentAdmin';
 
 export const SUBMIT_STATUS_LABEL: Record<ApplicantSubmitStatus, string> = {
   IN_PROGRESS: '작성 중',

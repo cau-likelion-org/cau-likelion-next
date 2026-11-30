@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextSelect from '@common/select/TextSelect';
 import TextButton from '@common/textButton/TextButton';
-import { DepartmentRate } from 'src/apis/recruitment';
+import { DepartmentRate } from 'src/apis/recruitmentAdmin';
 import { IcChevronRight } from '@assets/svg';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';

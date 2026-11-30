@@ -1,5 +1,6 @@
 import { RecruitQuestion } from '@mypage/recruit/mock';
-import { QuestionResponse, QuestionSaveRequest } from 'src/apis/recruitment';
+import { QuestionResponse } from 'src/apis/recruitment';
+import { QuestionSaveRequest } from 'src/apis/recruitmentAdmin';
 
 const CHOICE_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'];
 

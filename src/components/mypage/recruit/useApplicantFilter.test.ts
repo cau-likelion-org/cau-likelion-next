@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ApplicantSummaryResponse } from 'src/apis/recruitment';
+import { ApplicantSummaryResponse } from 'src/apis/recruitmentAdmin';
 
 import { SUBMIT_STATUS_LABEL } from './applicantStatus';
 import useApplicantFilter from './useApplicantFilter';

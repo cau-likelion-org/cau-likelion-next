@@ -7,7 +7,13 @@ import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
-import { RoundPartsResponse, createRoundParts, getRoundParts, updateRoundParts } from 'src/apis/recruitment';
+import {
+  ROUND_PARTS_QUERY_KEY,
+  RoundPartsResponse,
+  createRoundParts,
+  getRoundParts,
+  updateRoundParts,
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
@@ -15,8 +21,6 @@ import { excludeCommonPart } from '@utils/index';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-
-export const ROUND_PARTS_QUERY_KEY = ['recruitRoundParts'];
 
 export interface GenerationSettingSectionProps {
   onSaved: (isUpdate: boolean) => void;

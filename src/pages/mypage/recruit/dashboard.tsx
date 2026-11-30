@@ -12,7 +12,7 @@ import MajorRanking from '@mypage/recruit/dashboard/MajorRanking';
 import ReferralBarChart from '@mypage/recruit/dashboard/ReferralBarChart';
 import SubmissionTrendChart from '@mypage/recruit/dashboard/SubmissionTrendChart';
 import { IcCaretDown } from '@assets/svg';
-import { getDashboard, getRounds } from 'src/apis/recruitment';
+import { getDashboard, getRounds } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { canManageRecruit } from '@utils/role';
