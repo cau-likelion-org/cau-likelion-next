@@ -1,16 +1,9 @@
 // 지원서 작성 API 연동 전까지 사용하는 목업
 import { RecruitQuestion } from '@mypage/recruit/mock';
 
-// 학번 중복 확인용: 이 학번으로 [다음]을 누르면 이미 지원 내역이 있다고 응답한다
-const MOCK_DUPLICATE_STUDENT_ID = '20240000';
 export const MOCK_APPLY_END_AT = '2027-03-09T23:59:59+09:00';
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, 300));
-
-export const checkStudentIdDuplicate = async (studentId: string) => {
-  await delay();
-  return studentId === MOCK_DUPLICATE_STUDENT_ID;
-};
 
 // 업로드 실패 확인용: 파일 이름에 fail이 들어가면 실패로 응답한다
 export const uploadApplyFile = async (file: File) => {

@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Alert from '@common/alert/Alert';
 import Button from '@common/button/Button';
+import EmptyState from '@common/emptyState/EmptyState';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
-import InterviewTimeGrid, { getInterviewSlotKeys } from '@recruit/InterviewTimeGrid';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
+import InterviewTimeGrid, { InterviewSchedule } from '@recruit/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
-import { RECRUIT_INTERVIEW_SETTING_MOCK } from '@mypage/recruit/mock';
-import { ApplicantProfile } from 'src/apis/recruitment';
+import { ApplicantProfile, checkStudentNumber, getApplyFormOptions, getInterviewTimes } from 'src/apis/recruitment';
 import { ApplyBasicDraft } from '@utils/applyDraft';
+import { toInterviewSchedule } from '@utils/interviewTimes';
 import { isUnfilled } from '@utils/validation';
 import { Label } from '@utils/constant/color';
 
@@ -20,14 +23,7 @@ import ApplyFileField from './ApplyFileField';
 import ApplySelect from './ApplySelect';
 import PortalExampleLink from './PortalExampleLink';
 import { applyFieldHeadingCss } from './applyFieldStyle';
-import {
-  ENROLLMENT_STATUS_OPTIONS,
-  GRADE_OPTIONS,
-  MIN_INTERVIEW_SLOTS,
-  PART_OPTIONS_MOCK,
-  REFERRAL_OPTIONS,
-  checkStudentIdDuplicate,
-} from './mock';
+import { MIN_INTERVIEW_SLOTS } from './mock';
 import { FORMAT_MESSAGE, REQUIRED_MESSAGE, toFieldStatus } from './validation';
 
 const STUDENT_ID_LENGTH = 8;
@@ -47,6 +43,7 @@ const pickOption = (value: string | undefined, options: string[]) => (value && o
 
 export interface BasicInfoStepProps {
   applicant: ApplicantProfile;
+  accessToken: string;
   // 2단계에 작성한 내용이 있으면 파트를 바꿀 때 초기화 확인을 받는다
   hasPartAnswers: boolean;
   initialValues?: ApplyBasicDraft;
@@ -55,32 +52,43 @@ export interface BasicInfoStepProps {
   onNext: (part: string) => void;
 }
 
-const BasicInfoStep = ({
+interface BasicInfoFormProps extends BasicInfoStepProps {
+  options: Record<'grades' | 'enrollments' | 'sources' | 'parts', string[]>;
+  interviewSchedule: InterviewSchedule;
+  // 서버에 등록된 면접 칸만 고를 수 있다
+  interviewSlotIds: Record<string, number>;
+}
+
+const BasicInfoForm = ({
   applicant,
+  accessToken,
   hasPartAnswers,
   initialValues,
   onPartReset,
   onValuesChange,
   onNext,
-}: BasicInfoStepProps) => {
+  options,
+  interviewSchedule,
+  interviewSlotIds,
+}: BasicInfoFormProps) => {
   const [studentId, setStudentId] = useState(initialValues?.studentId ?? '');
   const [isStudentIdTouched, setIsStudentIdTouched] = useState(false);
   const [duplicateStudentId, setDuplicateStudentId] = useState<string>();
+  const [checkFailedStudentId, setCheckFailedStudentId] = useState<string>();
   const [major, setMajor] = useState(initialValues?.major ?? '');
-  const [grade, setGrade] = useState(() => pickOption(initialValues?.grade, GRADE_OPTIONS));
+  const [grade, setGrade] = useState(() => pickOption(initialValues?.grade, options.grades));
   const [semester, setSemester] = useState(initialValues?.semester ?? '');
   const [enrollmentStatus, setEnrollmentStatus] = useState(() =>
-    pickOption(initialValues?.enrollmentStatus, ENROLLMENT_STATUS_OPTIONS),
+    pickOption(initialValues?.enrollmentStatus, options.enrollments),
   );
   const [portalImage, setPortalImage] = useState<File | null>(null);
   const [portalImageError, setPortalImageError] = useState<string>();
-  const [referral, setReferral] = useState(() => pickOption(initialValues?.referral, REFERRAL_OPTIONS));
-  const [part, setPart] = useState(() => pickOption(initialValues?.part, PART_OPTIONS_MOCK));
+  const [referral, setReferral] = useState(() => pickOption(initialValues?.referral, options.sources));
+  const [part, setPart] = useState(() => pickOption(initialValues?.part, options.parts));
   const [pendingPart, setPendingPart] = useState<string>();
-  const [interviewSlots, setInterviewSlots] = useState<string[]>(() => {
-    const availableSlots = getInterviewSlotKeys(RECRUIT_INTERVIEW_SETTING_MOCK);
-    return (initialValues?.interviewSlots ?? []).filter((slot) => availableSlots.includes(slot));
-  });
+  const [interviewSlots, setInterviewSlots] = useState<string[]>(() =>
+    (initialValues?.interviewSlots ?? []).filter((slot) => slot in interviewSlotIds),
+  );
 
   useEffect(() => {
     onValuesChange(
@@ -108,6 +116,7 @@ const BasicInfoStep = ({
     if (isUnfilled(studentId)) return requiredError(true);
     if ((isStudentIdTouched || showErrors) && studentId.length !== STUDENT_ID_LENGTH) return FORMAT_MESSAGE;
     if (studentId === duplicateStudentId) return '이미 지원 내역이 있는 학번입니다.';
+    if (studentId === checkFailedStudentId) return '학번 인증에 실패했습니다. 다시 시도해 주세요.';
     return undefined;
   };
 
@@ -124,11 +133,17 @@ const BasicInfoStep = ({
   };
 
   const duplicateCheckMutation = useMutation({
-    mutationFn: checkStudentIdDuplicate,
-    onSuccess: (isDuplicate, checkedStudentId) => {
-      if (!isDuplicate) return onNext(part);
+    mutationFn: (checkedStudentId: string) => checkStudentNumber(accessToken, checkedStudentId),
+    networkMode: 'always',
+    onSuccess: ({ exists }, checkedStudentId) => {
+      setCheckFailedStudentId(undefined);
+      if (!exists) return onNext(part);
       setDuplicateStudentId(checkedStudentId);
       // 중복 오류는 학번 칸에 표시되므로 그 위치로 스크롤한다
+      validate(true);
+    },
+    onError: (_, checkedStudentId) => {
+      setCheckFailedStudentId(checkedStudentId);
       validate(true);
     },
   });
@@ -151,6 +166,7 @@ const BasicInfoStep = ({
   };
 
   const toggleInterviewSlot = (slot: string) =>
+    slot in interviewSlotIds &&
     setInterviewSlots((prev) => (prev.includes(slot) ? prev.filter((item) => item !== slot) : [...prev, slot]));
 
   const isValid =
@@ -205,7 +221,7 @@ const BasicInfoStep = ({
         />
         <ApplySelect
           heading="학년"
-          options={GRADE_OPTIONS}
+          options={options.grades}
           value={grade}
           status={toFieldStatus(errors.grade)}
           description={errors.grade ?? '3월 기준으로 선택해주세요'}
@@ -223,7 +239,7 @@ const BasicInfoStep = ({
         />
         <ApplySelect
           heading="학적"
-          options={ENROLLMENT_STATUS_OPTIONS}
+          options={options.enrollments}
           value={enrollmentStatus}
           status={toFieldStatus(errors.enrollmentStatus)}
           description={errors.enrollmentStatus ?? '3월 기준으로 선택해주세요'}
@@ -243,7 +259,7 @@ const BasicInfoStep = ({
         />
         <ApplySelect
           heading="지원 경로"
-          options={REFERRAL_OPTIONS}
+          options={options.sources}
           value={referral}
           status={toFieldStatus(errors.referral)}
           description={errors.referral}
@@ -251,7 +267,7 @@ const BasicInfoStep = ({
         />
         <ApplySelect
           heading="지원 파트"
-          options={PART_OPTIONS_MOCK}
+          options={options.parts}
           value={part}
           status={toFieldStatus(errors.part)}
           description={errors.part}
@@ -260,7 +276,7 @@ const BasicInfoStep = ({
         <Field aria-invalid={!!errors.interviewSlots} tabIndex={-1}>
           <ApplyFieldHeading title="면접 가능 시간" required />
           <InterviewTimeGrid
-            schedule={RECRUIT_INTERVIEW_SETTING_MOCK}
+            schedule={interviewSchedule}
             selectedSlots={interviewSlots}
             onToggleSlot={toggleInterviewSlot}
           />
@@ -285,6 +301,41 @@ const BasicInfoStep = ({
         />
       )}
     </Root>
+  );
+};
+
+const toLabels = (items: { label: string }[]) => items.map(({ label }) => label);
+
+const BasicInfoStep = (props: BasicInfoStepProps) => {
+  const formOptionsQuery = useQuery({ queryKey: ['applyFormOptions'], queryFn: getApplyFormOptions });
+  const interviewQuery = useQuery({
+    queryKey: ['interviewTimes'],
+    queryFn: getInterviewTimes,
+    select: toInterviewSchedule,
+  });
+
+  if (formOptionsQuery.isPending || interviewQuery.isPending) {
+    return (
+      <LoadingArea minHeight={300}>
+        <LinearLoading />
+      </LoadingArea>
+    );
+  }
+  if (formOptionsQuery.isError || interviewQuery.isError) return <EmptyState variant="error" />;
+
+  const { grades, enrollments, sources, parts } = formOptionsQuery.data;
+  return (
+    <BasicInfoForm
+      {...props}
+      options={{
+        grades: toLabels(grades),
+        enrollments: toLabels(enrollments),
+        sources: toLabels(sources),
+        parts: parts.map(({ part }) => part),
+      }}
+      interviewSchedule={interviewQuery.data.schedule}
+      interviewSlotIds={interviewQuery.data.slotIds}
+    />
   );
 };
 

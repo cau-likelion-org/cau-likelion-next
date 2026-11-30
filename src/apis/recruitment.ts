@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { IToken } from 'src/store/useTokenStore';
 import { url } from '.';
+import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
 
 export interface AvailablePart {
@@ -120,6 +121,38 @@ export const getApplicantMe = (accessToken: string) => {
 export const getMyApplication = (accessToken: string) => {
   return axios
     .get<MyApplicationResponse>(`${url}/api/recruitment/applications/me`, withApplicantToken(accessToken))
+    .then((res) => res.data);
+};
+
+export interface FormOptionItem {
+  value: string;
+  label: string;
+}
+
+export interface ApplyFormOptionsResponse {
+  grades: FormOptionItem[];
+  enrollments: FormOptionItem[];
+  sources: FormOptionItem[];
+  parts: { id: number; part: string }[];
+}
+
+export const getApplyFormOptions = () => {
+  return axios
+    .get<ApplyFormOptionsResponse>(`${url}/api/recruitment/applications/form-options`)
+    .then((res) => res.data);
+};
+
+export const getInterviewTimes = () => {
+  return axios.get<InterviewTimesByDate[]>(`${url}/api/recruitment/interview-times`).then((res) => res.data);
+};
+
+export const checkStudentNumber = (accessToken: string, studentNumber: string) => {
+  return axios
+    .post<{ exists: boolean }>(
+      `${url}/api/recruitment/applications/student-number/check`,
+      { studentNumber },
+      withApplicantToken(accessToken),
+    )
     .then((res) => res.data);
 };
 

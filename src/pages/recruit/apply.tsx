@@ -207,11 +207,12 @@ const RecruitApply = () => {
             }}
           />
         )}
-        {applicant && (
+        {applicant && session && (
           <div hidden={step !== 'basic'}>
             <BasicInfoStep
               key={restoredDraft ? 'restored' : 'empty'}
               applicant={applicant}
+              accessToken={session.accessToken}
               hasPartAnswers={isPartDirty || !!restoredAnswers}
               initialValues={restoredDraft?.basic}
               onPartReset={() => {
