@@ -18,7 +18,7 @@ const DESCRIPTION =
   '아이디어를 현실로 만드는 IT 창업 동아리, 중앙대학교 멋쟁이사자처럼입니다.\n기획, 디자인, 개발 파트가 함께 소통하며 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
 
 const MOBILE_DESCRIPTION =
-  '아이디어를 현실로 만드는 IT 창업 동아리, 중앙대학교 멋쟁이사자처럼입니다. 기획, 디자인, 개발 파트가 함께 소통하며 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
+  '아이디어를 현실로 만드는 IT 창업 동아리,\n중앙대학교 멋쟁이사자처럼입니다.\n기획, 디자인, 개발 파트가 함께 소통하며\n우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
 
 const IntroduceSection = () => {
   const { data: indicator, isLoading, isError } = useQuery({ queryKey: ['indicator'], queryFn: () => getIntroduce() });
@@ -33,7 +33,10 @@ const IntroduceSection = () => {
     <Wrapper>
       <Content>
         <TextGroup>
-          <Title>중앙대학교 멋쟁이사자처럼</Title>
+          <Title>
+            중앙대학교
+            <MobileBreak /> 멋쟁이사자처럼
+          </Title>
           <DesktopDescription>{DESCRIPTION}</DesktopDescription>
           <MobileDescription>{MOBILE_DESCRIPTION}</MobileDescription>
         </TextGroup>
@@ -107,6 +110,14 @@ const Title = styled.p`
 
   ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
+  }
+`;
+
+const MobileBreak = styled.br`
+  display: none;
+
+  ${media.xs} {
+    display: inline;
   }
 `;
 
