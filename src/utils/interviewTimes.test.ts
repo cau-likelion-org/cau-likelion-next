@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toInterviewSchedule } from './interviewTimes';
+import { toInterviewSchedule, toSlotGridEndTime } from './interviewTimes';
 
 describe('toInterviewSchedule', () => {
   it('날짜별 칸을 시간표 기간과 칸별 id로 바꾼다', () => {
@@ -53,5 +53,22 @@ describe('toInterviewSchedule', () => {
       schedule: { startDate: '', endDate: '', startTime: '', endTime: '', unitMinutes: 60 },
       slotIds: {},
     });
+  });
+});
+
+describe('toSlotGridEndTime', () => {
+  it('종료 시각 대신 마지막 칸의 시작 시각을 돌려준다', () => {
+    expect(toSlotGridEndTime('10:00', '18:00', 120)).toBe('16:00');
+    expect(toSlotGridEndTime('10:00', '18:00', 60)).toBe('17:00');
+  });
+
+  it('나누어떨어지지 않으면 짧은 마지막 칸의 시작 시각을 돌려준다', () => {
+    expect(toSlotGridEndTime('10:00', '17:00', 120)).toBe('16:00');
+    expect(toSlotGridEndTime('10:00', '18:00', 180)).toBe('16:00');
+  });
+
+  it('입력이 덜 됐거나 범위가 잘못되면 종료 시각을 그대로 돌려준다', () => {
+    expect(toSlotGridEndTime('', '18:00', 120)).toBe('18:00');
+    expect(toSlotGridEndTime('18:00', '10:00', 120)).toBe('10:00');
   });
 });

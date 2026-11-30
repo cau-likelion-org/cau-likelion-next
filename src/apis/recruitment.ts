@@ -234,6 +234,31 @@ export const updateRoundNotice = (roundId: number, notice: RoundNoticeRequest, t
   return getAuthAxios(token).put<RoundNoticeResponse>(`/api/recruitment/rounds/${roundId}`, notice);
 };
 
+export interface InterviewTimeSettingRequest {
+  ableStartDate: string;
+  ableEndDate: string;
+  ableStartTime: string;
+  ableEndTime: string;
+  timeUnit: number;
+}
+
+// 설정 전이면 설정값이 null이다
+export type InterviewTimeSettingResponse = {
+  [Key in keyof InterviewTimeSettingRequest]: InterviewTimeSettingRequest[Key] | null;
+} & {
+  editable: boolean;
+};
+
+export const getInterviewTimeSetting = (token: IToken) => {
+  return getAuthAxios(token)
+    .get<InterviewTimeSettingResponse>('/api/recruitment/interview-times/settings')
+    .then((res) => res.data);
+};
+
+export const saveInterviewTimeSetting = (setting: InterviewTimeSettingRequest, token: IToken) => {
+  return getAuthAxios(token).put<InterviewTimeSettingResponse>('/api/recruitment/interview-times/settings', setting);
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';

@@ -43,3 +43,13 @@ export const toInterviewSchedule = (days: InterviewTimesByDate[]) => {
     slotIds,
   };
 };
+
+// 서버는 종료 시각까지를 단위 시간으로 나누고 남는 시간은 짧은 마지막 칸으로 만든다.
+// 시간표는 종료 시각을 마지막 칸의 시작으로 그리므로, 마지막 칸 시작 시각으로 바꿔 넘긴다
+export const toSlotGridEndTime = (startTime: string, endTime: string, unitMinutes: number) => {
+  if (!startTime || !endTime || unitMinutes <= 0) return endTime;
+  const start = toMinutesOfDay(startTime);
+  const end = toMinutesOfDay(endTime);
+  if (end <= start) return endTime;
+  return toTimeOfDay(start + Math.floor((end - start - 1) / unitMinutes) * unitMinutes);
+};
