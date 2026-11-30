@@ -18,6 +18,7 @@ import {
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadCsv } from '@utils/csv';
+import { formatPhoneNumber } from '@utils/validation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -185,7 +186,7 @@ const ApplicantListSection = () => {
                         <Cell value={applicant.department} width={COLUMNS[2].width} />
                         <Cell value={applicant.part} width={COLUMNS[3].width} />
                         <Cell value={applicant.email} width={COLUMNS[4].width} />
-                        <Cell value={applicant.phone} width={COLUMNS[5].width} />
+                        <Cell value={formatPhoneNumber(applicant.phone)} width={COLUMNS[5].width} />
                         <Cell value={SUBMIT_STATUS_LABEL[applicant.submitStatus]} width={COLUMNS[6].width} />
                         <Cell
                           value={applicant.documentResult && APPLICATION_RESULT_LABEL[applicant.documentResult]}

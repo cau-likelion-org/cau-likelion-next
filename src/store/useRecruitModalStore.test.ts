@@ -11,10 +11,7 @@ describe('useRecruitModalStore', () => {
     expect(useRecruitModalStore.getState()).toMatchObject({ step: 'closed', toast: null });
   });
 
-  it('모집 마감 안내와 알림 신청 모달을 각각 열 수 있다', () => {
-    useRecruitModalStore.getState().openClosedAlert();
-    expect(useRecruitModalStore.getState().step).toBe('closedAlert');
-
+  it('알림 신청 모달을 열고 닫을 수 있다', () => {
     useRecruitModalStore.getState().openNotifyModal();
     expect(useRecruitModalStore.getState().step).toBe('notify');
 

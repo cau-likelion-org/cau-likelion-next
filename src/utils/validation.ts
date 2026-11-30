@@ -4,9 +4,6 @@ export const isUnfilled = (value: string) => value.trim().length === 0;
 export const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 export const isEmailFormatInvalid = (email: string) => !isUnfilled(email) && !EMAIL_REGEX.test(email);
 
-const NAME_REGEX = /^[가-힣A-Za-z ]{2,20}$/;
-export const isNameFormatInvalid = (name: string) => !isUnfilled(name) && !NAME_REGEX.test(name.trim());
-
 // 숫자만 남겨 010-0000-0000 형태로 하이픈을 채운다
 export const formatPhoneNumber = (value: string) => {
   const digits = value.replace(/\D/g, '').slice(0, 11);

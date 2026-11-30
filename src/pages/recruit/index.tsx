@@ -1,4 +1,4 @@
-import { ReactElement, useEffect } from 'react';
+import { ReactElement } from 'react';
 import { useRouter } from 'next/router';
 import styled from 'styled-components';
 
@@ -19,11 +19,6 @@ import { media } from '@utils/constant/breakpoint';
 const Recruit = () => {
   const router = useRouter();
   const { data: recruit, isLoading, isError } = useRecruitInfo();
-
-  // 진행 중인 모집이 없으면 GNB에서 사전 알림 신청 안내로 대신하므로 이 페이지에 머물지 않는다
-  useEffect(() => {
-    if (recruit === null) router.replace('/');
-  }, [recruit, router]);
 
   return (
     <>

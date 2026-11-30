@@ -176,6 +176,35 @@ export const getPartQuestions = (roundPartId: number) => {
     .then((res) => res.data);
 };
 
+export type ApplicantResultStage = 'DOCUMENT' | 'FINAL';
+
+export interface ApplicantResultResponse {
+  // 서류 불합격자는 최종 결과를 조회해도 DOCUMENT로 온다
+  stage: ApplicantResultStage;
+  roundName: string;
+  status: 'NOT_SUBMITTED' | 'EVALUATING' | 'CHECK_PERIOD_ENDED' | 'PASS' | 'FAIL';
+  // 백오피스 결과 안내 문구를 지원자 값으로 채운 평문 (줄바꿈 포함)
+  message: string;
+}
+
+export const getApplicantResult = (stage: ApplicantResultStage, accessToken: string) => {
+  return axios
+    .get<ApplicantResultResponse>(
+      `${url}/api/recruitment/results/${stage === 'DOCUMENT' ? 'document' : 'final'}`,
+      withApplicantToken(accessToken),
+    )
+    .then((res) => res.data);
+};
+
+// 최종 결과를 먼저 보고, 서류 합격 후 면접 결과가 아직이면 서류 결과(합격 안내)를 보여준다
+export const getLatestApplicantResult = async (accessToken: string) => {
+  const finalResult = await getApplicantResult('FINAL', accessToken);
+  if (finalResult.stage === 'FINAL' && finalResult.status === 'EVALUATING') {
+    return getApplicantResult('DOCUMENT', accessToken);
+  }
+  return finalResult;
+};
+
 export const resetApplicantPassword = (payload: { verificationToken: string; newPassword: string }) => {
   return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
 };
