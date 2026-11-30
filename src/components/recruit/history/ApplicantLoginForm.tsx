@@ -12,11 +12,29 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
 import RecruitPageHeader from '@recruit/RecruitPageHeader';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
-import { ApplicantLoginError, ApplicantNotFoundError, SubmittedHistory, loginApplicant } from '@recruit/apply/mock';
 import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
+import { getApplicantMe, getMyApplication, loginApplicant } from 'src/apis/recruitment';
 import { deriveDraftKey } from '@utils/applyDraft';
+import { getServerErrorCode } from '@utils/index';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
+
+export interface SubmittedHistory {
+  submittedAt: string;
+  part: string;
+}
+
+const loginAndLoadHistory = async (account: { email: string; password: string }) => {
+  const { accessToken } = await loginApplicant(account);
+  const application = await getMyApplication(accessToken);
+  if (application.submitted && application.submitAt && application.part) {
+    return { status: 'SUBMITTED' as const, submittedAt: application.submitAt, part: application.part };
+  }
+  return { status: 'IN_PROGRESS' as const, accessToken, profile: await getApplicantMe(accessToken) };
+};
+
+const isLoginFailedError = (error: unknown) => getServerErrorCode(error) === 'RECRUITMENT_LOGIN_FAILED';
+const isNoAccountError = (error: unknown) => getServerErrorCode(error) === 'RECRUITMENT_APPLICANT_NOT_FOUND';
 
 export interface ApplicantLoginFormProps {
   title: string;
@@ -34,7 +52,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: Applican
   const setSession = useApplicantSessionStore((state) => state.setSession);
 
   const loginMutation = useMutation({
-    mutationFn: loginApplicant,
+    mutationFn: loginAndLoadHistory,
     networkMode: 'always',
     onSuccess: async (history, variables) => {
       if (history.status === 'SUBMITTED') return onSubmittedHistory(history, email);
@@ -42,21 +60,20 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: Applican
       // 작성 중인 계정은 지원서 1단계로 보내고, 이 브라우저에 저장된 내용이 있으면 이어 쓴다
       setSession({
         profile: history.profile,
+        accessToken: history.accessToken,
         draftKey: await deriveDraftKey(history.profile.email, variables.password),
       });
       router.push('/recruit/apply');
     },
     onError: (error) => {
-      if (error instanceof ApplicantLoginError) setIsLoginFailed(true);
-      if (error instanceof ApplicantNotFoundError) setIsNoAccountOpen(true);
+      if (isLoginFailedError(error)) setIsLoginFailed(true);
+      if (isNoAccountError(error)) setIsNoAccountOpen(true);
     },
   });
 
   const canLogin = !isUnfilled(email) && !isUnfilled(password);
   const isRequestFailed =
-    loginMutation.isError &&
-    !(loginMutation.error instanceof ApplicantLoginError) &&
-    !(loginMutation.error instanceof ApplicantNotFoundError);
+    loginMutation.isError && !isLoginFailedError(loginMutation.error) && !isNoAccountError(loginMutation.error);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

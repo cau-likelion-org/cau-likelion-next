@@ -13,8 +13,9 @@ import ApplyComplete from '@recruit/apply/ApplyComplete';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
 import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
-import { ApplicantProfile, PART_QUESTIONS_MOCK } from '@recruit/apply/mock';
+import { PART_QUESTIONS_MOCK } from '@recruit/apply/mock';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
+import { ApplicantProfile } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
@@ -198,9 +199,9 @@ const RecruitApply = () => {
         </SectionHeader>
         {step === 'identity' && (
           <IdentityStep
-            onComplete={async (profile, password) => {
+            onComplete={async (profile, password, accessToken) => {
               await clearApplyDraft(profile.email);
-              setSession({ profile, draftKey: await deriveDraftKey(profile.email, password) });
+              setSession({ profile, accessToken, draftKey: await deriveDraftKey(profile.email, password) });
               setApplicant(profile);
               goToStep('basic');
             }}

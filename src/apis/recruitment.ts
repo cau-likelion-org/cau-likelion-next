@@ -59,6 +59,74 @@ export const getCurrentRoundNotice = async () => {
   }
 };
 
+export type EmailVerificationPurpose = 'SIGNUP' | 'PASSWORD_RESET';
+
+export const sendEmailVerification = (payload: { email: string; purpose: EmailVerificationPurpose }) => {
+  return axios
+    .post<{ expiresAt: string }>(`${url}/api/recruitment/email-verifications`, payload)
+    .then((res) => res.data);
+};
+
+export const confirmEmailVerification = (payload: {
+  email: string;
+  purpose: EmailVerificationPurpose;
+  code: string;
+}) => {
+  return axios
+    .post<{ verificationToken: string }>(`${url}/api/recruitment/email-verifications/confirm`, payload)
+    .then((res) => res.data);
+};
+
+export interface ApplicantSignupRequest {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+  privacyAgreed: boolean;
+  verificationToken: string;
+}
+
+export const signupApplicant = (payload: ApplicantSignupRequest) => {
+  return axios.post<{ accessToken: string }>(`${url}/api/recruitment/applicants`, payload).then((res) => res.data);
+};
+
+export interface ApplicantProfile {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export interface MyApplicationResponse {
+  submitted: boolean;
+  submitAt: string | null;
+  part: string | null;
+  applyOpen: boolean;
+}
+
+const withApplicantToken = (accessToken: string) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
+
+export const loginApplicant = (payload: { email: string; password: string }) => {
+  return axios
+    .post<{ accessToken: string }>(`${url}/api/recruitment/applicants/login`, payload)
+    .then((res) => res.data);
+};
+
+export const getApplicantMe = (accessToken: string) => {
+  return axios
+    .get<ApplicantProfile>(`${url}/api/recruitment/applicants/me`, withApplicantToken(accessToken))
+    .then((res) => res.data);
+};
+
+export const getMyApplication = (accessToken: string) => {
+  return axios
+    .get<MyApplicationResponse>(`${url}/api/recruitment/applications/me`, withApplicantToken(accessToken))
+    .then((res) => res.data);
+};
+
+export const resetApplicantPassword = (payload: { verificationToken: string; newPassword: string }) => {
+  return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';

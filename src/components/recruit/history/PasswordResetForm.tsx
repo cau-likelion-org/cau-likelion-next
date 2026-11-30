@@ -9,8 +9,9 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import EmailVerificationField from '@recruit/EmailVerificationField';
 import RecruitPageHeader from '@recruit/RecruitPageHeader';
 import PasswordFields, { isPasswordFieldsValid } from '@recruit/PasswordFields';
-import { requestPasswordResetCode, resetApplicantPassword } from '@recruit/apply/mock';
 import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
+import { resetApplicantPassword } from 'src/apis/recruitment';
+import { getServerErrorCode } from '@utils/index';
 import { isEmailFormatInvalid, isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
 
@@ -19,7 +20,7 @@ const PasswordResetForm = () => {
   const [step, setStep] = useState<'verify' | 'password'>('verify');
   const [email, setEmail] = useState('');
   const [isEmailTouched, setIsEmailTouched] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
+  const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
 
@@ -27,6 +28,12 @@ const PasswordResetForm = () => {
     mutationFn: resetApplicantPassword,
     networkMode: 'always',
     onSuccess: () => router.replace({ pathname: '/recruit/history', query: { passwordChanged: 'true' } }),
+    // 인증 후 30분이 지나 토큰이 만료되면 이메일 인증부터 다시 받는다
+    onError: (error) => {
+      if (getServerErrorCode(error) !== 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') return;
+      setVerificationToken(null);
+      setStep('verify');
+    },
   });
 
   const emailError =
@@ -42,15 +49,15 @@ const PasswordResetForm = () => {
         />
         <Fields>
           <EmailVerificationField
+            purpose="PASSWORD_RESET"
             email={email}
             emailError={emailError}
-            isVerified={isVerified}
-            sendCode={requestPasswordResetCode}
+            isVerified={!!verificationToken}
             onEmailChange={setEmail}
             onEmailBlur={() => setIsEmailTouched(true)}
-            onVerifiedChange={setIsVerified}
+            onVerifiedChange={setVerificationToken}
           />
-          <FullWidthButton disabled={!isVerified} onClick={() => setStep('password')}>
+          <FullWidthButton disabled={!verificationToken} onClick={() => setStep('password')}>
             다음
           </FullWidthButton>
         </Fields>
@@ -72,7 +79,7 @@ const PasswordResetForm = () => {
         <FullWidthButton
           disabled={!isPasswordFieldsValid(password, passwordConfirm)}
           loading={resetMutation.isPending}
-          onClick={() => resetMutation.mutate({ email, password })}
+          onClick={() => verificationToken && resetMutation.mutate({ verificationToken, newPassword: password })}
         >
           비밀번호 변경
         </FullWidthButton>

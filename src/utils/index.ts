@@ -10,6 +10,13 @@ export const getServerMessage = (error: unknown) => {
   return typeof message === 'string' && message.trim() ? message : undefined;
 };
 
+// 서버 응답의 code(RECRUITMENT_LOGIN_FAILED 등)로 실패 사유를 나눠 안내할 때 사용
+export const getServerErrorCode = (error: unknown) => {
+  if (!axios.isAxiosError(error)) return undefined;
+  const code = (error.response?.data as { code?: unknown } | undefined)?.code;
+  return typeof code === 'string' ? code : undefined;
+};
+
 export const invertRecord = <K extends string, V extends string>(record: Record<K, V>) =>
   Object.fromEntries(Object.entries(record).map(([key, value]) => [value, key])) as Record<V, K>;
 

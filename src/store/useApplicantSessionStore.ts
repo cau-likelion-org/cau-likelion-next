@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 
-import { ApplicantProfile } from '@recruit/apply/mock';
+import { ApplicantProfile } from 'src/apis/recruitment';
 
-// 지원서 작성 중인 지원자와 임시 저장 암호화 키. 비밀번호에서 만든 키라 새로고침하면 사라지도록 메모리에만 둔다
+// 지원서 작성 중인 지원자와 지원자 토큰, 임시 저장 암호화 키. 비밀번호에서 만든 키라 새로고침하면 사라지도록 메모리에만 둔다
 export interface ApplicantSession {
   profile: ApplicantProfile;
+  accessToken: string;
   draftKey: CryptoKey;
 }
 

@@ -4,6 +4,7 @@ import useApplicantSessionStore, { ApplicantSession } from './useApplicantSessio
 
 const SESSION = {
   profile: { name: '홍길동', phone: '010-1234-5678', email: 'lion@example.com' },
+  accessToken: 'applicant-token',
   draftKey: {} as CryptoKey,
 } satisfies ApplicantSession;
 

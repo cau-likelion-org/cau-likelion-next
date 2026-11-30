@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { excludeCommonPart, formatFileSize, getServerMessage, invertRecord } from './index';
+import { excludeCommonPart, formatFileSize, getServerErrorCode, getServerMessage, invertRecord } from './index';
 
 const axiosErrorWith = (data: unknown) =>
   new AxiosError('요청 실패', undefined, undefined, undefined, {
@@ -11,6 +11,18 @@ const axiosErrorWith = (data: unknown) =>
     headers: {},
     config: { headers: new AxiosHeaders() },
   });
+
+describe('getServerErrorCode', () => {
+  it('응답 본문의 code 필드를 돌려준다', () => {
+    expect(getServerErrorCode(axiosErrorWith({ code: 'RECRUITMENT_LOGIN_FAILED' }))).toBe('RECRUITMENT_LOGIN_FAILED');
+  });
+
+  it('code가 없거나 axios 에러가 아니면 undefined를 돌려준다', () => {
+    expect(getServerErrorCode(axiosErrorWith('실패'))).toBeUndefined();
+    expect(getServerErrorCode(axiosErrorWith({ code: 400 }))).toBeUndefined();
+    expect(getServerErrorCode(new Error('네트워크 오류'))).toBeUndefined();
+  });
+});
 
 describe('getServerMessage', () => {
   it('응답 본문이 문자열이면 앞뒤 공백을 제거해 돌려준다', () => {

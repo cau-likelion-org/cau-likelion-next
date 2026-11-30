@@ -10,6 +10,7 @@ import TextField from '@common/textField/TextField';
 import InterviewTimeGrid, { getInterviewSlotKeys } from '@recruit/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { RECRUIT_INTERVIEW_SETTING_MOCK } from '@mypage/recruit/mock';
+import { ApplicantProfile } from 'src/apis/recruitment';
 import { ApplyBasicDraft } from '@utils/applyDraft';
 import { isUnfilled } from '@utils/validation';
 import { Label } from '@utils/constant/color';
@@ -20,7 +21,6 @@ import ApplySelect from './ApplySelect';
 import PortalExampleLink from './PortalExampleLink';
 import { applyFieldHeadingCss } from './applyFieldStyle';
 import {
-  ApplicantProfile,
   ENROLLMENT_STATUS_OPTIONS,
   GRADE_OPTIONS,
   MIN_INTERVIEW_SLOTS,
