@@ -1,31 +1,48 @@
-import { ReactElement } from 'react';
+import { ReactElement, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Button from '@common/button/Button';
+import EmptyState from '@common/emptyState/EmptyState';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import TalentSection from '@about/talent/TalentSection';
 import CurriculumSection from '@about/curriculum/CurriculumSection';
 import RoadmapSection from '@about/roadmap/RoadmapSection';
 import RecruitHeroSection from '@recruit/RecruitHeroSection';
 import RecruitFAQSection from '@recruit/RecruitFAQSection';
-import { RECRUIT_MOCK } from '@recruit/mock';
 import MainPageHead from 'src/components/meta/MainPageHead';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { media } from '@utils/constant/breakpoint';
 
 const Recruit = () => {
   const router = useRouter();
+  const { data: recruit, isLoading, isError } = useRecruitInfo();
+
+  // 진행 중인 모집이 없으면 GNB에서 사전 알림 신청 안내로 대신하므로 이 페이지에 머물지 않는다
+  useEffect(() => {
+    if (recruit === null) router.replace('/');
+  }, [recruit, router]);
 
   return (
     <>
       <MainPageHead canoUrl="https://cau-likelion.org/recruit" />
-      <RecruitHeroSection recruit={RECRUIT_MOCK} />
+      {isLoading ? (
+        <LoadingArea minHeight={300}>
+          <LinearLoading />
+        </LoadingArea>
+      ) : isError ? (
+        <EmptyState variant="error" />
+      ) : (
+        recruit && <RecruitHeroSection recruit={recruit} />
+      )}
       <TalentSection />
       <CurriculumSection />
       <RoadmapSection />
-      <RecruitFAQSection faqs={RECRUIT_MOCK.faqs} />
+      {recruit && <RecruitFAQSection faqs={recruit.faqs} />}
       <BottomAction>
-        <ApplyButton disabled={!RECRUIT_MOCK.isApplyOpen} onClick={() => router.push('/recruit/apply')}>
+        <ApplyButton disabled={!recruit?.isApplyOpen} onClick={() => router.push('/recruit/apply')}>
           지원하기
         </ApplyButton>
       </BottomAction>

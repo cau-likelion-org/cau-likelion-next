@@ -5,65 +5,81 @@ import styled from 'styled-components';
 import Button from '@common/button/Button';
 import TextField from '@common/textField/TextField';
 import { IcCircleCheck } from '@assets/svg';
-import { VERIFICATION_CODE_LENGTH, VERIFICATION_EXPIRE_SECONDS, verifyCode } from '@recruit/apply/mock';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
+import { EmailVerificationPurpose, confirmEmailVerification, sendEmailVerification } from 'src/apis/recruitment';
 import useCountdown, { formatCountdown } from 'src/hooks/useCountdown';
+import { getServerErrorCode, getServerMessage } from '@utils/index';
 import { isEmailFormatInvalid, isUnfilled } from '@utils/validation';
 import { Label, Orange, State } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
+const VERIFICATION_CODE_LENGTH = 6;
+const VERIFICATION_EXPIRE_SECONDS = 10 * 60;
+const EXPIRED_MESSAGE = '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.';
+
 export interface EmailVerificationFieldProps {
   required?: boolean;
+  purpose: EmailVerificationPurpose;
   email: string;
   emailError?: string;
   isVerified: boolean;
-  // 인증번호를 보냈으면 true, 기존 지원 상태 안내 등으로 보내지 않았으면 false
-  sendCode: (email: string) => Promise<boolean>;
   onEmailChange: (email: string) => void;
   onEmailBlur?: () => void;
-  onVerifiedChange: (isVerified: boolean) => void;
+  // 인증에 성공하면 가입·비밀번호 재설정 요청에 실을 토큰을, 이메일을 바꿔 인증이 풀리면 null을 넘긴다
+  onVerifiedChange: (verificationToken: string | null) => void;
 }
 
 const EmailVerificationField = ({
   required = false,
+  purpose,
   email,
   emailError,
   isVerified,
-  sendCode,
   onEmailChange,
   onEmailBlur,
   onVerifiedChange,
 }: EmailVerificationFieldProps) => {
   const [code, setCode] = useState('');
-  const [isCodeMismatch, setIsCodeMismatch] = useState(false);
+  const [verifyError, setVerifyError] = useState<string>();
   const countdown = useCountdown();
 
   const sendCodeMutation = useMutation({
-    mutationFn: sendCode,
+    mutationFn: () => sendEmailVerification({ email, purpose }),
     networkMode: 'always',
-    onSuccess: (isSent) => {
-      if (!isSent) return;
-      setIsCodeMismatch(false);
+    onSuccess: () => {
+      setVerifyError(undefined);
       setCode('');
       countdown.start(VERIFICATION_EXPIRE_SECONDS);
     },
   });
 
   const verifyCodeMutation = useMutation({
-    mutationFn: verifyCode,
-    onSuccess: (isMatched) => {
-      setIsCodeMismatch(!isMatched);
-      if (!isMatched) return;
-      onVerifiedChange(true);
+    mutationFn: () => confirmEmailVerification({ email, purpose, code }),
+    networkMode: 'always',
+    onSuccess: ({ verificationToken }) => {
+      onVerifiedChange(verificationToken);
       countdown.stop();
+    },
+    onError: (error) => {
+      const errorCode = getServerErrorCode(error);
+      if (errorCode === 'RECRUITMENT_EMAIL_CODE_MISMATCH') return setVerifyError('인증번호가 일치하지 않습니다.');
+      if (errorCode === 'RECRUITMENT_EMAIL_CODE_EXPIRED') {
+        countdown.stop();
+        return setVerifyError(EXPIRED_MESSAGE);
+      }
+      if (errorCode === 'RECRUITMENT_EMAIL_CODE_ATTEMPTS_EXCEEDED') {
+        countdown.stop();
+        return setVerifyError('인증번호 입력 횟수를 초과했습니다. 인증번호를 다시 요청해 주세요.');
+      }
+      setVerifyError('인증에 실패했습니다. 다시 시도해 주세요.');
     },
   });
 
   const changeEmail = (value: string) => {
     onEmailChange(value);
-    onVerifiedChange(false);
-    setIsCodeMismatch(false);
+    onVerifiedChange(null);
+    setVerifyError(undefined);
     setCode('');
     countdown.stop();
     sendCodeMutation.reset();
@@ -71,15 +87,16 @@ const EmailVerificationField = ({
 
   const codeField = (() => {
     if (sendCodeMutation.isError) {
-      return { status: 'negative' as const, description: '인증번호 발송에 실패했습니다. 다시 시도해 주세요.' };
-    }
-    if (countdown.isExpired) {
+      const isTooSoon = getServerErrorCode(sendCodeMutation.error) === 'RECRUITMENT_EMAIL_RESEND_TOO_SOON';
       return {
         status: 'negative' as const,
-        description: '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.',
+        description:
+          (isTooSoon && getServerMessage(sendCodeMutation.error)) ||
+          '인증번호 발송에 실패했습니다. 다시 시도해 주세요.',
       };
     }
-    if (isCodeMismatch) return { status: 'negative' as const, description: '인증번호가 일치하지 않습니다.' };
+    if (countdown.isExpired) return { status: 'negative' as const, description: EXPIRED_MESSAGE };
+    if (verifyError) return { status: 'negative' as const, description: verifyError };
     return { status: 'normal' as const, description: undefined };
   })();
 
@@ -116,7 +133,7 @@ const EmailVerificationField = ({
         <SendCodeButton
           disabled={!canSendCode}
           loading={sendCodeMutation.isPending}
-          onClick={() => sendCodeMutation.mutate(email)}
+          onClick={() => sendCodeMutation.mutate()}
         >
           {countdown.isExpired ? '재발송' : '인증번호 받기'}
         </SendCodeButton>
@@ -135,13 +152,13 @@ const EmailVerificationField = ({
           trailingContent={codeTrailing}
           onChange={(event) => {
             setCode(event.target.value.replace(/\D/g, ''));
-            setIsCodeMismatch(false);
+            setVerifyError(undefined);
           }}
         />
         <ActionButton
           disabled={!canVerifyCode}
           loading={verifyCodeMutation.isPending}
-          onClick={() => verifyCodeMutation.mutate(code)}
+          onClick={() => verifyCodeMutation.mutate()}
         >
           확인
         </ActionButton>

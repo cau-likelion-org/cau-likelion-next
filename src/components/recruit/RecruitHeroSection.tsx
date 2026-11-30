@@ -8,8 +8,7 @@ import useRecruitModalStore from 'src/store/useRecruitModalStore';
 import { AccentTint, BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
-
-import { RecruitInfo, RecruitPhase } from './mock';
+import { RecruitInfo, RecruitPhase } from '@utils/recruitNotice';
 
 interface PhaseBadge {
   stage: string;

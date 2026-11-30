@@ -6,7 +6,6 @@ import Button from '@common/button/Button';
 import LogoutButton from '@common/header/LogoutButton';
 import NotificationSetting from '@common/header/NotificationSetting';
 import useTokenStore from 'src/store/useTokenStore';
-import useRecruitModalStore from 'src/store/useRecruitModalStore';
 import useScrollLock from 'src/hooks/useScrollLock';
 import { canManageSitePages } from '@utils/role';
 import { track, getDeviceType, markNextAction } from 'src/lib/amplitude';
@@ -14,6 +13,7 @@ import { BackgroundColor, Black, Line } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useUserProfile from 'src/apis/useUserProfile';
+import { useRecruitMenuClick } from 'src/apis/useRecruitInfo';
 
 const SITE_MENU = [
   { title: '소개', routing: '/about' },
@@ -37,14 +37,14 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
   const isLogin = hasHydrated && !!access;
 
-  const openRecruitClosedAlert = useRecruitModalStore((state) => state.openClosedAlert);
+  const clickRecruitMenu = useRecruitMenuClick();
 
   const { data: userProfile } = useUserProfile({ enabled: hasHydrated });
 
   const handleNavigate = (routing: string) => {
     onClose?.();
     if (routing === '#') {
-      openRecruitClosedAlert();
+      clickRecruitMenu();
       return;
     }
     router.push(routing);

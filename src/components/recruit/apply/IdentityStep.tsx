@@ -7,8 +7,12 @@ import Alert from '@common/alert/Alert';
 import Button from '@common/button/Button';
 import Checkbox from '@common/checkbox/Checkbox';
 import TextField from '@common/textField/TextField';
+import Toast from '@common/toast/Toast';
+import { ToastWrapper } from '@common/toast/toastLayout';
 import EmailVerificationField from '@recruit/EmailVerificationField';
 import PasswordFields, { isPasswordFieldsValid } from '@recruit/PasswordFields';
+import { ApplicantProfile, signupApplicant } from 'src/apis/recruitment';
+import { getServerErrorCode } from '@utils/index';
 import {
   formatPhoneNumber,
   isEmailFormatInvalid,
@@ -20,7 +24,6 @@ import { Label } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { ApplicantProfile, ApplyClosedError, createApplicantAccount, requestVerificationCode } from './mock';
 import ApplyConfirmModal from './ApplyConfirmModal';
 import ApplyNoticeModal from './ApplyNoticeModal';
 import { applyFieldHeadingCss } from './applyFieldStyle';
@@ -31,7 +34,7 @@ type Dialog = 'confirm' | 'inProgress' | 'submitted' | 'closed';
 
 export interface IdentityStepProps {
   // 비밀번호는 작성 중인 지원서를 브라우저에 암호화해 저장할 키를 만드는 데 쓴다
-  onComplete: (applicant: ApplicantProfile, password: string) => void;
+  onComplete: (applicant: ApplicantProfile, password: string, accessToken: string) => void;
 }
 
 const IdentityStep = ({ onComplete }: IdentityStepProps) => {
@@ -47,24 +50,29 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
     phone: false,
     email: false,
   });
-  const [isVerified, setIsVerified] = useState(false);
+  const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
-
-  const sendCode = async (targetEmail: string) => {
-    const status = await requestVerificationCode(targetEmail);
-    if (status === 'IN_PROGRESS') setDialog('inProgress');
-    if (status === 'SUBMITTED') setDialog('submitted');
-    return status === 'NEW';
-  };
+  const [failMessage, setFailMessage] = useState<string>();
 
   const createAccountMutation = useMutation({
-    mutationFn: createApplicantAccount,
-    onSuccess: () => {
+    mutationFn: signupApplicant,
+    networkMode: 'always',
+    onSuccess: ({ accessToken }) => {
       setDialog(null);
-      onComplete({ name, phone, email }, password);
+      onComplete({ name, phone, email }, password, accessToken);
     },
     onError: (error) => {
-      if (error instanceof ApplyClosedError) setDialog('closed');
+      const errorCode = getServerErrorCode(error);
+      if (errorCode === 'RECRUITMENT_APPLICATION_IN_PROGRESS') return setDialog('inProgress');
+      if (errorCode === 'RECRUITMENT_ALREADY_APPLIED') return setDialog('submitted');
+      if (errorCode === 'RECRUITMENT_NOT_IN_APPLY_PERIOD') return setDialog('closed');
+      setDialog(null);
+      // 인증 후 30분이 지나 토큰이 만료되면 이메일 인증부터 다시 받는다
+      if (errorCode === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') {
+        setVerificationToken(null);
+        return setFailMessage('이메일 인증이 만료되었습니다. 다시 인증해 주세요.');
+      }
+      setFailMessage('계정을 생성하지 못했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -79,7 +87,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
     !isNameFormatInvalid(name) &&
     !isUnfilled(phone) &&
     !isPhoneFormatInvalid(phone) &&
-    isVerified &&
+    !!verificationToken &&
     isPasswordFieldsValid(password, passwordConfirm) &&
     isAgreed;
 
@@ -113,13 +121,13 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
         />
         <EmailVerificationField
           required
+          purpose="SIGNUP"
           email={email}
           emailError={emailError}
-          isVerified={isVerified}
-          sendCode={sendCode}
+          isVerified={!!verificationToken}
           onEmailChange={setEmail}
           onEmailBlur={() => touch('email')}
-          onVerifiedChange={setIsVerified}
+          onVerifiedChange={setVerificationToken}
         />
         <PasswordFields
           heading="비밀번호"
@@ -144,7 +152,10 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           email={email}
           loading={createAccountMutation.isPending}
           onCancel={() => setDialog(null)}
-          onConfirm={() => createAccountMutation.mutate({ name, phone, email, password })}
+          onConfirm={() =>
+            verificationToken &&
+            createAccountMutation.mutate({ name, phone, email, password, privacyAgreed: isAgreed, verificationToken })
+          }
         />
       )}
       {dialog === 'inProgress' && (
@@ -175,6 +186,14 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           actions={[{ label: '확인', variant: 'primary', onClick: () => router.replace('/recruit') }]}
         />
       )}
+      <ToastWrapper>
+        <Toast
+          variant="negative"
+          text={failMessage ?? ''}
+          show={!!failMessage}
+          onHidden={() => setFailMessage(undefined)}
+        />
+      </ToastWrapper>
     </Root>
   );
 };

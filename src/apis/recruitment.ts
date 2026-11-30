@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { IToken } from 'src/store/useTokenStore';
 import { url } from '.';
+import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
 
 export interface AvailablePart {
@@ -30,6 +31,151 @@ export const subscribeRecruitment = (payload: RecruitmentSubscribeRequest) => {
   return axios
     .post<RecruitmentSubscriberResponse>(`${url}/api/recruitment/subscribers`, payload)
     .then((res) => res.data);
+};
+
+export interface RoundFaqResponse {
+  id: number;
+  question: string;
+  answer: string;
+  displayOrder: number;
+}
+
+// 회차만 만들고 모집공고를 아직 등록하지 않았으면 일정이 null로 온다
+export interface RoundNoticeResponse {
+  roundId: number;
+  startDate: string | null;
+  deadLine: string | null;
+  documentResultDate: string | null;
+  otDate: string | null;
+  faqs: RoundFaqResponse[];
+}
+
+export const getCurrentRoundNotice = async () => {
+  try {
+    const { data } = await axios.get<RoundNoticeResponse>(`${url}/api/recruitment/rounds/current`);
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+};
+
+export type EmailVerificationPurpose = 'SIGNUP' | 'PASSWORD_RESET';
+
+export const sendEmailVerification = (payload: { email: string; purpose: EmailVerificationPurpose }) => {
+  return axios
+    .post<{ expiresAt: string }>(`${url}/api/recruitment/email-verifications`, payload)
+    .then((res) => res.data);
+};
+
+export const confirmEmailVerification = (payload: {
+  email: string;
+  purpose: EmailVerificationPurpose;
+  code: string;
+}) => {
+  return axios
+    .post<{ verificationToken: string }>(`${url}/api/recruitment/email-verifications/confirm`, payload)
+    .then((res) => res.data);
+};
+
+export interface ApplicantSignupRequest {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+  privacyAgreed: boolean;
+  verificationToken: string;
+}
+
+export const signupApplicant = (payload: ApplicantSignupRequest) => {
+  return axios.post<{ accessToken: string }>(`${url}/api/recruitment/applicants`, payload).then((res) => res.data);
+};
+
+export interface ApplicantProfile {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export interface MyApplicationResponse {
+  submitted: boolean;
+  submitAt: string | null;
+  part: string | null;
+  applyOpen: boolean;
+}
+
+const withApplicantToken = (accessToken: string) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
+
+export const loginApplicant = (payload: { email: string; password: string }) => {
+  return axios
+    .post<{ accessToken: string }>(`${url}/api/recruitment/applicants/login`, payload)
+    .then((res) => res.data);
+};
+
+export const getApplicantMe = (accessToken: string) => {
+  return axios
+    .get<ApplicantProfile>(`${url}/api/recruitment/applicants/me`, withApplicantToken(accessToken))
+    .then((res) => res.data);
+};
+
+export const getMyApplication = (accessToken: string) => {
+  return axios
+    .get<MyApplicationResponse>(`${url}/api/recruitment/applications/me`, withApplicantToken(accessToken))
+    .then((res) => res.data);
+};
+
+export interface FormOptionItem {
+  value: string;
+  label: string;
+}
+
+export interface ApplyFormOptionsResponse {
+  grades: FormOptionItem[];
+  enrollments: FormOptionItem[];
+  sources: FormOptionItem[];
+  parts: { id: number; part: string }[];
+}
+
+export const getApplyFormOptions = () => {
+  return axios
+    .get<ApplyFormOptionsResponse>(`${url}/api/recruitment/applications/form-options`)
+    .then((res) => res.data);
+};
+
+export const getInterviewTimes = () => {
+  return axios.get<InterviewTimesByDate[]>(`${url}/api/recruitment/interview-times`).then((res) => res.data);
+};
+
+export const checkStudentNumber = (accessToken: string, studentNumber: string) => {
+  return axios
+    .post<{ exists: boolean }>(
+      `${url}/api/recruitment/applications/student-number/check`,
+      { studentNumber },
+      withApplicantToken(accessToken),
+    )
+    .then((res) => res.data);
+};
+
+export type QuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+
+export interface QuestionResponse {
+  id: number;
+  type: QuestionType;
+  question: string;
+  detail: string | null;
+  required: boolean;
+  charLimit: number | null;
+  options: { id: number; label: string }[] | null;
+}
+
+export const getPartQuestions = (roundPartId: number) => {
+  return axios
+    .get<QuestionResponse[]>(`${url}/api/recruitment/questions`, { params: { roundPartId } })
+    .then((res) => res.data);
+};
+
+export const resetApplicantPassword = (payload: { verificationToken: string; newPassword: string }) => {
+  return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
 };
 
 // 관리자: 사전 알림 신청자 명단 / 발송 현황

@@ -13,9 +13,9 @@ import ApplyComplete from '@recruit/apply/ApplyComplete';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
 import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
-import { ApplicantProfile, MOCK_APPLY_END_AT, PART_QUESTIONS_MOCK } from '@recruit/apply/mock';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
-import { RECRUIT_MOCK } from '@recruit/mock';
+import { ApplicantProfile } from 'src/apis/recruitment';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import {
@@ -52,6 +52,10 @@ const DRAFT_SAVE_DELAY_MS = 500;
 
 const RecruitApply = () => {
   const router = useRouter();
+  const { data: recruit, isPending: isRecruitPending } = useRecruitInfo();
+  // 접수 기간에 들어왔다면 작성 중에 마감돼도 내보내지 않는다 (마감 후 제출은 지각 제출로 접수된다)
+  const [isEntryAllowed, setIsEntryAllowed] = useState<boolean | null>(null);
+  if (isEntryAllowed === null && !isRecruitPending) setIsEntryAllowed(!!recruit?.isApplyOpen);
   const session = useApplicantSessionStore((state) => state.session);
   const setSession = useApplicantSessionStore((state) => state.setSession);
   const clearSession = useApplicantSessionStore((state) => state.clearSession);
@@ -64,6 +68,7 @@ const RecruitApply = () => {
   const [restoredAnswers, setRestoredAnswers] = useState<ApplyAnswersDraft | null>(null);
   const [isFileNoticeDismissed, setIsFileNoticeDismissed] = useState(false);
   const [part, setPart] = useState('');
+  const [roundPartId, setRoundPartId] = useState<number>();
   // 1단계로 돌아가도 2단계 답변이 남아 있도록 한 번 들어간 2단계는 화면에서 숨기기만 한다
   const [hasVisitedPart, setHasVisitedPart] = useState(false);
   const [isPartDirty, setIsPartDirty] = useState(false);
@@ -142,36 +147,38 @@ const RecruitApply = () => {
     });
   }, []);
 
+  const applyEndAt = recruit?.applyEndAt.toISOString();
+
   useEffect(() => {
-    if (!session || !currentDraft || submittedAt || isDraftChoicePending) return;
+    if (!session || !currentDraft || !applyEndAt || submittedAt || isDraftChoicePending) return;
     pendingSaveRef.current = isEmptyApplyDraft(currentDraft)
       ? () => clearApplyDraft(session.profile.email).then(() => true)
-      : () => saveApplyDraft(session.profile.email, session.draftKey, currentDraft, MOCK_APPLY_END_AT);
+      : () => saveApplyDraft(session.profile.email, session.draftKey, currentDraft, applyEndAt);
     const timer = setTimeout(runPendingSave, DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [session, currentDraft, submittedAt, isDraftChoicePending, runPendingSave]);
+  }, [session, currentDraft, applyEndAt, submittedAt, isDraftChoicePending, runPendingSave]);
 
   // 입력 직후 다른 페이지로 이동해도 예약된 저장을 버리지 않는다
   useEffect(() => () => runPendingSave(), [runPendingSave]);
 
   // 지원서 작성은 접수 기간 중 [지원하기]로만 들어올 수 있다
   useEffect(() => {
-    if (!RECRUIT_MOCK.isApplyOpen) router.replace('/recruit');
-  }, [router]);
+    if (isEntryAllowed === false) router.replace('/recruit');
+  }, [isEntryAllowed, router]);
 
   const goToStep = (nextStep: ApplyStep) => {
     setStep(nextStep);
     window.scrollTo(0, 0);
   };
 
-  if (!RECRUIT_MOCK.isApplyOpen || (session && draftQuery.isPending)) return null;
+  if (!isEntryAllowed || !recruit || (session && draftQuery.isPending)) return null;
 
   const section = getStepSection(step, part);
 
   if (submittedAt) {
     return (
       <CompleteWrapper>
-        <ApplyComplete generation={RECRUIT_MOCK.generation} submittedAt={submittedAt} part={part} />
+        <ApplyComplete generation={recruit.generation} submittedAt={submittedAt} part={part} />
       </CompleteWrapper>
     );
   }
@@ -192,19 +199,20 @@ const RecruitApply = () => {
         </SectionHeader>
         {step === 'identity' && (
           <IdentityStep
-            onComplete={async (profile, password) => {
+            onComplete={async (profile, password, accessToken) => {
               await clearApplyDraft(profile.email);
-              setSession({ profile, draftKey: await deriveDraftKey(profile.email, password) });
+              setSession({ profile, accessToken, draftKey: await deriveDraftKey(profile.email, password) });
               setApplicant(profile);
               goToStep('basic');
             }}
           />
         )}
-        {applicant && (
+        {applicant && session && (
           <div hidden={step !== 'basic'}>
             <BasicInfoStep
               key={restoredDraft ? 'restored' : 'empty'}
               applicant={applicant}
+              accessToken={session.accessToken}
               hasPartAnswers={isPartDirty || !!restoredAnswers}
               initialValues={restoredDraft?.basic}
               onPartReset={() => {
@@ -212,19 +220,20 @@ const RecruitApply = () => {
                 setPartResetKey((prev) => prev + 1);
               }}
               onValuesChange={changeBasicDraft}
-              onNext={(selectedPart) => {
+              onNext={(selectedPart, selectedPartId) => {
                 setPart(selectedPart);
+                setRoundPartId(selectedPartId);
                 setHasVisitedPart(true);
                 goToStep('part');
               }}
             />
           </div>
         )}
-        {hasVisitedPart && (
+        {hasVisitedPart && roundPartId !== undefined && (
           <div hidden={step !== 'part'}>
             <PartQuestionStep
               key={partResetKey}
-              questions={PART_QUESTIONS_MOCK}
+              roundPartId={roundPartId}
               initialAnswers={restoredAnswers ?? undefined}
               onPrev={() => (isPartDirty ? setIsPrevConfirmOpen(true) : goToStep('basic'))}
               onDirtyChange={setIsPartDirty}

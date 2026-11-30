@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import CharCount from '@common/charCount/CharCount';
 import Checkbox from '@common/checkbox/Checkbox';
+import EmptyState from '@common/emptyState/EmptyState';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import Radio from '@common/radio/Radio';
 import Textarea from '@common/textarea/Textarea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { RecruitQuestion } from '@mypage/recruit/mock';
+import { QuestionResponse, getPartQuestions } from 'src/apis/recruitment';
 import { ApplyAnswersDraft } from '@utils/applyDraft';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
@@ -51,7 +55,18 @@ const getPortfolioFileError = (file: File) => {
   return undefined;
 };
 
-export interface PartQuestionStepProps {
+const toRecruitQuestions = (questions: QuestionResponse[]): RecruitQuestion[] =>
+  questions.map((question) => ({
+    id: String(question.id),
+    type: question.type,
+    isRequired: question.required,
+    title: question.question,
+    description: question.detail ?? '',
+    maxLength: question.charLimit ? String(question.charLimit) : '',
+    choices: (question.options ?? []).map((option) => ({ id: String(option.id), text: option.label })),
+  }));
+
+interface PartQuestionFormProps {
   questions: RecruitQuestion[];
   onPrev: () => void;
   initialAnswers?: ApplyAnswersDraft;
@@ -60,14 +75,14 @@ export interface PartQuestionStepProps {
   onSubmitted: (submittedAt: Date) => void;
 }
 
-const PartQuestionStep = ({
+const PartQuestionForm = ({
   questions,
   onPrev,
   initialAnswers,
   onDirtyChange,
   onAnswersChange,
   onSubmitted,
-}: PartQuestionStepProps) => {
+}: PartQuestionFormProps) => {
   const [initial] = useState(() => pickAnswers(questions, initialAnswers));
   const [texts, setTexts] = useState<Record<string, string>>(initial.texts);
   const [choices, setChoices] = useState<Record<string, string[]>>(initial.choices);
@@ -278,6 +293,30 @@ const PartQuestionStep = ({
       )}
     </Root>
   );
+};
+
+export interface PartQuestionStepProps extends Omit<PartQuestionFormProps, 'questions'> {
+  roundPartId: number;
+}
+
+const PartQuestionStep = ({ roundPartId, ...props }: PartQuestionStepProps) => {
+  const questionsQuery = useQuery({
+    queryKey: ['partQuestions', roundPartId],
+    queryFn: () => getPartQuestions(roundPartId),
+    select: toRecruitQuestions,
+  });
+
+  if (questionsQuery.isPending) {
+    return (
+      <LoadingArea minHeight={300}>
+        <LinearLoading />
+      </LoadingArea>
+    );
+  }
+  if (questionsQuery.isError) return <EmptyState variant="error" />;
+
+  // 파트가 바뀌면 문항이 달라지므로 답변 상태를 새로 만든다
+  return <PartQuestionForm key={roundPartId} questions={questionsQuery.data} {...props} />;
 };
 
 export default PartQuestionStep;
