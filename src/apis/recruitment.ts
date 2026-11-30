@@ -46,6 +46,8 @@ export interface RoundNoticeResponse {
   startDate: string | null;
   deadLine: string | null;
   documentResultDate: string | null;
+  interviewStartDate: string | null;
+  interviewDeadLine: string | null;
   otDate: string | null;
   faqs: RoundFaqResponse[];
 }
@@ -215,6 +217,21 @@ export const createRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
 
 export const updateRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
   return getAuthAxios(token).patch<RoundPartsResponse>('/api/recruitment/round-parts', { parts });
+};
+
+export type RoundNoticeDateKey =
+  'startDate' | 'deadLine' | 'documentResultDate' | 'interviewStartDate' | 'interviewDeadLine' | 'otDate';
+
+export type RoundNoticeRequest = Record<RoundNoticeDateKey, string> & {
+  faqs: { question: string; answer: string }[];
+};
+
+export const createRoundNotice = (notice: RoundNoticeRequest, token: IToken) => {
+  return getAuthAxios(token).post<RoundNoticeResponse>('/api/recruitment/rounds', notice);
+};
+
+export const updateRoundNotice = (roundId: number, notice: RoundNoticeRequest, token: IToken) => {
+  return getAuthAxios(token).put<RoundNoticeResponse>(`/api/recruitment/rounds/${roundId}`, notice);
 };
 
 // 관리자: 사전 알림 신청자 명단 / 발송 현황

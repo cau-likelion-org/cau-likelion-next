@@ -12,11 +12,7 @@ import GenerationSettingSection from '@mypage/recruit/GenerationSettingSection';
 import NoticeSettingSection from '@mypage/recruit/NoticeSettingSection';
 import FirstStepQuestionSection from '@mypage/recruit/FirstStepQuestionSection';
 import SecondStepQuestionSection from '@mypage/recruit/SecondStepQuestionSection';
-import {
-  RECRUIT_INTERVIEW_SETTING_MOCK,
-  RECRUIT_SECOND_STEP_SETTING_MOCK,
-  RECRUIT_NOTICE_SETTING_MOCK,
-} from '@mypage/recruit/mock';
+import { RECRUIT_INTERVIEW_SETTING_MOCK, RECRUIT_SECOND_STEP_SETTING_MOCK } from '@mypage/recruit/mock';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import { canManageRecruit } from '@utils/role';
@@ -65,10 +61,8 @@ const MyPageRecruitSettings = () => {
             />
           ) : activeTab === 'notice' ? (
             <NoticeSettingSection
-              initialValues={RECRUIT_NOTICE_SETTING_MOCK}
-              onSave={(_, isUpdate) =>
-                showToast(isUpdate ? '변경사항이 저장되었습니다.' : '모집 공고가 저장되었습니다.')
-              }
+              onSaved={(isUpdate) => showToast(isUpdate ? '변경사항이 저장되었습니다.' : '모집 공고가 저장되었습니다.')}
+              onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}
             />
           ) : activeTab === 'first-questions' ? (

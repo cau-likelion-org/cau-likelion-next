@@ -1,25 +1,82 @@
 import { useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import ContentBadge from '@common/badge/ContentBadge';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
+import EmptyState from '@common/emptyState/EmptyState';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import Switch from '@common/switch/Switch';
 import FaqCardList, { isFaqItemInvalid } from '@mypage/FaqCardList';
+import {
+  RoundNoticeDateKey,
+  RoundNoticeRequest,
+  RoundNoticeResponse,
+  createRoundNotice,
+  getCurrentRoundNotice,
+  updateRoundNotice,
+} from 'src/apis/recruitment';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { toDateString } from '@utils/date';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './mock';
+import { RECRUIT_NOTICE_SETTING_MOCK, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './mock';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
+const NOTICE_QUERY_KEY = ['recruitNotice'];
+
+// 화면의 일정 칸과 모집공고 API 필드의 대응. 최종 결과 발표는 API에 아직 필드가 없다
+const DATE_KEYS: Record<string, Record<string, RoundNoticeDateKey>> = {
+  document: { start: 'startDate', end: 'deadLine' },
+  documentResult: { at: 'documentResultDate' },
+  interview: { start: 'interviewStartDate', end: 'interviewDeadLine' },
+  orientation: { at: 'otDate' },
+};
+
+const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetting => ({
+  schedules: RECRUIT_NOTICE_SETTING_MOCK.schedules.map((schedule) => ({
+    ...schedule,
+    fields: schedule.fields.map((field) => {
+      const dateKey = DATE_KEYS[schedule.key]?.[field.key];
+      const value = dateKey && notice?.[dateKey];
+      return value ? { ...field, date: value.slice(0, 10), time: value.slice(11, 19) } : field;
+    }),
+  })),
+  faqs: notice?.faqs.length
+    ? notice.faqs.map(({ id, question, answer }) => ({ id: String(id), question, answer }))
+    : RECRUIT_NOTICE_SETTING_MOCK.faqs,
+});
+
+const toTimeWithSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time);
+
+const toNoticeRequest = (values: RecruitNoticeSetting) => {
+  const dates: Partial<Record<RoundNoticeDateKey, string>> = {};
+  values.schedules.forEach((schedule) =>
+    schedule.fields.forEach((field) => {
+      const dateKey = DATE_KEYS[schedule.key]?.[field.key];
+      if (dateKey && field.date && field.time) dates[dateKey] = `${field.date}T${toTimeWithSeconds(field.time)}`;
+    }),
+  );
+  return {
+    ...dates,
+    faqs: values.faqs.map(({ question, answer }) => ({ question, answer })),
+  } as RoundNoticeRequest;
+};
+
 export interface NoticeSettingSectionProps {
-  initialValues: RecruitNoticeSetting;
-  onSave: (values: RecruitNoticeSetting, isUpdate: boolean) => void;
+  onSaved: (isUpdate: boolean) => void;
+  onSaveFailed: () => void;
   onDirtyChange?: (isDirty: boolean) => void;
+}
+
+interface NoticeSettingFormProps extends NoticeSettingSectionProps {
+  notice: RoundNoticeResponse | null;
 }
 
 const isPastField = (field: RecruitScheduleField) =>
@@ -45,19 +102,14 @@ const isScheduleFilled = (schedule: RecruitScheduleItem) =>
 const isNoticeFilled = (notice: RecruitNoticeSetting) =>
   notice.schedules.every(isScheduleFilled) && notice.faqs.length > 0 && !notice.faqs.some(isFaqItemInvalid);
 
-// 저장된 공고인지는 입력 여부로만 본다. 저장 후 시작 일시가 지나 과거가 돼도 저장된 공고로 취급해야 한다
-const isNoticeEntered = (notice: RecruitNoticeSetting) =>
-  notice.schedules.every(
-    (schedule) => !schedule.isVisible || schedule.fields.every((field) => field.date !== '' && field.time !== ''),
-  ) &&
-  notice.faqs.length > 0 &&
-  !notice.faqs.some(isFaqItemInvalid);
-
-const NoticeSettingSection = ({ initialValues, onSave, onDirtyChange }: NoticeSettingSectionProps) => {
+const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: NoticeSettingFormProps) => {
+  const tokenState = useTokenStore((state) => state.token);
+  const queryClient = useQueryClient();
+  const [initialValues] = useState(() => toNoticeSetting(notice));
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
-  const [hasSaved, setHasSaved] = useState(() => isNoticeEntered(initialValues));
+  const [hasSaved, setHasSaved] = useState(!!notice?.startDate);
   const [isEditing, setIsEditing] = useState(!hasSaved);
   const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
 
@@ -69,12 +121,24 @@ const NoticeSettingSection = ({ initialValues, onSave, onDirtyChange }: NoticeSe
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
 
+  const saveMutation = useMutation({
+    mutationFn: (nextValues: RecruitNoticeSetting) =>
+      hasSaved && notice
+        ? updateRoundNotice(notice.roundId, toNoticeRequest(nextValues), tokenState)
+        : createRoundNotice(toNoticeRequest(nextValues), tokenState),
+    onSuccess: (_, nextValues) => {
+      queryClient.invalidateQueries({ queryKey: NOTICE_QUERY_KEY });
+      setSavedValues(nextValues);
+      setHasSaved(true);
+      setIsEditing(false);
+      onSaved(hasSaved);
+    },
+    onError: onSaveFailed,
+  });
+
   const requestSave = () => {
     if (!validate(!isFilled)) return;
-    onSave(values, hasSaved);
-    setSavedValues(values);
-    setHasSaved(true);
-    setIsEditing(false);
+    saveMutation.mutate(values);
   };
 
   const handleCancel = () => {
@@ -182,7 +246,7 @@ const NoticeSettingSection = ({ initialValues, onSave, onDirtyChange }: NoticeSe
                 취소
               </Button>
             )}
-            <Button disabled={!hasSaved && !isFilled} onClick={requestSave}>
+            <Button disabled={!hasSaved && !isFilled} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
@@ -194,6 +258,20 @@ const NoticeSettingSection = ({ initialValues, onSave, onDirtyChange }: NoticeSe
       </Actions>
     </Wrapper>
   );
+};
+
+const NoticeSettingSection = (props: NoticeSettingSectionProps) => {
+  const { data, isPending, isError } = useQuery({ queryKey: NOTICE_QUERY_KEY, queryFn: getCurrentRoundNotice });
+
+  if (isPending) {
+    return (
+      <LoadingArea minHeight={300}>
+        <LinearLoading />
+      </LoadingArea>
+    );
+  }
+  if (isError) return <EmptyState variant="error" />;
+  return <NoticeSettingForm notice={data} {...props} />;
 };
 
 export default NoticeSettingSection;
