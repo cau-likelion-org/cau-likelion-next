@@ -8,7 +8,7 @@ import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import { Black, BackgroundWhite, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 const TrackSection = () => {
   const { data: tracks, isLoading, isError } = useQuery({ queryKey: ['tracks'], queryFn: () => getTracks() });
@@ -61,17 +61,18 @@ const TrackSection = () => {
 export default TrackSection;
 
 const Wrapper = styled.div`
-  width: 1060px;
-  padding: 80px 0;
+  ${textContainerCss}
+  padding-top: 80px;
+  padding-bottom: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 52px;
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px;
+  ${media.xs} {
+    padding-top: 60px;
+    padding-bottom: 60px;
   }
 `;
 
@@ -80,7 +81,7 @@ const Title = styled.p`
   color: ${Black.b900};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
   }
 `;
@@ -112,7 +113,7 @@ const TrackCard = styled.div`
   background-color: ${BackgroundWhite.secondary};
   box-shadow: inset 0 0 0 1px ${Line.subtle};
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     gap: 22px;
   }
 `;
@@ -122,7 +123,7 @@ const TrackHeader = styled.div`
   align-items: center;
   gap: 20px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
@@ -147,7 +148,7 @@ const TrackBody = styled.div`
   align-items: flex-start;
   gap: 20px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex-direction: column;
   }
 `;
@@ -170,7 +171,7 @@ const BulletBox = styled.ul`
     margin-bottom: 0;
   }
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex: 0 0 auto;
     width: 100%;
   }
@@ -183,7 +184,7 @@ const ChipWrap = styled.div`
   align-items: flex-start;
   gap: 14px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 100%;
   }
 `;

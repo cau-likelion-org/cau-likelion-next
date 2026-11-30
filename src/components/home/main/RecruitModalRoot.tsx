@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper as BaseToastWrapper } from '@common/toast/toastLayout';
 import useRecruitModalStore from 'src/store/useRecruitModalStore';
-import { MOBILE } from '@home/common/responsive';
+import { media } from '@utils/constant/breakpoint';
 
 // _app에서 모든 페이지에 항상 마운트되므로, step이 바뀌었을 때만 받는다
 const RecruitClosedAlert = dynamic(() => import('./RecruitClosedAlert'), { ssr: false });
@@ -42,7 +42,7 @@ export default RecruitModalRoot;
 
 // 모바일에서는 헤더가 낮아 토스트를 더 위에 띄운다
 const ToastWrapper = styled(BaseToastWrapper)`
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     top: 36px;
   }
 `;

@@ -12,7 +12,7 @@ import { IcChevronDown } from '@assets/svg';
 import { getActivities, PageNavigation } from 'src/apis/activity';
 import { Black, BackgroundWhite, BackgroundLight, Line, Fill, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 // 700~900px 구간은 이미지를 고정폭 300px로 유지한 채 가로 배치를 유지하고, 텍스트만 줄바꿈시킨다.
 // 그보다 좁아지면(Figma 모바일 시안 기준) 이미지가 카드 전체 폭을 차지하는 세로 배치로 전환한다.
@@ -114,22 +114,17 @@ const Wrapper = styled.div`
   background-color: ${BackgroundLight.secondary};
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px;
+  ${media.xs} {
+    padding: 60px 0;
   }
 `;
 
 const Content = styled.div`
-  width: 1060px;
+  ${textContainerCss}
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 52px;
-
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-  }
 `;
 
 const Title = styled.p`
@@ -137,7 +132,7 @@ const Title = styled.p`
   color: ${Black.b900};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
   }
 `;

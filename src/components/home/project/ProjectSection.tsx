@@ -12,7 +12,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import { getProjectList } from 'src/apis/project';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media } from '@utils/constant/breakpoint';
 
 import ProjectCard from './ProjectCard';
 
@@ -81,7 +81,7 @@ const Wrapper = styled.div`
   gap: 52px;
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     padding: 60px 0;
   }
 `;
@@ -91,7 +91,7 @@ const Title = styled.p`
   color: ${Black.b900};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
   }
 `;
@@ -104,7 +104,7 @@ const CardSwiper = styled(Swiper)`
     width: 340px;
   }
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     .swiper-slide {
       width: 335px;
     }
