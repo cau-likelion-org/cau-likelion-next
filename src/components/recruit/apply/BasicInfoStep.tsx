@@ -49,10 +49,11 @@ export interface BasicInfoStepProps {
   initialValues?: ApplyBasicDraft;
   onPartReset: () => void;
   onValuesChange: (values: ApplyBasicDraft, hasPortalImage: boolean) => void;
-  onNext: (part: string) => void;
+  onNext: (part: string, roundPartId: number) => void;
 }
 
-interface BasicInfoFormProps extends BasicInfoStepProps {
+interface BasicInfoFormProps extends Omit<BasicInfoStepProps, 'onNext'> {
+  onNext: (part: string) => void;
   options: Record<'grades' | 'enrollments' | 'sources' | 'parts', string[]>;
   interviewSchedule: InterviewSchedule;
   // 서버에 등록된 면접 칸만 고를 수 있다
@@ -327,6 +328,10 @@ const BasicInfoStep = (props: BasicInfoStepProps) => {
   return (
     <BasicInfoForm
       {...props}
+      onNext={(part) => {
+        const roundPart = parts.find((item) => item.part === part);
+        if (roundPart) props.onNext(part, roundPart.id);
+      }}
       options={{
         grades: toLabels(grades),
         enrollments: toLabels(enrollments),

@@ -13,7 +13,6 @@ import ApplyComplete from '@recruit/apply/ApplyComplete';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
 import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
-import { PART_QUESTIONS_MOCK } from '@recruit/apply/mock';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
 import { ApplicantProfile } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
@@ -69,6 +68,7 @@ const RecruitApply = () => {
   const [restoredAnswers, setRestoredAnswers] = useState<ApplyAnswersDraft | null>(null);
   const [isFileNoticeDismissed, setIsFileNoticeDismissed] = useState(false);
   const [part, setPart] = useState('');
+  const [roundPartId, setRoundPartId] = useState<number>();
   // 1단계로 돌아가도 2단계 답변이 남아 있도록 한 번 들어간 2단계는 화면에서 숨기기만 한다
   const [hasVisitedPart, setHasVisitedPart] = useState(false);
   const [isPartDirty, setIsPartDirty] = useState(false);
@@ -220,19 +220,20 @@ const RecruitApply = () => {
                 setPartResetKey((prev) => prev + 1);
               }}
               onValuesChange={changeBasicDraft}
-              onNext={(selectedPart) => {
+              onNext={(selectedPart, selectedPartId) => {
                 setPart(selectedPart);
+                setRoundPartId(selectedPartId);
                 setHasVisitedPart(true);
                 goToStep('part');
               }}
             />
           </div>
         )}
-        {hasVisitedPart && (
+        {hasVisitedPart && roundPartId !== undefined && (
           <div hidden={step !== 'part'}>
             <PartQuestionStep
               key={partResetKey}
-              questions={PART_QUESTIONS_MOCK}
+              roundPartId={roundPartId}
               initialAnswers={restoredAnswers ?? undefined}
               onPrev={() => (isPartDirty ? setIsPrevConfirmOpen(true) : goToStep('basic'))}
               onDirtyChange={setIsPartDirty}

@@ -156,6 +156,24 @@ export const checkStudentNumber = (accessToken: string, studentNumber: string) =
     .then((res) => res.data);
 };
 
+export type QuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+
+export interface QuestionResponse {
+  id: number;
+  type: QuestionType;
+  question: string;
+  detail: string | null;
+  required: boolean;
+  charLimit: number | null;
+  options: { id: number; label: string }[] | null;
+}
+
+export const getPartQuestions = (roundPartId: number) => {
+  return axios
+    .get<QuestionResponse[]>(`${url}/api/recruitment/questions`, { params: { roundPartId } })
+    .then((res) => res.data);
+};
+
 export const resetApplicantPassword = (payload: { verificationToken: string; newPassword: string }) => {
   return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
 };
