@@ -9,6 +9,7 @@ import LogoLikelion from 'src/assets/svg/logo/logo-likelion.svg';
 import LogoX from 'src/assets/svg/logo/logo-x.svg';
 import LogoCAU from 'src/assets/svg/logo/logo-cau.svg';
 import LogoCatchphrase from 'src/assets/svg/logo/logo-catchphrase.svg';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useRecruitModalStore from 'src/store/useRecruitModalStore';
 import { containerCss, media } from '@utils/constant/breakpoint';
 
@@ -22,6 +23,9 @@ const BUTTON_LABEL = '다음 기수 모집 알림받기';
 
 const MainSection = () => {
   const openRecruitModal = useRecruitModalStore((state) => state.openNotifyModal);
+  const { data: recruit, isPending } = useRecruitInfo();
+  // 모집 중에는 바로 지원할 수 있어 다음 기수 알림 신청을 받지 않는다
+  const canNotify = !isPending && !recruit?.isApplyOpen;
 
   return (
     <Wrapper>
@@ -46,28 +50,32 @@ const MainSection = () => {
         <DesktopGroup>
           <WideDescription>{DESCRIPTION}</WideDescription>
           <NarrowDescription>{MOBILE_DESCRIPTION}</NarrowDescription>
-          <BlurButton
-            variant="solid"
-            color="assistive"
-            size="large"
-            trailingIcon={<HiOutlineBell />}
-            onClick={openRecruitModal}
-          >
-            {BUTTON_LABEL}
-          </BlurButton>
+          {canNotify && (
+            <BlurButton
+              variant="solid"
+              color="assistive"
+              size="large"
+              trailingIcon={<HiOutlineBell />}
+              onClick={openRecruitModal}
+            >
+              {BUTTON_LABEL}
+            </BlurButton>
+          )}
         </DesktopGroup>
 
         <MobileGroup>
           <Description>{MOBILE_DESCRIPTION}</Description>
-          <BlurButton
-            variant="solid"
-            color="assistive"
-            size="small"
-            trailingIcon={<HiOutlineBell />}
-            onClick={openRecruitModal}
-          >
-            {BUTTON_LABEL}
-          </BlurButton>
+          {canNotify && (
+            <BlurButton
+              variant="solid"
+              color="assistive"
+              size="small"
+              trailingIcon={<HiOutlineBell />}
+              onClick={openRecruitModal}
+            >
+              {BUTTON_LABEL}
+            </BlurButton>
+          )}
         </MobileGroup>
       </Content>
     </Wrapper>
