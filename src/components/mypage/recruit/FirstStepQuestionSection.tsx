@@ -44,6 +44,7 @@ const FIXED_QUESTIONS = [
 const UNIT_OPTIONS = [
   { label: '1시간', minutes: 60 },
   { label: '2시간', minutes: 120 },
+  { label: '3시간', minutes: 180 },
 ];
 
 const SETTING_QUERY_KEY = ['interviewTimeSetting'];
