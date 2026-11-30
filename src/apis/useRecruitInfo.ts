@@ -25,6 +25,7 @@ export const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
     interviewStartDate: notice.interviewStartDate,
     interviewEndDate: notice.interviewDeadLine,
     otDate: notice.otDate,
+    resultCheckDeadLine: notice.resultCheckDeadLine,
     faqs: notice.faqs,
   });
 };

@@ -49,6 +49,7 @@ export interface RoundNoticeResponse {
   interviewStartDate: string | null;
   interviewDeadLine: string | null;
   otDate: string | null;
+  resultCheckDeadLine?: string | null;
   faqs: RoundFaqResponse[];
 }
 
