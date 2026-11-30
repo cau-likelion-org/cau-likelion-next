@@ -9,13 +9,23 @@ import { RoundNoticeResponse, getCurrentRoundNotice } from './recruitment';
 
 const RECRUIT_NOTICE_QUERY_KEY = ['recruitNotice'];
 
-const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
-  if (!notice?.startDate || !notice.deadLine || !notice.documentResultDate || !notice.otDate) return null;
+export const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
+  if (
+    !notice?.startDate ||
+    !notice.deadLine ||
+    !notice.documentResultDate ||
+    !notice.interviewStartDate ||
+    !notice.interviewDeadLine ||
+    !notice.otDate
+  )
+    return null;
   return toRecruitInfo({
     ...RECRUIT_NOTICE_PENDING_MOCK,
     startDate: notice.startDate,
     deadLine: notice.deadLine,
     documentResultDate: notice.documentResultDate,
+    interviewStartDate: notice.interviewStartDate,
+    interviewEndDate: notice.interviewDeadLine,
     otDate: notice.otDate,
     faqs: notice.faqs,
   });
