@@ -50,3 +50,15 @@ export const containerCss = `
     padding-right: ${ContainerPaddingXl}px;
   }
 `;
+
+// 글 위주 섹션용: xl에서도 넓히지 않고 lg 폭을 유지해 한 줄 길이를 제한한다
+export const textContainerCss = `
+  width: 100%;
+  margin: 0 auto;
+  padding-left: ${ContainerPadding}px;
+  padding-right: ${ContainerPadding}px;
+
+  ${media.lg} {
+    max-width: ${ContainerMaxWidth.lg}px;
+  }
+`;

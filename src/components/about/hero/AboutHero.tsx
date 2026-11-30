@@ -23,12 +23,19 @@ const AboutHero = () => {
       <BackMobile aria-hidden />
       <Header
         align="center"
-        title="중앙대학교 멋쟁이사자처럼"
+        title={
+          <>
+            중앙대학교
+            <MobileBreak /> 멋쟁이사자처럼
+          </>
+        }
         subtitle={
           <>
-            아이디어를 현실로 만드는 IT 창업 동아리, 중앙대학교 멋쟁이사자처럼입니다.
+            아이디어를 현실로 만드는 IT 창업 동아리,
+            <MobileBreak /> 중앙대학교 멋쟁이사자처럼입니다.
             <br />
-            기획, 디자인, 개발 파트가 함께 소통하며 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.
+            기획, 디자인, 개발 파트가 함께 소통하며
+            <MobileBreak /> 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.
           </>
         }
       />
@@ -84,6 +91,14 @@ const Header = styled(PageHeader)`
     p:last-of-type {
       ${typographyCss(Typography.label1Normal.medium)}
     }
+  }
+`;
+
+const MobileBreak = styled.br`
+  display: none;
+
+  ${media.xs} {
+    display: inline;
   }
 `;
 

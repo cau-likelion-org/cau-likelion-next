@@ -7,7 +7,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import FAQAccordion from '@common/faqAccordion/FAQAccordion';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 const FAQSection = () => {
   const { data: faqs, isLoading, isError } = useQuery({ queryKey: ['faqs'], queryFn: () => getFaqs() });
@@ -31,17 +31,18 @@ const FAQSection = () => {
 export default FAQSection;
 
 const Wrapper = styled.div`
-  width: 1060px;
-  padding: 80px 0;
+  ${textContainerCss}
+  padding-top: 80px;
+  padding-bottom: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 52px;
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px;
+  ${media.xs} {
+    padding-top: 60px;
+    padding-bottom: 60px;
   }
 `;
 
@@ -50,7 +51,7 @@ const Title = styled.p`
   color: ${Black.b900};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
   }
 `;

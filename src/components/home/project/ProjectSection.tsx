@@ -12,7 +12,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import { getProjectList } from 'src/apis/project';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media } from '@utils/constant/breakpoint';
 
 import ProjectCard from './ProjectCard';
 
@@ -73,7 +73,7 @@ const ProjectSection = () => {
 export default ProjectSection;
 
 const Wrapper = styled.div`
-  width: 1060px;
+  width: 100%;
   padding: 80px 0;
   display: flex;
   flex-direction: column;
@@ -81,9 +81,8 @@ const Wrapper = styled.div`
   gap: 52px;
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px;
+  ${media.xs} {
+    padding: 60px 0;
   }
 `;
 
@@ -92,26 +91,20 @@ const Title = styled.p`
   color: ${Black.b900};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
   }
 `;
 
 const CardSwiper = styled(Swiper)`
-  width: calc(100% + 380px);
-  margin-left: -190px;
-  margin-right: -190px;
+  width: 100%;
   padding: 32px 0 50px;
 
   .swiper-slide {
     width: 340px;
   }
 
-  @media (max-width: ${MOBILE}px) {
-    width: calc(100% + 40px);
-    margin-left: -20px;
-    margin-right: -20px;
-
+  ${media.xs} {
     .swiper-slide {
       width: 335px;
     }

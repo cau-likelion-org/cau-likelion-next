@@ -15,7 +15,7 @@ import { excludeCommonPart } from '@utils/index';
 import { EMAIL_REGEX, isUnfilled } from '@utils/validation';
 import { BackgroundColor, Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media } from '@utils/constant/breakpoint';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_HMPxfG';
 
@@ -152,7 +152,7 @@ const Modal = styled.div`
   outline: none;
   z-index: 10000;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     max-height: calc(100vh - 40px);
   }
 `;
@@ -192,7 +192,7 @@ const Row = styled.div`
   align-items: flex-start;
   gap: 20px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex-direction: column;
   }
 `;
@@ -201,7 +201,7 @@ const FieldWrapper = styled.div`
   flex: 1 0 0;
   min-width: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex: 0 0 auto;
     width: 100%;
   }
@@ -212,7 +212,7 @@ const DepartmentSelect = styled(ListboxSelect)`
   min-width: 0;
   width: auto;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex: 0 0 auto;
     width: 100%;
   }
@@ -263,7 +263,7 @@ const PromoText = styled.p`
 const MobileBreak = styled.br`
   display: none;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: inline;
   }
 `;
@@ -271,7 +271,7 @@ const MobileBreak = styled.br`
 const DesktopBreak = styled.br`
   display: inline;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: none;
   }
 `;

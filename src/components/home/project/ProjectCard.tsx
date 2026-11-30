@@ -8,7 +8,7 @@ import { IcTrophy } from '@assets/svg';
 import { PROJECT_CATEGORY_LABEL, ProjectCategory } from 'src/apis/project';
 import { Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media } from '@utils/constant/breakpoint';
 
 export interface IProject {
   title: string;
@@ -67,7 +67,7 @@ const Wrapper = styled.div`
   gap: 10px;
   cursor: pointer;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 335px;
   }
 `;

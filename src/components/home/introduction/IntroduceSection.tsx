@@ -7,7 +7,7 @@ import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { MOBILE } from '@home/common/responsive';
+import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 interface IStat {
   number: string;
@@ -18,7 +18,7 @@ const DESCRIPTION =
   '아이디어를 현실로 만드는 IT 창업 동아리, 중앙대학교 멋쟁이사자처럼입니다.\n기획, 디자인, 개발 파트가 함께 소통하며 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
 
 const MOBILE_DESCRIPTION =
-  '아이디어를 현실로 만드는 IT 창업 동아리, 중앙대학교 멋쟁이사자처럼입니다. 기획, 디자인, 개발 파트가 함께 소통하며 우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
+  '아이디어를 현실로 만드는 IT 창업 동아리,\n중앙대학교 멋쟁이사자처럼입니다.\n기획, 디자인, 개발 파트가 함께 소통하며\n우리만의 서비스를 세상에 내놓는 경험을 쌓아갑니다.';
 
 const IntroduceSection = () => {
   const { data: indicator, isLoading, isError } = useQuery({ queryKey: ['indicator'], queryFn: () => getIntroduce() });
@@ -33,7 +33,10 @@ const IntroduceSection = () => {
     <Wrapper>
       <Content>
         <TextGroup>
-          <Title>중앙대학교 멋쟁이사자처럼</Title>
+          <Title>
+            중앙대학교
+            <MobileBreak /> 멋쟁이사자처럼
+          </Title>
           <DesktopDescription>{DESCRIPTION}</DesktopDescription>
           <MobileDescription>{MOBILE_DESCRIPTION}</MobileDescription>
         </TextGroup>
@@ -65,27 +68,21 @@ export default IntroduceSection;
 
 const Wrapper = styled.div`
   width: 100%;
-  padding: 60px 190px 80px 190px;
+  padding: 60px 0 80px;
   background-color: ${Orange.o500};
   display: flex;
   justify-content: center;
   scroll-snap-align: start;
-
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px 80px;
-  }
 `;
 
 const Content = styled.div`
-  width: 1060px;
+  ${textContainerCss}
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 52px;
 
-  @media (max-width: ${MOBILE}px) {
-    width: 100%;
+  ${media.xs} {
     gap: 50px;
   }
 `;
@@ -100,7 +97,7 @@ const TextGroup = styled.div`
   text-align: center;
   color: ${Black.b0};
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 100%;
     gap: 24px;
   }
@@ -111,8 +108,16 @@ const Title = styled.p`
   width: 100%;
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
+  }
+`;
+
+const MobileBreak = styled.br`
+  display: none;
+
+  ${media.xs} {
+    display: inline;
   }
 `;
 
@@ -122,13 +127,13 @@ const Description = styled.p`
   white-space: pre-line;
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.label1Normal.medium)}
   }
 `;
 
 const DesktopDescription = styled(Description)`
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: none;
   }
 `;
@@ -136,7 +141,7 @@ const DesktopDescription = styled(Description)`
 const MobileDescription = styled(Description)`
   display: none;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: block;
   }
 `;
@@ -148,7 +153,7 @@ const StatsGroup = styled.div`
   align-items: flex-start;
   gap: 28px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 217px;
   }
 `;
@@ -159,7 +164,7 @@ const StatRow = styled.div`
   align-items: center;
   gap: 20px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex-direction: column;
   }
 `;
@@ -177,7 +182,7 @@ const StatCard = styled.div`
   background-color: ${Orange.o400};
   color: ${Black.b0};
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     flex: 0 0 auto;
     width: 100%;
     height: 130px;
@@ -196,7 +201,7 @@ const StatNumber = styled.p`
   text-align: center;
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.display2.bold)}
     flex: 0 0 auto;
   }
@@ -212,7 +217,7 @@ const Footnote = styled.p`
   color: ${Orange.o100};
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.caption2.regular)}
   }
 `;

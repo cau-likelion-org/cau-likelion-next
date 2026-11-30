@@ -10,7 +10,7 @@ import LogoX from 'src/assets/svg/logo/logo-x.svg';
 import LogoCAU from 'src/assets/svg/logo/logo-cau.svg';
 import LogoCatchphrase from 'src/assets/svg/logo/logo-catchphrase.svg';
 import useRecruitModalStore from 'src/store/useRecruitModalStore';
-import { MOBILE } from '@home/common/responsive';
+import { containerCss, media } from '@utils/constant/breakpoint';
 
 const DESCRIPTION =
   '중앙대학교 멋쟁이사자처럼은 중앙대학교 학생들로 구성된 IT 창업 동아리입니다.\n세상에 필요한 아이디어를 현실로 만들 첫 발자국을 멋쟁이사자처럼에서 내딛어보세요.';
@@ -44,7 +44,8 @@ const MainSection = () => {
         </TopGroup>
 
         <DesktopGroup>
-          <Description>{DESCRIPTION}</Description>
+          <WideDescription>{DESCRIPTION}</WideDescription>
+          <NarrowDescription>{MOBILE_DESCRIPTION}</NarrowDescription>
           <BlurButton
             variant="solid"
             color="assistive"
@@ -75,19 +76,18 @@ const MainSection = () => {
 
 export default MainSection;
 
-// 배경(Wrapper, DesktopBg)은 화면 너비에 항상 꽉 차게(100vw), 그 안의 콘텐츠는
-// 900~1440px 구간에서 1440px 기준 데스크톱 시안을 비례 축소해 배치한다
-// (예: left:190px → clamp(190*0.625px, (190/1440)*100vw, 190px))
+// 배경(Wrapper, DesktopBg)은 화면 너비에 항상 꽉 차게(100vw), 그 안의 콘텐츠는 1440px 미만에서
+// 1440px 기준 데스크톱 시안을 비례 축소하고, 좌우 여백은 다른 페이지와 같은 공용 컨테이너를 따른다
 const Wrapper = styled.div`
   position: relative;
   width: 100vw;
-  padding-top: clamp(130.625px, calc((209 / 1440) * 100vw), 209px);
+  padding-top: clamp(150px, calc((209 / 1440) * 100vw), 209px);
   display: flex;
   align-items: center;
   justify-content: center;
   scroll-snap-align: start;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 100%;
     height: 652px;
     padding-top: 0;
@@ -102,7 +102,7 @@ const DesktopBg = styled(BgLanding)`
   height: calc((666 / 1440) * 100vw);
   margin-bottom: -2px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: none;
   }
 `;
@@ -110,7 +110,7 @@ const DesktopBg = styled(BgLanding)`
 const MobileBg = styled(BgLandingMobile)`
   display: none;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: block;
     position: absolute;
     bottom: 0;
@@ -122,15 +122,17 @@ const MobileBg = styled(BgLandingMobile)`
 `;
 
 const Content = styled.div`
+  ${containerCss}
   position: absolute;
-  left: clamp(118.75px, calc((190 / 1440) * 100vw), 190px);
-  top: clamp(71.25px, calc((114 / 1440) * 100vw), 114px);
+  left: 0;
+  right: 0;
+  top: min(calc((114 / 1440) * 100vw), 114px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 77px;
+  gap: min(calc((77 / 1440) * 100vw), 77px);
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     position: relative;
     z-index: 1;
     left: auto;
@@ -145,9 +147,9 @@ const TopGroup = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 36px;
+  gap: min(calc((36 / 1440) * 100vw), 36px);
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 100%;
     gap: 22px;
   }
@@ -158,7 +160,7 @@ const LogoRow = styled.div`
   align-items: center;
   gap: 14px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: none;
   }
 `;
@@ -166,20 +168,18 @@ const LogoRow = styled.div`
 const MobileLogoRow = styled.div`
   display: none;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: flex;
     align-items: center;
     gap: 8.25px;
   }
 `;
 
-// 모바일에서는 335px로 고정(375px 기준 시안)되므로, 900px 지점에서 그 값과 이어지도록
-// 단순 비례식(694*0.625=433.75px) 대신 (900px→335px)~(1440px→694px) 구간을 직접 보간한다
 const Catchphrase = styled(LogoCatchphrase)`
-  width: clamp(335px, calc(335px + (359 / 540) * (100vw - 900px)), 694px);
+  width: min(calc((694 / 1440) * 100vw), 694px);
   height: auto;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     width: 100%;
     max-width: 335px;
     height: auto;
@@ -192,8 +192,22 @@ const Description = styled.p`
   white-space: pre-line;
   margin: 0;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     ${typographyCss(Typography.caption2.regular)}
+  }
+`;
+
+const WideDescription = styled(Description)`
+  display: none;
+
+  ${media.md} {
+    display: block;
+  }
+`;
+
+const NarrowDescription = styled(Description)`
+  ${media.md} {
+    display: none;
   }
 `;
 
@@ -203,7 +217,7 @@ const DesktopGroup = styled.div`
   align-items: flex-start;
   gap: 32px;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: none;
   }
 `;
@@ -211,7 +225,7 @@ const DesktopGroup = styled.div`
 const MobileGroup = styled.div`
   display: none;
 
-  @media (max-width: ${MOBILE}px) {
+  ${media.xs} {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
