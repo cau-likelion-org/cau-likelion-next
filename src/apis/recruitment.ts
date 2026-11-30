@@ -290,6 +290,84 @@ export const reorderQuestions = (roundPartId: number, questionIds: number[], tok
   );
 };
 
+// 관리자: 지원자 관리
+
+export type ApplicantSubmitStatus = 'IN_PROGRESS' | 'NOT_SUBMITTED' | 'SUBMITTED' | 'LATE_SUBMITTED';
+export type ApplicationResult = 'PASS' | 'FAIL' | 'HOLD';
+
+// 지원서를 내기 전(작성 중·미제출)이면 지원서 정보가 null이고, 결과는 입력 전이면 null이다
+export interface ApplicantSummaryResponse {
+  applicantId: number;
+  applicationId: number | null;
+  name: string;
+  studentNumber: string | null;
+  department: string | null;
+  roundPartId: number | null;
+  part: string | null;
+  email: string;
+  phone: string;
+  submitStatus: ApplicantSubmitStatus;
+  submittedAt: string | null;
+  documentResult: ApplicationResult | null;
+  finalResult: ApplicationResult | null;
+}
+
+export interface ApplicantAnswerResponse {
+  questionId: number;
+  type: QuestionType;
+  question: string;
+  detail: string | null;
+  required: boolean;
+  answer: string | null;
+  selectedOptions: { id: number; label: string }[];
+}
+
+export interface ApplicantDetailResponse {
+  applicantId: number;
+  applicationId: number;
+  submittedAt: string;
+  name: string;
+  phone: string;
+  email: string;
+  studentNumber: string;
+  department: string;
+  grade: string;
+  semester: number;
+  enrollment: string;
+  source: string;
+  roundPartId: number;
+  part: string;
+  capInfo: string | null;
+  interviewTimes: InterviewTimesByDate[];
+  answers: ApplicantAnswerResponse[];
+}
+
+export interface ApplicantProfileUpdateRequest {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export const getApplicants = (token: IToken) => {
+  return getAuthAxios(token)
+    .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants')
+    .then((res) => res.data);
+};
+
+export const getApplicantDetail = (applicantId: number, token: IToken) => {
+  return getAuthAxios(token)
+    .get<ApplicantDetailResponse>(`/api/recruitment/applicants/${applicantId}`)
+    .then((res) => res.data);
+};
+
+export const updateApplicantProfile = (applicantId: number, profile: ApplicantProfileUpdateRequest, token: IToken) => {
+  return getAuthAxios(token).put(`/api/recruitment/applicants/${applicantId}`, profile);
+};
+
+export const deleteApplicant = (applicantId: number, token: IToken) => {
+  return getAuthAxios(token).delete(`/api/recruitment/applicants/${applicantId}`);
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';

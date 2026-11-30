@@ -16,7 +16,7 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-const ROUND_PARTS_QUERY_KEY = ['recruitRoundParts'];
+export const ROUND_PARTS_QUERY_KEY = ['recruitRoundParts'];
 
 export interface GenerationSettingSectionProps {
   onSaved: (isUpdate: boolean) => void;

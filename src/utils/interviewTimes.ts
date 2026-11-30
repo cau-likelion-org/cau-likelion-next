@@ -1,4 +1,4 @@
-import { toMinutesOfDay, toTimeOfDay } from './date';
+import { formatInterviewRanges, toMinutesOfDay, toTimeOfDay } from './date';
 
 export interface InterviewTimeSlot {
   id: number;
@@ -53,3 +53,14 @@ export const toSlotGridEndTime = (startTime: string, endTime: string, unitMinute
   if (end <= start) return endTime;
   return toTimeOfDay(start + Math.floor((end - start - 1) / unitMinutes) * unitMinutes);
 };
+
+// 마지막 칸은 단위 시간보다 짧을 수 있어 칸마다 끝 시각을 그대로 쓴다
+export const formatInterviewTimes = (days: InterviewTimesByDate[]) =>
+  formatInterviewRanges(
+    days.flatMap(({ date, times }) =>
+      times.map(({ time, endTime }) => {
+        const start = toMinutesOfDay(toHourMinute(time));
+        return { date, start, end: endTime ? toMinutesOfDay(toHourMinute(endTime)) : start + DEFAULT_UNIT_MINUTES };
+      }),
+    ),
+  );

@@ -150,29 +150,3 @@ export const getApplicants = async (generation: number): Promise<ApplicantDetail
   await delay();
   return APPLICANTS_BY_GENERATION[generation] ?? [];
 };
-
-export const getApplicant = async (id: number): Promise<ApplicantDetail | undefined> => {
-  await delay();
-  return Object.values(APPLICANTS_BY_GENERATION)
-    .flat()
-    .find((applicant) => applicant.id === id);
-};
-
-export const updateApplicantContact = async ({
-  id,
-  ...contact
-}: Pick<ApplicantSummary, 'id' | 'name' | 'phone' | 'email'>) => {
-  await delay();
-  const applicant = Object.values(APPLICANTS_BY_GENERATION)
-    .flat()
-    .find((item) => item.id === id);
-  if (applicant) Object.assign(applicant, contact);
-};
-
-export const deleteApplicant = async (id: number) => {
-  await delay();
-  Object.values(APPLICANTS_BY_GENERATION).forEach((applicants) => {
-    const index = applicants.findIndex((applicant) => applicant.id === id);
-    if (index >= 0) applicants.splice(index, 1);
-  });
-};
