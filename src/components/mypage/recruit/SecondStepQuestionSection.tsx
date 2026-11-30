@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Alert from '@common/alert/Alert';
@@ -53,6 +53,7 @@ const createEmptyQuestion = (): RecruitQuestion => ({
 });
 
 const partQuestionsKey = (roundPartId: number) => ['partQuestions', roundPartId];
+const ALL_PART_QUESTIONS_KEY = ['partQuestions', 'all'];
 
 export interface SecondStepQuestionSectionProps {
   onSaved: (isUpdate: boolean) => void;
@@ -142,6 +143,7 @@ const SecondStepQuestionForm = ({
       setValues(nextValues);
       setSavedValues(nextValues);
       setIsEditing(false);
+      queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY });
       onSaved(!!savedValues);
     },
     // 일부 요청만 반영됐을 수 있어, 다시 저장할 때 같은 문항이 중복 등록되지 않도록 서버 상태로 다시 연다
@@ -245,14 +247,15 @@ const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
       roundPartId === null ? [] : [{ name: partName, roundPartId }],
     ),
   );
-  const questionQueries = useQueries({
-    queries: parts.map(({ roundPartId }) => ({
-      queryKey: partQuestionsKey(roundPartId),
-      queryFn: () => getPartQuestions(roundPartId),
-    })),
+  const roundPartIds = parts.map(({ roundPartId }) => roundPartId);
+  // useQueries를 쓰면 공유 청크의 react-query 모듈이 나뉘어 모든 페이지 번들이 커져서, 한 쿼리로 묶어 받는다
+  const questionsQuery = useQuery({
+    queryKey: [...ALL_PART_QUESTIONS_KEY, roundPartIds],
+    queryFn: () => Promise.all(roundPartIds.map((roundPartId) => getPartQuestions(roundPartId))),
+    enabled: roundPartsQuery.isSuccess,
   });
 
-  const queries = [roundPartsQuery, noticeQuery, ...questionQueries];
+  const queries = [roundPartsQuery, noticeQuery, questionsQuery];
   if (queries.some((query) => query.isPending)) {
     return (
       <LoadingArea minHeight={300}>
@@ -268,7 +271,7 @@ const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
     parts: parts.map((part, index) => ({
       partId: part.roundPartId,
       partName: part.name,
-      questions: toRecruitQuestions(questionQueries[index].data ?? []),
+      questions: toRecruitQuestions(questionsQuery.data?.[index] ?? []),
     })),
   };
 
