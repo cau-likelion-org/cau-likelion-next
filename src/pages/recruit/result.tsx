@@ -9,25 +9,26 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplicantLoginForm from '@recruit/history/ApplicantLoginForm';
 import RecruitResultLayout from '@recruit/RecruitResultLayout';
-import { getRecruitResult } from '@recruit/result/mock';
 import RecruitResultMessage from '@recruit/result/RecruitResultMessage';
+import { getLatestApplicantResult } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 
 const RecruitResultPage = () => {
   const router = useRouter();
   const { data: recruit } = useRecruitInfo();
-  const [email, setEmail] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const resultQuery = useQuery({
-    queryKey: ['recruitResult', email],
-    queryFn: () => getRecruitResult(email ?? ''),
-    enabled: !!email,
+    queryKey: ['recruitResult', accessToken],
+    queryFn: () => getLatestApplicantResult(accessToken ?? ''),
+    enabled: !!accessToken,
     retry: 1,
     networkMode: 'always',
   });
 
   const result = resultQuery.data;
-  const isFinalTargetMissing = recruit?.phase === 'FINAL_ANNOUNCED' && result?.stage === 'DOCUMENT' && !result.isPassed;
+  const isFinalTargetMissing =
+    recruit?.phase === 'FINAL_ANNOUNCED' && result?.stage === 'DOCUMENT' && result.status === 'FAIL';
 
   // 결과를 받기 전까지 로그인 화면을 유지해, 조회에 실패해도 입력값 그대로 다시 로그인하면 재조회한다
   if (!result || !recruit || isFinalTargetMissing) {
@@ -36,10 +37,7 @@ const RecruitResultPage = () => {
         <ApplicantLoginForm
           title="결과 확인"
           isApplyOpen={!!recruit?.isApplyOpen}
-          onSubmittedHistory={(_, loggedInEmail) => {
-            if (loggedInEmail === email) resultQuery.refetch();
-            else setEmail(loggedInEmail);
-          }}
+          onSubmittedHistory={(history) => setAccessToken(history.accessToken)}
         />
         <ToastWrapper>
           <Toast
@@ -52,15 +50,15 @@ const RecruitResultPage = () => {
           <Alert
             heading="최종 결과 확인 대상자가 아닙니다."
             body="최종 결과는 서류전형 합격자에 한해 확인하실 수 있습니다."
-            onDimmerClick={() => setEmail(null)}
-            actions={[{ label: '닫기', variant: 'primary', onClick: () => setEmail(null) }]}
+            onDimmerClick={() => setAccessToken(null)}
+            actions={[{ label: '닫기', variant: 'primary', onClick: () => setAccessToken(null) }]}
           />
         )}
       </Wrapper>
     );
   }
 
-  const isDocumentPassed = result.stage === 'DOCUMENT' && result.isPassed;
+  const isDocumentPassed = result.stage === 'DOCUMENT' && result.status === 'PASS';
 
   return (
     <ResultWrapper>
@@ -71,7 +69,7 @@ const RecruitResultPage = () => {
         actionGap={54}
         onAction={() => router.push(isDocumentPassed ? '/recruit' : '/')}
       >
-        <RecruitResultMessage generation={recruit.generation} result={result} />
+        <RecruitResultMessage result={result} />
       </RecruitResultLayout>
     </ResultWrapper>
   );

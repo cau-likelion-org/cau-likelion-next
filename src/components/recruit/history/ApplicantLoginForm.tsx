@@ -22,13 +22,19 @@ import { media } from '@utils/constant/breakpoint';
 export interface SubmittedHistory {
   submittedAt: string;
   part: string;
+  accessToken: string;
 }
 
 const loginAndLoadHistory = async (account: { email: string; password: string }) => {
   const { accessToken } = await loginApplicant(account);
   const application = await getMyApplication(accessToken);
   if (application.submitted && application.submitAt && application.part) {
-    return { status: 'SUBMITTED' as const, submittedAt: application.submitAt, part: application.part };
+    return {
+      status: 'SUBMITTED' as const,
+      submittedAt: application.submitAt,
+      part: application.part,
+      accessToken,
+    };
   }
   return { status: 'IN_PROGRESS' as const, accessToken, profile: await getApplicantMe(accessToken) };
 };
@@ -39,7 +45,7 @@ const isNoAccountError = (error: unknown) => getServerErrorCode(error) === 'RECR
 export interface ApplicantLoginFormProps {
   title: string;
   isApplyOpen: boolean;
-  onSubmittedHistory: (history: SubmittedHistory, email: string) => void;
+  onSubmittedHistory: (history: SubmittedHistory) => void;
 }
 
 const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: ApplicantLoginFormProps) => {
@@ -55,7 +61,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: Applican
     mutationFn: loginAndLoadHistory,
     networkMode: 'always',
     onSuccess: async (history, variables) => {
-      if (history.status === 'SUBMITTED') return onSubmittedHistory(history, email);
+      if (history.status === 'SUBMITTED') return onSubmittedHistory(history);
       if (!isApplyOpen) return setIsNoHistoryOpen(true);
       // 작성 중인 계정은 지원서 1단계로 보내고, 이 브라우저에 저장된 내용이 있으면 이어 쓴다
       setSession({
