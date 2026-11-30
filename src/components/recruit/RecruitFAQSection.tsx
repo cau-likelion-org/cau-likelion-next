@@ -4,8 +4,7 @@ import FAQAccordion from '@common/faqAccordion/FAQAccordion';
 import { Black } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
-
-import { RecruitFaq } from './mock';
+import { RecruitFaq } from '@utils/recruitNotice';
 
 export interface RecruitFAQSectionProps {
   faqs: RecruitFaq[];

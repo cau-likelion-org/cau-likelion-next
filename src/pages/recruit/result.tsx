@@ -8,13 +8,14 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplicantLoginForm from '@recruit/history/ApplicantLoginForm';
-import { RECRUIT_MOCK } from '@recruit/mock';
 import RecruitResultLayout from '@recruit/RecruitResultLayout';
 import { getRecruitResult } from '@recruit/result/mock';
 import RecruitResultMessage from '@recruit/result/RecruitResultMessage';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 
 const RecruitResultPage = () => {
   const router = useRouter();
+  const { data: recruit } = useRecruitInfo();
   const [email, setEmail] = useState<string | null>(null);
 
   const resultQuery = useQuery({
@@ -26,16 +27,15 @@ const RecruitResultPage = () => {
   });
 
   const result = resultQuery.data;
-  const isFinalTargetMissing =
-    RECRUIT_MOCK.phase === 'FINAL_ANNOUNCED' && result?.stage === 'DOCUMENT' && !result.isPassed;
+  const isFinalTargetMissing = recruit?.phase === 'FINAL_ANNOUNCED' && result?.stage === 'DOCUMENT' && !result.isPassed;
 
   // 결과를 받기 전까지 로그인 화면을 유지해, 조회에 실패해도 입력값 그대로 다시 로그인하면 재조회한다
-  if (!result || isFinalTargetMissing) {
+  if (!result || !recruit || isFinalTargetMissing) {
     return (
       <Wrapper>
         <ApplicantLoginForm
           title="결과 확인"
-          isApplyOpen={RECRUIT_MOCK.isApplyOpen}
+          isApplyOpen={!!recruit?.isApplyOpen}
           onSubmittedHistory={(_, loggedInEmail) => {
             if (loggedInEmail === email) resultQuery.refetch();
             else setEmail(loggedInEmail);
@@ -66,12 +66,12 @@ const RecruitResultPage = () => {
     <ResultWrapper>
       <RecruitResultLayout
         title={result.stage === 'DOCUMENT' ? '서류 전형 결과' : '최종 결과'}
-        subtitle={RECRUIT_MOCK.title}
+        subtitle={recruit.title}
         actionLabel={isDocumentPassed ? '지원하기 페이지로' : '메인 페이지로'}
         actionGap={54}
         onAction={() => router.push(isDocumentPassed ? '/recruit' : '/')}
       >
-        <RecruitResultMessage generation={RECRUIT_MOCK.generation} result={result} />
+        <RecruitResultMessage generation={recruit.generation} result={result} />
       </RecruitResultLayout>
     </ResultWrapper>
   );

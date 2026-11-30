@@ -32,6 +32,33 @@ export const subscribeRecruitment = (payload: RecruitmentSubscribeRequest) => {
     .then((res) => res.data);
 };
 
+export interface RoundFaqResponse {
+  id: number;
+  question: string;
+  answer: string;
+  displayOrder: number;
+}
+
+// 회차만 만들고 모집공고를 아직 등록하지 않았으면 일정이 null로 온다
+export interface RoundNoticeResponse {
+  roundId: number;
+  startDate: string | null;
+  deadLine: string | null;
+  documentResultDate: string | null;
+  otDate: string | null;
+  faqs: RoundFaqResponse[];
+}
+
+export const getCurrentRoundNotice = async () => {
+  try {
+    const { data } = await axios.get<RoundNoticeResponse>(`${url}/api/recruitment/rounds/current`);
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';

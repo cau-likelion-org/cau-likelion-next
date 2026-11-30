@@ -7,12 +7,13 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplicantLoginForm from '@recruit/history/ApplicantLoginForm';
 import RecruitSummary from '@recruit/RecruitSummary';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { SubmittedHistory } from '@recruit/apply/mock';
-import { RECRUIT_MOCK } from '@recruit/mock';
 import { toDateTimeLabel } from '@utils/date';
 
 const RecruitHistory = () => {
   const router = useRouter();
+  const { data: recruit } = useRecruitInfo();
   const [history, setHistory] = useState<SubmittedHistory | null>(null);
   const isPasswordChanged = router.query.passwordChanged === 'true';
 
@@ -21,7 +22,7 @@ const RecruitHistory = () => {
       <Wrapper>
         <ApplicantLoginForm
           title="지원 내역 확인"
-          isApplyOpen={RECRUIT_MOCK.isApplyOpen}
+          isApplyOpen={!!recruit?.isApplyOpen}
           onSubmittedHistory={setHistory}
         />
         <ToastWrapper>
@@ -40,7 +41,7 @@ const RecruitHistory = () => {
     <HistoryWrapper>
       <RecruitSummary
         title="지원 내역"
-        subtitle={RECRUIT_MOCK.title}
+        subtitle={recruit?.title ?? ''}
         rows={[
           { label: '제출 상태', value: '제출완료' },
           { label: '제출 일시', value: toDateTimeLabel(new Date(history.submittedAt)) },
