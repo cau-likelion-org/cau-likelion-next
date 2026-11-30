@@ -7,28 +7,42 @@ import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ApplicantDetailView from '@mypage/recruit/ApplicantDetailView';
-import { getApplicant } from '@mypage/recruit/applicantMock';
+import { getApplicantDetail, getApplicants } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
+import useTokenStore from 'src/store/useTokenStore';
+import { getServerErrorCode } from '@utils/index';
 import { canDeleteApplication, canManageRecruit } from '@utils/role';
 
 const MyPageRecruitApplicantDetail = () => {
   const router = useRouter();
   const applicantId = Number(router.query.id);
 
+  const tokenState = useTokenStore((state) => state.token);
   const { userProfile, isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
 
-  const applicantQuery = useQuery({
+  const detailQuery = useQuery({
     queryKey: ['recruitApplicant', applicantId],
-    queryFn: () => getApplicant(applicantId),
+    queryFn: () => getApplicantDetail(applicantId, tokenState),
     enabled: isAuthorized && router.isReady,
+    retry: false,
+  });
+  // 지원서를 내기 전인 지원자는 상세가 없어 목록 항목으로 연락처만 보여준다
+  const isNotSubmitted = getServerErrorCode(detailQuery.error) === 'RECRUITMENT_APPLICATION_NOT_FOUND';
+  const applicantsQuery = useQuery({
+    queryKey: ['recruitApplicants'],
+    queryFn: () => getApplicants(tokenState),
+    enabled: isNotSubmitted,
   });
 
-  if (!isAuthorized || applicantQuery.isPending) return <PageLoadingGate isError={isUserProfileError} />;
-  if (!applicantQuery.data) return <NotFound message="지원서를 찾을 수 없습니다." />;
+  const applicant = detailQuery.data ?? applicantsQuery.data?.find((item) => item.applicantId === applicantId);
+  const isLoading = detailQuery.isPending || (isNotSubmitted && applicantsQuery.isPending);
+
+  if (!isAuthorized || isLoading) return <PageLoadingGate isError={isUserProfileError} />;
+  if (!applicant) return <NotFound message="지원서를 찾을 수 없습니다." />;
   return (
     <ApplicantDetailView
-      key={applicantQuery.data.id}
-      applicant={applicantQuery.data}
+      key={applicant.applicantId}
+      applicant={applicant}
       canDelete={!!userProfile && canDeleteApplication(userProfile.role)}
     />
   );

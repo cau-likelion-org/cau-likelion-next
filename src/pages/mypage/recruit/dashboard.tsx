@@ -7,80 +7,89 @@ import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
 import MyPageShell from '@mypage/MyPageShell';
-import { APPLICANT_GENERATIONS } from '@mypage/recruit/applicantMock';
 import DistributionPieChart from '@mypage/recruit/dashboard/DistributionPieChart';
 import MajorRanking from '@mypage/recruit/dashboard/MajorRanking';
 import ReferralBarChart from '@mypage/recruit/dashboard/ReferralBarChart';
 import SubmissionTrendChart from '@mypage/recruit/dashboard/SubmissionTrendChart';
-import { getRecruitDashboard } from '@mypage/recruit/dashboard/dashboardMock';
-import { ENROLLMENT_STATUS_OPTIONS, GRADE_OPTIONS } from '@recruit/apply/mock';
 import { IcCaretDown } from '@assets/svg';
+import { getDashboard, getRounds } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
+import useTokenStore from 'src/store/useTokenStore';
 import { canManageRecruit } from '@utils/role';
-import { DashboardCount, formatRatio } from '@utils/recruitDashboard';
+import { formatRatio } from '@utils/recruitDashboard';
 import { Black, Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-const toGenerationLabel = (generation: number) => `${generation}기 모집`;
-
 const STAGE_COLORS = [Orange.o50, Orange.o75, Orange.o100, Orange.o200];
 
-// 원형 그래프는 선택지 순서대로 그린다
-const inOptionOrder = (items: DashboardCount[], options: string[]) =>
-  options.map((label) => ({ label, count: items.find((item) => item.label === label)?.count ?? 0 }));
-
 const MyPageRecruitDashboard = () => {
+  const tokenState = useTokenStore((state) => state.token);
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
-  const [generation, setGeneration] = useState(APPLICANT_GENERATIONS[0]);
+  const [selectedRoundId, setSelectedRoundId] = useState<number>();
+
+  const roundsQuery = useQuery({
+    queryKey: ['recruitRounds'],
+    queryFn: () => getRounds(tokenState),
+    enabled: isAuthorized,
+  });
+  const rounds = roundsQuery.data ?? [];
+  // 회차 목록은 최근에 만든 회차가 먼저 온다
+  const round = rounds.find((item) => item.id === selectedRoundId) ?? rounds[0];
 
   // 페이지에 들어오거나 새로고침할 때마다 그 시점 기준으로 다시 집계한다
   const dashboardQuery = useQuery({
-    queryKey: ['recruitDashboard', generation],
-    queryFn: () => getRecruitDashboard(generation),
-    enabled: isAuthorized,
+    queryKey: ['recruitDashboard', round?.id],
+    queryFn: () => getDashboard(round?.id ?? 0, tokenState),
+    enabled: isAuthorized && !!round,
     staleTime: 0,
     refetchOnMount: 'always',
   });
 
   if (!isAuthorized) return <PageLoadingGate isError={isUserProfileError} />;
 
-  const dashboard = dashboardQuery.data?.dashboard;
+  const dashboard = dashboardQuery.data;
   // 본인 확인을 마친 사람도 없으면 접수 전으로 보고 수치 대신 '-'를 둔다
-  const isEmpty = !dashboard || dashboard.identityCount === 0;
+  const isEmpty = !dashboard || dashboard.stages.identified === 0;
   const stages = [
-    { label: '본인확인', count: dashboard?.identityCount },
+    { label: '본인확인', count: dashboard?.stages.identified },
     {
       label: '서류 제출',
-      count: dashboard?.applicantCount,
-      tooltip: `미제출 ${dashboard?.notSubmittedCount}명, 지각제출 ${dashboard?.lateCount}명`,
+      count: dashboard?.stages.submitted,
+      tooltip: `미제출 ${dashboard?.stages.notSubmitted}명, 지각제출 ${dashboard?.stages.late}명`,
     },
-    { label: '서류 합격', count: dashboard?.documentPassCount, tooltip: `불합격 ${dashboard?.documentFailCount}명` },
-    { label: '면접 합격', count: dashboard?.finalPassCount, tooltip: `불합격 ${dashboard?.finalFailCount}명` },
+    {
+      label: '서류 합격',
+      count: dashboard?.stages.documentPassed,
+      tooltip: `불합격 ${dashboard?.stages.documentFailed}명`,
+    },
+    { label: '면접 합격', count: dashboard?.stages.finalPassed, tooltip: `불합격 ${dashboard?.stages.finalFailed}명` },
   ];
 
   return (
     <Root>
       <TitleRow>
         <Title>리크루팅 대시보드</Title>
-        <TextSelect
-          ariaLabel="모집 기수"
-          options={APPLICANT_GENERATIONS.map(toGenerationLabel)}
-          value={toGenerationLabel(generation)}
-          onChange={(label) => setGeneration(Number.parseInt(label, 10))}
-        />
+        {round && (
+          <TextSelect
+            ariaLabel="모집 기수"
+            options={rounds.map((item) => item.name)}
+            value={round.name}
+            onChange={(name) => setSelectedRoundId(rounds.find((item) => item.name === name)?.id)}
+          />
+        )}
       </TitleRow>
       <SummaryCards>
         <SummaryCard>
           <SummaryLabel>전체 지원자</SummaryLabel>
-          <SummaryValue>{dashboard?.applicantCount ?? 0}명</SummaryValue>
+          <SummaryValue>{dashboard?.summary.totalApplicants ?? 0}명</SummaryValue>
         </SummaryCard>
         <SummaryCard>
           <SummaryLabel>전체 경쟁률</SummaryLabel>
-          <SummaryValue>{isEmpty ? '-' : formatRatio(dashboard.competitionRate)}</SummaryValue>
+          <SummaryValue>{isEmpty ? '-' : formatRatio(dashboard.summary.competitionRate)}</SummaryValue>
         </SummaryCard>
         <SummaryCard>
           <SummaryLabel>본인 확인 대비 제출 전환율</SummaryLabel>
-          <SummaryValue>{isEmpty ? '-' : formatRatio(dashboard.conversionRatio)}</SummaryValue>
+          <SummaryValue>{isEmpty ? '-' : formatRatio(dashboard.summary.conversionRate)}</SummaryValue>
         </SummaryCard>
       </SummaryCards>
       <Section>
@@ -100,22 +109,22 @@ const MyPageRecruitDashboard = () => {
       </Section>
       <Section>
         <SectionTitle>서류 제출 추이</SectionTitle>
-        <SubmissionTrendChart dailySubmissions={dashboard?.dailySubmissions ?? []} isEmpty={isEmpty} />
+        <SubmissionTrendChart
+          dailySubmissions={dashboard?.dailySubmissions.items.map(({ date, count }) => ({ label: date, count })) ?? []}
+          isEmpty={isEmpty}
+        />
       </Section>
       <Section>
         <SectionTitle>지원자 분포</SectionTitle>
         <Distribution>
-          <MajorRanking majors={dashboard?.majors ?? []} majorsByPart={dashboard?.majorsByPart ?? {}} />
-          <DistributionPieChart label="학년" items={inOptionOrder(dashboard?.grades ?? [], GRADE_OPTIONS)} />
-          <DistributionPieChart
-            label="학적"
-            items={inOptionOrder(dashboard?.enrollmentStatuses ?? [], ENROLLMENT_STATUS_OPTIONS)}
-          />
+          <MajorRanking majors={dashboard?.departments.all ?? []} majorsByPart={dashboard?.departments.byPart ?? {}} />
+          <DistributionPieChart label="학년" items={dashboard?.grades ?? []} />
+          <DistributionPieChart label="학적" items={dashboard?.enrollments ?? []} />
         </Distribution>
       </Section>
       <Section>
         <SectionTitle>지원 경로 분포</SectionTitle>
-        <ReferralBarChart referrals={dashboard?.referrals ?? []} />
+        <ReferralBarChart referrals={dashboard?.sources ?? []} />
       </Section>
     </Root>
   );

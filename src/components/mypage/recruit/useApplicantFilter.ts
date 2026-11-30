@@ -1,15 +1,23 @@
 import { useState } from 'react';
 
-import { ApplicantDetail, SUBMISSION_STATUS_LABEL } from './applicantMock';
-
 export const ALL = '전체';
 
-interface ApplicantFilterOptions {
-  pageSize: number;
-  getResultLabel: (applicant: ApplicantDetail) => string | undefined;
+interface FilterableApplicant {
+  name: string;
+  part?: string | null;
 }
 
-const useApplicantFilter = (applicants: ApplicantDetail[], { pageSize, getResultLabel }: ApplicantFilterOptions) => {
+interface ApplicantFilterOptions<T> {
+  pageSize: number;
+  getStatusLabel: (applicant: T) => string;
+  getStudentNumber: (applicant: T) => string | null | undefined;
+  getResultLabel: (applicant: T) => string | undefined;
+}
+
+const useApplicantFilter = <T extends FilterableApplicant>(
+  applicants: T[],
+  { pageSize, getStatusLabel, getStudentNumber, getResultLabel }: ApplicantFilterOptions<T>,
+) => {
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [partFilter, setPartFilter] = useState(ALL);
   const [resultFilter, setResultFilter] = useState(ALL);
@@ -18,14 +26,17 @@ const useApplicantFilter = (applicants: ApplicantDetail[], { pageSize, getResult
 
   const trimmedKeyword = keyword.trim();
   const filtered = applicants.filter((applicant) => {
-    if (statusFilter !== ALL && SUBMISSION_STATUS_LABEL[applicant.submissionStatus] !== statusFilter) return false;
+    if (statusFilter !== ALL && getStatusLabel(applicant) !== statusFilter) return false;
     if (partFilter !== ALL && applicant.part !== partFilter) return false;
     if (resultFilter !== ALL && getResultLabel(applicant) !== resultFilter) return false;
-    if (trimmedKeyword && !applicant.name.includes(trimmedKeyword) && !applicant.studentId?.includes(trimmedKeyword))
+    if (
+      trimmedKeyword &&
+      !applicant.name.includes(trimmedKeyword) &&
+      !getStudentNumber(applicant)?.includes(trimmedKeyword)
+    )
       return false;
     return true;
   });
-
   const totalPage = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPage);
   const pageItems = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);

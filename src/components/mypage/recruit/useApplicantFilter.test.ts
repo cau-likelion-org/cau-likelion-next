@@ -2,29 +2,42 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ApplicantDetail } from './applicantMock';
+import { ApplicantSummaryResponse } from 'src/apis/recruitmentAdmin';
+
+import { SUBMIT_STATUS_LABEL } from './applicantStatus';
 import useApplicantFilter from './useApplicantFilter';
 
-const applicant = (id: number, overrides: Partial<ApplicantDetail>) =>
+const applicant = (id: number, overrides: Partial<ApplicantSummaryResponse>) =>
   ({
-    id,
+    applicantId: id,
     name: `지원자${id}`,
-    studentId: `2024000${id}`,
+    studentNumber: `2024000${id}`,
     part: '기획',
-    submissionStatus: 'ON_TIME',
+    submitStatus: 'SUBMITTED',
     ...overrides,
-  }) as ApplicantDetail;
+  }) as ApplicantSummaryResponse;
 
 const APPLICANTS = [
   applicant(1, { name: '김멋사', part: '기획' }),
-  applicant(2, { name: '이사자', part: '디자인', submissionStatus: 'LATE' }),
-  applicant(3, { name: '박사자', part: '기획', studentId: '20249999' }),
+  applicant(2, { name: '이사자', part: '디자인', submitStatus: 'LATE_SUBMITTED' }),
+  applicant(3, { name: '박사자', part: '기획', studentNumber: '20249999' }),
 ];
 
 const RESULT_LABEL: Record<number, string> = { 1: '합격', 2: '불합격' };
 
+const ACCESSORS = {
+  getStatusLabel: (target: ApplicantSummaryResponse) => SUBMIT_STATUS_LABEL[target.submitStatus],
+  getStudentNumber: (target: ApplicantSummaryResponse) => target.studentNumber,
+};
+
 const render = (pageSize = 10) =>
-  renderHook(() => useApplicantFilter(APPLICANTS, { pageSize, getResultLabel: (target) => RESULT_LABEL[target.id] }));
+  renderHook(() =>
+    useApplicantFilter(APPLICANTS, {
+      pageSize,
+      ...ACCESSORS,
+      getResultLabel: (target) => RESULT_LABEL[target.applicantId],
+    }),
+  );
 
 describe('useApplicantFilter', () => {
   afterEach(cleanup);
@@ -33,14 +46,14 @@ describe('useApplicantFilter', () => {
     const { result } = render();
 
     act(() => result.current.changeStatusFilter('지각 제출'));
-    expect(result.current.filtered.map((item) => item.id)).toEqual([2]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([2]);
 
     act(() => result.current.changeStatusFilter('전체'));
     act(() => result.current.changePartFilter('기획'));
-    expect(result.current.filtered.map((item) => item.id)).toEqual([1, 3]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1, 3]);
 
     act(() => result.current.changeResultFilter('합격'));
-    expect(result.current.filtered.map((item) => item.id)).toEqual([1]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1]);
   });
 
   it('결과가 없는 지원자는 결과 필터에 걸리지 않는다', () => {
@@ -48,17 +61,17 @@ describe('useApplicantFilter', () => {
 
     act(() => result.current.changeResultFilter('합격'));
 
-    expect(result.current.filtered.map((item) => item.id)).toEqual([1]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1]);
   });
 
   it('이름이나 학번으로 검색하고 앞뒤 공백은 무시한다', () => {
     const { result } = render();
 
     act(() => result.current.changeKeyword(' 사자 '));
-    expect(result.current.filtered.map((item) => item.id)).toEqual([2, 3]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([2, 3]);
 
     act(() => result.current.changeKeyword('9999'));
-    expect(result.current.filtered.map((item) => item.id)).toEqual([3]);
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([3]);
   });
 
   it('페이지 크기만큼 나누고, 필터를 바꾸면 첫 페이지로 돌아간다', () => {
@@ -66,16 +79,17 @@ describe('useApplicantFilter', () => {
     expect(result.current.totalPage).toBe(2);
 
     act(() => result.current.setPage(2));
-    expect(result.current.pageItems.map((item) => item.id)).toEqual([3]);
+    expect(result.current.pageItems.map((item) => item.applicantId)).toEqual([3]);
 
     act(() => result.current.changePartFilter('디자인'));
     expect(result.current.currentPage).toBe(1);
-    expect(result.current.pageItems.map((item) => item.id)).toEqual([2]);
+    expect(result.current.pageItems.map((item) => item.applicantId)).toEqual([2]);
   });
 
   it('지원자 목록이 줄어 보던 페이지가 사라지면 마지막 페이지를 보여준다', () => {
     const { result, rerender } = renderHook(
-      ({ applicants }) => useApplicantFilter(applicants, { pageSize: 1, getResultLabel: () => undefined }),
+      ({ applicants }) =>
+        useApplicantFilter(applicants, { pageSize: 1, ...ACCESSORS, getResultLabel: () => undefined }),
       { initialProps: { applicants: APPLICANTS } },
     );
 
@@ -83,6 +97,6 @@ describe('useApplicantFilter', () => {
     rerender({ applicants: APPLICANTS.slice(0, 2) });
 
     expect(result.current.currentPage).toBe(2);
-    expect(result.current.pageItems.map((item) => item.id)).toEqual([2]);
+    expect(result.current.pageItems.map((item) => item.applicantId)).toEqual([2]);
   });
 });

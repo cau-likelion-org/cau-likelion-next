@@ -1,15 +1,5 @@
 import { FaqItem } from '@mypage/FaqCardList';
 
-export interface RecruitGenerationSetting {
-  generation: string;
-  quotas: Record<number, string>;
-}
-
-export const RECRUIT_GENERATION_SETTING_MOCK: RecruitGenerationSetting = {
-  generation: '',
-  quotas: {},
-};
-
 export interface RecruitScheduleField {
   key: string;
   label: string;
@@ -113,35 +103,3 @@ export interface RecruitSecondStepSetting {
   parts: RecruitPartQuestions[];
   isLocked: boolean;
 }
-
-const question = (id: string, patch: Partial<RecruitQuestion>): RecruitQuestion => ({
-  id,
-  type: null,
-  isRequired: true,
-  title: '',
-  description: '',
-  maxLength: '',
-  choices: [],
-  ...patch,
-});
-
-export const RECRUIT_SECOND_STEP_SETTING_MOCK: RecruitSecondStepSetting = {
-  isLocked: false,
-  parts: [
-    {
-      partId: 1,
-      partName: '기획·디자인',
-      questions: [
-        question('1', { type: 'LONG_TEXT', title: '지원 동기를 작성해 주세요.' }),
-        question('2', {
-          type: 'SINGLE_CHOICE',
-          title: '관심있는 분야를 선택해 주세요.',
-          choices: [{ id: '2-1', text: '' }],
-        }),
-        question('3', {}),
-      ],
-    },
-    { partId: 2, partName: '프론트엔드', questions: [] },
-    { partId: 3, partName: '백엔드', questions: [] },
-  ],
-};

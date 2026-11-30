@@ -1,17 +1,34 @@
 import { useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Alert from '@common/alert/Alert';
 import Button from '@common/button/Button';
 import Category from '@common/category/Category';
+import EmptyState from '@common/emptyState/EmptyState';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import { createId } from '@utils/listSync';
 import { IcPlus } from '@assets/svg';
+import { getCurrentRoundNotice, getPartQuestions } from 'src/apis/recruitment';
+import {
+  ROUND_PARTS_QUERY_KEY,
+  createQuestion,
+  deleteQuestion,
+  getRoundParts,
+  reorderQuestions,
+  updateQuestion as saveQuestion,
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useTokenStore from 'src/store/useTokenStore';
+import { excludeCommonPart } from '@utils/index';
+import { parseKstDateTime } from '@utils/recruitNotice';
+import { diffQuestions, toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitQuestion, RecruitSecondStepSetting } from './mock';
+import { RecruitPartQuestions, RecruitQuestion, RecruitSecondStepSetting } from './mock';
 import QuestionCard, { MIN_CHOICES, isChoiceType } from './QuestionCard';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
@@ -35,16 +52,33 @@ const createEmptyQuestion = (): RecruitQuestion => ({
   choices: [],
 });
 
+const partQuestionsKey = (roundPartId: number) => ['partQuestions', roundPartId];
+const ALL_PART_QUESTIONS_KEY = ['partQuestions', 'all'];
+
 export interface SecondStepQuestionSectionProps {
-  initialValues: RecruitSecondStepSetting;
-  onSave: (values: RecruitSecondStepSetting, isUpdate: boolean) => void;
+  onSaved: (isUpdate: boolean) => void;
+  onSaveFailed: () => void;
   onDirtyChange?: (isDirty: boolean) => void;
 }
 
-const SecondStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: SecondStepQuestionSectionProps) => {
+interface SecondStepQuestionFormProps extends SecondStepQuestionSectionProps {
+  initialValues: RecruitSecondStepSetting;
+  onSaveInterrupted: () => void;
+}
+
+const SecondStepQuestionForm = ({
+  initialValues,
+  onSaved,
+  onSaveFailed,
+  onSaveInterrupted,
+  onDirtyChange,
+}: SecondStepQuestionFormProps) => {
+  const tokenState = useTokenStore((state) => state.token);
+  const queryClient = useQueryClient();
+  const hasQuestions = initialValues.parts.some((part) => part.questions.length > 0);
   const [values, setValues] = useState(initialValues);
-  const [savedValues, setSavedValues] = useState<RecruitSecondStepSetting | null>(null);
-  const [isEditing, setIsEditing] = useState(!initialValues.isLocked);
+  const [savedValues, setSavedValues] = useState<RecruitSecondStepSetting | null>(hasQuestions ? initialValues : null);
+  const [isEditing, setIsEditing] = useState(!initialValues.isLocked && !hasQuestions);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [activePartId, setActivePartId] = useState(initialValues.parts[0]?.partId);
   useNotifyDirtyChange(JSON.stringify(values) !== JSON.stringify(savedValues ?? initialValues), onDirtyChange);
@@ -75,11 +109,53 @@ const SecondStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Sec
     if (invalidPart) setActivePartId(invalidPart.partId);
   };
 
+  // 파트마다 삭제 → 수정 → 등록 → 순서 변경 순으로 보내고, 서버 id가 붙은 문항으로 다시 받아 화면 상태를 맞춘다
+  const savePart = async (part: RecruitPartQuestions) => {
+    const before = (savedValues ?? initialValues).parts.find((item) => item.partId === part.partId)?.questions ?? [];
+    const { deletedIds, updated, created } = diffQuestions(before, part.questions);
+    for (const id of deletedIds) await deleteQuestion(id, tokenState);
+    for (const question of updated)
+      await saveQuestion(Number(question.id), toQuestionSaveRequest(question), tokenState);
+    const createdIds = new Map<string, number>();
+    for (const question of created) {
+      const { id } = await createQuestion(part.partId, toQuestionSaveRequest(question), tokenState);
+      createdIds.set(question.id, id);
+    }
+    const toServerId = (question: RecruitQuestion) => createdIds.get(question.id) ?? Number(question.id);
+    const order = part.questions.map(toServerId);
+    const serverOrder = [
+      ...before.filter((question) => !deletedIds.includes(Number(question.id))).map(toServerId),
+      ...created.map(toServerId),
+    ];
+    if (order.join() !== serverOrder.join()) await reorderQuestions(part.partId, order, tokenState);
+    const fresh = await getPartQuestions(part.partId);
+    queryClient.setQueryData(partQuestionsKey(part.partId), fresh);
+    return { ...part, questions: toRecruitQuestions(fresh) };
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: async (nextValues: RecruitSecondStepSetting) => {
+      const parts: RecruitPartQuestions[] = [];
+      for (const part of nextValues.parts) parts.push(await savePart(part));
+      return { ...nextValues, parts };
+    },
+    onSuccess: (nextValues) => {
+      setValues(nextValues);
+      setSavedValues(nextValues);
+      setIsEditing(false);
+      queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY });
+      onSaved(!!savedValues);
+    },
+    // 일부 요청만 반영됐을 수 있어, 다시 저장할 때 같은 문항이 중복 등록되지 않도록 서버 상태로 다시 연다
+    onError: () => {
+      onSaveFailed();
+      onSaveInterrupted();
+    },
+  });
+
   const handleSave = () => {
     setIsConfirmOpen(false);
-    onSave(values, !!savedValues);
-    setSavedValues(values);
-    setIsEditing(false);
+    saveMutation.mutate(values);
   };
 
   const handleCancel = () => {
@@ -134,7 +210,7 @@ const SecondStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Sec
                 취소
               </Button>
             )}
-            <Button disabled={!savedValues && !isValid} onClick={requestSave}>
+            <Button disabled={!savedValues && !isValid} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
@@ -156,6 +232,59 @@ const SecondStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Sec
         />
       )}
     </Wrapper>
+  );
+};
+
+const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
+  const tokenState = useTokenStore((state) => state.token);
+  const queryClient = useQueryClient();
+  const [formKey, setFormKey] = useState(0);
+  const roundPartsQuery = useQuery({ queryKey: ROUND_PARTS_QUERY_KEY, queryFn: () => getRoundParts(tokenState) });
+  const noticeQuery = useQuery({ queryKey: ['recruitNotice'], queryFn: getCurrentRoundNotice });
+  // 정원을 등록한 파트만 문항을 둘 수 있다
+  const parts = excludeCommonPart(
+    (roundPartsQuery.data?.parts ?? []).flatMap(({ partName, roundPartId }) =>
+      roundPartId === null ? [] : [{ name: partName, roundPartId }],
+    ),
+  );
+  const roundPartIds = parts.map(({ roundPartId }) => roundPartId);
+  // useQueries를 쓰면 공유 청크의 react-query 모듈이 나뉘어 모든 페이지 번들이 커져서, 한 쿼리로 묶어 받는다
+  const questionsQuery = useQuery({
+    queryKey: [...ALL_PART_QUESTIONS_KEY, roundPartIds],
+    queryFn: () => Promise.all(roundPartIds.map((roundPartId) => getPartQuestions(roundPartId))),
+    enabled: roundPartsQuery.isSuccess,
+  });
+
+  const queries = [roundPartsQuery, noticeQuery, questionsQuery];
+  if (queries.some((query) => query.isPending)) {
+    return (
+      <LoadingArea minHeight={300}>
+        <LinearLoading />
+      </LoadingArea>
+    );
+  }
+  if (queries.some((query) => query.isError)) return <EmptyState variant="error" />;
+
+  const startDate = noticeQuery.data?.startDate;
+  const initialValues: RecruitSecondStepSetting = {
+    isLocked: !!startDate && parseKstDateTime(startDate) <= new Date(),
+    parts: parts.map((part, index) => ({
+      partId: part.roundPartId,
+      partName: part.name,
+      questions: toRecruitQuestions(questionsQuery.data?.[index] ?? []),
+    })),
+  };
+
+  return (
+    <SecondStepQuestionForm
+      key={formKey}
+      initialValues={initialValues}
+      onSaveInterrupted={async () => {
+        await queryClient.refetchQueries({ queryKey: ['partQuestions'] });
+        setFormKey((prev) => prev + 1);
+      }}
+      {...props}
+    />
   );
 };
 

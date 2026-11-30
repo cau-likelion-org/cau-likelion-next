@@ -31,15 +31,21 @@ export const toMinutesOfDay = (time: string) => {
 
 export const toTimeOfDay = (minutes: number) => `${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}`;
 
-export const formatInterviewSlots = (slots: string[], unitMinutes: number) => {
-  const ranges: { date: string; start: number; end: number }[] = [];
-  [...slots].sort().forEach((slot) => {
-    const [date, time] = slot.split('T');
-    const start = toMinutesOfDay(time);
-    const last = ranges[ranges.length - 1];
-    if (last && last.date === date && last.end === start) last.end = start + unitMinutes;
-    else ranges.push({ date, start, end: start + unitMinutes });
-  });
+export interface InterviewSlotRange {
+  date: string;
+  start: number;
+  end: number;
+}
+
+export const formatInterviewRanges = (slots: InterviewSlotRange[]) => {
+  const ranges: InterviewSlotRange[] = [];
+  [...slots]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)
+    .forEach(({ date, start, end }) => {
+      const last = ranges[ranges.length - 1];
+      if (last && last.date === date && last.end === start) last.end = end;
+      else ranges.push({ date, start, end });
+    });
   return ranges
     .map(({ date, start, end }) => {
       const [year, month, day] = date.split('-').map(Number);
@@ -48,3 +54,12 @@ export const formatInterviewSlots = (slots: string[], unitMinutes: number) => {
     })
     .join(', ');
 };
+
+export const formatInterviewSlots = (slots: string[], unitMinutes: number) =>
+  formatInterviewRanges(
+    slots.map((slot) => {
+      const [date, time] = slot.split('T');
+      const start = toMinutesOfDay(time);
+      return { date, start, end: start + unitMinutes };
+    }),
+  );

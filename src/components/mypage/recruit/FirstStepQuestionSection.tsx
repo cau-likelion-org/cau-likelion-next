@@ -1,13 +1,24 @@
 import { useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import ListboxSelect from '@common/select/ListboxSelect';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
+import EmptyState from '@common/emptyState/EmptyState';
+import LinearLoading from '@common/loading/LinearLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid from '@recruit/InterviewTimeGrid';
 import { IcLineHorizontal } from '@assets/svg';
+import {
+  InterviewTimeSettingResponse,
+  getInterviewTimeSetting,
+  saveInterviewTimeSetting,
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useTokenStore from 'src/store/useTokenStore';
+import { toSlotGridEndTime } from '@utils/interviewTimes';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -35,13 +46,31 @@ const UNIT_OPTIONS = [
   { label: '2시간', minutes: 120 },
 ];
 
+const SETTING_QUERY_KEY = ['interviewTimeSetting'];
+const MINUTES_PER_HOUR = 60;
+
+const toInterviewSetting = (setting: InterviewTimeSettingResponse): RecruitInterviewSetting => ({
+  startDate: setting.ableStartDate ?? '',
+  endDate: setting.ableEndDate ?? '',
+  startTime: setting.ableStartTime?.slice(0, 5) ?? '',
+  endTime: setting.ableEndTime?.slice(0, 5) ?? '',
+  unitMinutes: (setting.timeUnit ?? 1) * MINUTES_PER_HOUR,
+});
+
 export interface FirstStepQuestionSectionProps {
-  initialValues: RecruitInterviewSetting;
-  onSave: (values: RecruitInterviewSetting, isUpdate: boolean) => void;
+  onSaved: (isUpdate: boolean) => void;
+  onSaveFailed: () => void;
   onDirtyChange?: (isDirty: boolean) => void;
 }
 
-const FirstStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: FirstStepQuestionSectionProps) => {
+interface FirstStepQuestionFormProps extends FirstStepQuestionSectionProps {
+  setting: InterviewTimeSettingResponse;
+}
+
+const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }: FirstStepQuestionFormProps) => {
+  const tokenState = useTokenStore((state) => state.token);
+  const queryClient = useQueryClient();
+  const [initialValues] = useState(() => toInterviewSetting(setting));
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
@@ -66,12 +95,32 @@ const FirstStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Firs
   const sectionRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(sectionRef);
 
+  const saveMutation = useMutation({
+    mutationFn: (nextValues: RecruitInterviewSetting) =>
+      saveInterviewTimeSetting(
+        {
+          ableStartDate: nextValues.startDate,
+          ableEndDate: nextValues.endDate,
+          ableStartTime: nextValues.startTime,
+          ableEndTime: nextValues.endTime,
+          timeUnit: nextValues.unitMinutes / MINUTES_PER_HOUR,
+        },
+        tokenState,
+      ),
+    onSuccess: (_, nextValues) => {
+      queryClient.invalidateQueries({ queryKey: SETTING_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['interviewTimes'] });
+      setSavedValues(nextValues);
+      setHasSaved(true);
+      setIsEditing(false);
+      onSaved(hasSaved);
+    },
+    onError: onSaveFailed,
+  });
+
   const requestSave = () => {
     if (!validate(!isFilled)) return;
-    onSave(values, hasSaved);
-    setSavedValues(values);
-    setHasSaved(true);
-    setIsEditing(false);
+    saveMutation.mutate(values);
   };
 
   // 비어 있는 칸은 [저장]을 누른 뒤부터 표시하고, 범위 오류는 입력하는 즉시 표시한다
@@ -174,7 +223,9 @@ const FirstStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Firs
         </Card>
         <Preview>
           <PreviewTitle>지원자 화면 미리보기</PreviewTitle>
-          <InterviewTimeGrid schedule={values} />
+          <InterviewTimeGrid
+            schedule={{ ...values, endTime: toSlotGridEndTime(values.startTime, values.endTime, values.unitMinutes) }}
+          />
         </Preview>
       </Group>
       <Actions>
@@ -185,18 +236,36 @@ const FirstStepQuestionSection = ({ initialValues, onSave, onDirtyChange }: Firs
                 취소
               </Button>
             )}
-            <Button disabled={!hasSaved && !isFilled} onClick={requestSave}>
+            <Button disabled={!hasSaved && !isFilled} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
         ) : (
-          <Button variant="outlined" onClick={() => setIsEditing(true)}>
+          <Button variant="outlined" disabled={!setting.editable} onClick={() => setIsEditing(true)}>
             수정
           </Button>
         )}
       </Actions>
     </Wrapper>
   );
+};
+
+const FirstStepQuestionSection = (props: FirstStepQuestionSectionProps) => {
+  const tokenState = useTokenStore((state) => state.token);
+  const { data, isPending, isError } = useQuery({
+    queryKey: SETTING_QUERY_KEY,
+    queryFn: () => getInterviewTimeSetting(tokenState),
+  });
+
+  if (isPending) {
+    return (
+      <LoadingArea minHeight={300}>
+        <LinearLoading />
+      </LoadingArea>
+    );
+  }
+  if (isError) return <EmptyState variant="error" />;
+  return <FirstStepQuestionForm setting={data} {...props} />;
 };
 
 export default FirstStepQuestionSection;

@@ -1,6 +1,6 @@
 import { KeyboardEvent, useState } from 'react';
 import { useRouter } from 'next/router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled, { css } from 'styled-components';
 
 import Alert from '@common/alert/Alert';
@@ -18,10 +18,20 @@ import InfoList from '@recruit/InfoList';
 import ApplyFieldHeading from '@recruit/apply/ApplyFieldHeading';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
 import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
+import { FormOptionItem, getApplyFormOptions, getPartQuestions } from 'src/apis/recruitment';
+import {
+  ApplicantDetailResponse,
+  ApplicantSummaryResponse,
+  deleteApplicant,
+  updateApplicantProfile,
+} from 'src/apis/recruitmentAdmin';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
-import { formatFileSize } from '@utils/index';
-import { formatInterviewSlots, toDateTimeLabel } from '@utils/date';
+import { getServerErrorCode } from '@utils/index';
+import { toDateTimeLabel } from '@utils/date';
+import { formatInterviewTimes } from '@utils/interviewTimes';
+import { parseKstDateTime } from '@utils/recruitNotice';
 import {
   formatPhoneNumber,
   isEmailFormatInvalid,
@@ -32,16 +42,29 @@ import {
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import {
-  ApplicantDetail,
-  ApplicantFile,
-  SECOND_STEP_QUESTIONS_BY_PART,
-  deleteApplicant,
-  updateApplicantContact,
-} from './applicantMock';
-import { RECRUIT_INTERVIEW_SETTING_MOCK } from './mock';
-
 const LIST_PATH = '/mypage/recruit/applicants';
+
+const DUPLICATE_EMAIL_MESSAGE = '이미 다른 지원자가 사용 중인 이메일입니다.';
+
+interface ApplicantFile {
+  name: string;
+  url: string;
+}
+
+// 서버는 파일 URL만 주므로 주소 마지막 경로를 파일 이름으로 쓴다
+const toApplicantFile = (url: string): ApplicantFile => {
+  const fileName = new URL(url, window.location.origin).pathname.split('/').pop() ?? '';
+  return { name: decodeURIComponent(fileName) || url, url };
+};
+
+const toOptionLabel = (options: FormOptionItem[] | undefined, value: string) =>
+  options?.find((option) => option.value === value)?.label ?? value;
+
+const toContact = ({ name, phone, email }: ApplicantSummaryResponse | ApplicantDetailResponse) => ({
+  name,
+  phone: formatPhoneNumber(phone),
+  email,
+});
 
 const openInNewTab = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 
@@ -74,41 +97,75 @@ const viewFile = async ({ file, tab }: { file: ApplicantFile; tab: Window | null
 };
 
 export interface ApplicantDetailViewProps {
-  applicant: ApplicantDetail;
+  applicant: ApplicantSummaryResponse | ApplicantDetailResponse;
   canDelete: boolean;
 }
 
 const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const tokenState = useTokenStore((state) => state.token);
+  const detail = 'answers' in applicant ? applicant : undefined;
+  const savedContact = toContact(applicant);
   const [isEditing, setIsEditing] = useState(false);
-  const [contact, setContact] = useState({ name: applicant.name, phone: applicant.phone, email: applicant.email });
+  const [contact, setContact] = useState(savedContact);
   const [showErrors, setShowErrors] = useState(false);
+  const [duplicatedEmail, setDuplicatedEmail] = useState<string | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [toast, setToast] = useState<{ variant: 'positive' | 'negative'; message: string } | null>(null);
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
     isEditing &&
-      (contact.name !== applicant.name || contact.phone !== applicant.phone || contact.email !== applicant.email),
+      (contact.name !== savedContact.name ||
+        contact.phone !== savedContact.phone ||
+        contact.email !== savedContact.email),
   );
+
+  const formOptionsQuery = useQuery({
+    queryKey: ['applyFormOptions'],
+    queryFn: getApplyFormOptions,
+    enabled: !!detail,
+  });
+  const partQuestionsQuery = useQuery({
+    queryKey: ['partQuestions', detail?.roundPartId],
+    queryFn: () => getPartQuestions(detail?.roundPartId ?? 0),
+    enabled: !!detail,
+  });
 
   const refreshApplicants = () => queryClient.invalidateQueries({ queryKey: ['recruitApplicants'] });
 
   const updateMutation = useMutation({
-    mutationFn: updateApplicantContact,
+    mutationFn: () =>
+      updateApplicantProfile(
+        applicant.applicantId,
+        { name: contact.name.trim(), phone: contact.phone.replace(/-/g, ''), email: contact.email.trim() },
+        tokenState,
+      ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recruitApplicant', applicant.id] });
+      queryClient.invalidateQueries({ queryKey: ['recruitApplicant', applicant.applicantId] });
       setIsEditing(false);
       setShowErrors(false);
       refreshApplicants();
       setToast({ variant: 'positive', message: '변경사항이 저장되었습니다.' });
     },
+    onError: (error) => {
+      if (getServerErrorCode(error) === 'RECRUITMENT_DUPLICATE_APPLICANT_EMAIL') {
+        setDuplicatedEmail(contact.email);
+        setShowErrors(true);
+        return;
+      }
+      setToast({ variant: 'negative', message: '변경사항을 저장하지 못했습니다. 다시 시도해 주세요.' });
+    },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: deleteApplicant,
+    mutationFn: () => deleteApplicant(applicant.applicantId, tokenState),
     onSuccess: () => {
       refreshApplicants();
       router.replace({ pathname: LIST_PATH, query: { deleted: 'true' } });
+    },
+    onError: () => {
+      setIsDeleteOpen(false);
+      setToast({ variant: 'negative', message: '지원서를 삭제하지 못했습니다. 다시 시도해 주세요.' });
     },
   });
 
@@ -142,16 +199,22 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
       isUnfilled(contact.phone) || isPhoneFormatInvalid(contact.phone)
         ? '010-0000-0000 형식으로 입력해 주세요.'
         : undefined,
-    email: isUnfilled(contact.email) || isEmailFormatInvalid(contact.email) ? EMAIL_FORMAT_MESSAGE : undefined,
+    email:
+      isUnfilled(contact.email) || isEmailFormatInvalid(contact.email)
+        ? EMAIL_FORMAT_MESSAGE
+        : contact.email === duplicatedEmail
+          ? DUPLICATE_EMAIL_MESSAGE
+          : undefined,
   };
 
   const saveContact = () => {
     if (Object.values(contactErrors).some(Boolean)) return setShowErrors(true);
-    updateMutation.mutate({ id: applicant.id, ...contact });
+    updateMutation.mutate();
   };
 
   const cancelEdit = () => {
-    setContact({ name: applicant.name, phone: applicant.phone, email: applicant.email });
+    setContact(savedContact);
+    setDuplicatedEmail(null);
     setShowErrors(false);
     setIsEditing(false);
   };
@@ -176,7 +239,9 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
     ),
   });
 
-  const questions = applicant.part ? (SECOND_STEP_QUESTIONS_BY_PART[applicant.part] ?? []) : [];
+  const answers = detail?.answers ?? [];
+  const portalCapture = detail?.capInfo ? toApplicantFile(detail.capInfo) : undefined;
+  const formOptions = formOptionsQuery.data;
 
   return (
     <Page>
@@ -184,11 +249,11 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
       <Sections>
         <TitleRow>
           <PageTitle>지원자 정보</PageTitle>
-          {applicant.submittedAt && (
+          {detail && (
             <SubmittedAt>
               <span>제출 일시</span>
               <span>ㅣ</span>
-              <span>{toDateTimeLabel(new Date(applicant.submittedAt)).replace(/\./g, '/')}</span>
+              <span>{toDateTimeLabel(parseKstDateTime(detail.submittedAt)).replace(/\./g, '/')}</span>
             </SubmittedAt>
           )}
         </TitleRow>
@@ -230,35 +295,32 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
             rows={[contactField('name', '이름'), contactField('phone', '전화번호'), contactField('email', '이메일')]}
           />
           {isEditing && <EditCaption>이메일을 바꾸면 지원자의 로그인 이메일도 함께 바뀝니다.</EditCaption>}
-          {applicant.studentId && (
+          {detail && (
             <InfoList
               labelWidth={140}
               rows={[
-                { label: '학번', value: applicant.studentId },
-                { label: '학과', value: applicant.major },
-                { label: '학년', value: applicant.grade },
-                { label: '이수 학기', value: applicant.semester },
-                { label: '학적', value: applicant.enrollmentStatus },
-                { label: '지원 경로', value: applicant.referral },
-                {
-                  label: '면접 가능 시간',
-                  value: formatInterviewSlots(applicant.interviewSlots, RECRUIT_INTERVIEW_SETTING_MOCK.unitMinutes),
-                },
+                { label: '학번', value: detail.studentNumber },
+                { label: '학과', value: detail.department },
+                { label: '학년', value: toOptionLabel(formOptions?.grades, detail.grade) },
+                { label: '이수 학기', value: String(detail.semester) },
+                { label: '학적', value: toOptionLabel(formOptions?.enrollments, detail.enrollment) },
+                { label: '지원 경로', value: toOptionLabel(formOptions?.sources, detail.source) },
+                { label: '면접 가능 시간', value: formatInterviewTimes(detail.interviewTimes) },
                 {
                   label: '포탈 내정보수정 캡처',
-                  value: applicant.portalCapture && (
+                  value: portalCapture && (
                     <PortalRow>
                       <FileLink
                         aria-label="포탈 내정보수정 캡처"
                         readOnly
-                        value={applicant.portalCapture.name}
+                        value={portalCapture.name}
                         leadingIcon={<IcDocument width={22} height={22} />}
-                        {...getLinkFieldProps(() => applicant.portalCapture && openFile(applicant.portalCapture))}
+                        {...getLinkFieldProps(() => openFile(portalCapture))}
                       />
                       <IconButton
                         type="button"
                         aria-label="포탈 내정보수정 캡처 다운로드"
-                        onClick={() => applicant.portalCapture && downloadMutation.mutate(applicant.portalCapture)}
+                        onClick={() => downloadMutation.mutate(portalCapture)}
                       >
                         <IcDownload width={22} height={22} />
                       </IconButton>
@@ -269,27 +331,28 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
             />
           )}
         </Section>
-        {questions.length > 0 && (
+        {answers.length > 0 && (
           <AnswerSection>
             <SectionTitle>2단계 문항 답변</SectionTitle>
             <Answers>
-              {questions.map((question, index) => {
-                const heading = `${index + 1}. ${question.title}`;
-                const answer = applicant.answers.find((item) => item.questionId === question.id);
+              {answers.map((answer, index) => {
+                const heading = `${index + 1}. ${answer.question}`;
+                // 보기 전체와 글자 수 제한은 상세 응답에 없어 파트 문항에서 가져온다
+                const question = partQuestionsQuery.data?.find((item) => item.id === answer.questionId);
 
-                if (question.type === 'LONG_TEXT') {
-                  const text = answer?.text ?? '';
+                if (answer.type === 'LONG_TEXT') {
+                  const text = answer.answer ?? '';
                   return (
                     <AnswerTextarea
-                      key={question.id}
+                      key={answer.questionId}
                       heading={heading}
-                      required={question.isRequired}
+                      required={answer.required}
                       readOnly
                       value={text}
                       bottomTrailingContent={
-                        question.maxLength && (
+                        question?.charLimit && (
                           <Count>
-                            {text.length}/{question.maxLength}
+                            {text.length}/{question.charLimit}
                           </Count>
                         )
                       }
@@ -297,15 +360,15 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
                   );
                 }
 
-                if (question.type === 'LINK') {
-                  const link = answer?.text?.trim();
+                if (answer.type === 'LINK') {
+                  const link = answer.answer?.trim();
                   const isOpenable = !!link && /^https?:\/\//.test(link);
                   const LinkField = isOpenable ? LinkAnswerField : AnswerField;
                   return (
                     <LinkField
-                      key={question.id}
+                      key={answer.questionId}
                       heading={heading}
-                      required={question.isRequired}
+                      required={answer.required}
                       readOnly
                       value={link || '-'}
                       leadingIcon={<IcLink width={22} height={22} />}
@@ -314,21 +377,21 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
                   );
                 }
 
-                if (question.type === 'FILE') {
-                  const file = answer?.file;
+                if (answer.type === 'FILE') {
+                  const file = answer.answer ? toApplicantFile(answer.answer) : undefined;
                   return (
                     <AnswerField
-                      key={question.id}
+                      key={answer.questionId}
                       heading={heading}
-                      required={question.isRequired}
+                      required={answer.required}
                       readOnly
-                      value={file ? `${file.name} · ${formatFileSize(file.size)}` : '-'}
+                      value={file ? file.name : '-'}
                       leadingIcon={<IcDocument width={22} height={22} />}
                       trailingContent={
                         file && (
                           <IconButton
                             type="button"
-                            aria-label={`${question.title} 다운로드`}
+                            aria-label={`${answer.question} 다운로드`}
                             onClick={() => downloadMutation.mutate(file)}
                           >
                             <IcDownload width={22} height={22} />
@@ -339,16 +402,17 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
                   );
                 }
 
-                const ChoiceControl = question.type === 'SINGLE_CHOICE' ? Radio : Checkbox;
+                const ChoiceControl = answer.type === 'SINGLE_CHOICE' ? Radio : Checkbox;
+                const choices = question?.options ?? answer.selectedOptions;
                 return (
-                  <ChoiceField key={question.id}>
-                    <ApplyFieldHeading title={heading} required={question.isRequired} />
+                  <ChoiceField key={answer.questionId}>
+                    <ApplyFieldHeading title={heading} required={answer.required} />
                     <ChoiceList>
-                      {question.choices.map((choice) => {
-                        const isSelected = !!answer?.choiceIds?.includes(choice.id);
+                      {choices.map((choice) => {
+                        const isSelected = answer.selectedOptions.some((option) => option.id === choice.id);
                         return (
                           <ChoiceItem key={choice.id} $selected={isSelected}>
-                            <ChoiceControl label={choice.text} checked={isSelected} onChange={() => {}} />
+                            <ChoiceControl label={choice.label} checked={isSelected} onChange={() => {}} />
                           </ChoiceItem>
                         );
                       })}
@@ -377,7 +441,7 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
               label: '삭제하기',
               variant: 'primary',
               disabled: deleteMutation.isPending,
-              onClick: () => deleteMutation.mutate(applicant.id),
+              onClick: () => deleteMutation.mutate(),
             },
           ]}
         />

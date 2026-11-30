@@ -4,36 +4,38 @@ import styled from 'styled-components';
 import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextSelect from '@common/select/TextSelect';
 import TextButton from '@common/textButton/TextButton';
+import { DepartmentRate } from 'src/apis/recruitmentAdmin';
 import { IcChevronRight } from '@assets/svg';
-import { DashboardCount } from '@utils/recruitDashboard';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { Caption } from './DistributionPieChart';
 
 const TOP_COUNT = 3;
+
+const toRateLabel = (rate: number | null) => `${Number((rate ?? 0).toFixed(1))}%`;
 const ALL_PARTS = '전체';
 
 export interface MajorRankingProps {
-  majors: DashboardCount[];
-  majorsByPart: Record<string, DashboardCount[]>;
+  majors: DepartmentRate[];
+  majorsByPart: Record<string, DepartmentRate[]>;
 }
 
 const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [part, setPart] = useState(ALL_PARTS);
   // 지원자가 없으면 Figma처럼 빈 순위 3줄을 둔다
-  const topRows = Array.from({ length: TOP_COUNT }, (_, index) => majors[index] ?? { label: '-', count: 0 });
+  const topRows = Array.from({ length: TOP_COUNT }, (_, index) => majors[index] ?? { name: '-', rate: 0 });
   const modalRows = part === ALL_PARTS ? majors : (majorsByPart[part] ?? []);
 
   return (
     <Root>
       <Box>
         {topRows.map((row, index) => (
-          <Row key={`${row.label}-${index}`}>
+          <Row key={`${row.name}-${index}`}>
             <Rank>{index + 1}</Rank>
-            <Name title={row.label}>{row.label}</Name>
-            <Count>{row.count}명</Count>
+            <Name title={row.name}>{row.name}</Name>
+            <Count>{toRateLabel(row.rate)}</Count>
           </Row>
         ))}
         <More>
@@ -62,10 +64,10 @@ const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
             </ModalHeader>
             <ModalRows>
               {modalRows.map((row, index) => (
-                <ModalRow key={row.label}>
+                <ModalRow key={row.name}>
                   <Rank>{index + 1}</Rank>
-                  <ModalName title={row.label}>{row.label}</ModalName>
-                  <ModalCount>{row.count}명</ModalCount>
+                  <ModalName title={row.name}>{row.name}</ModalName>
+                  <ModalCount>{toRateLabel(row.rate)}</ModalCount>
                 </ModalRow>
               ))}
             </ModalRows>

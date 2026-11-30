@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
@@ -10,30 +9,29 @@ import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
-import { PART_OPTIONS_MOCK } from '@recruit/apply/mock';
+import {
+  ApplicantSummaryResponse,
+  ROUND_PARTS_QUERY_KEY,
+  getApplicants,
+  getRoundParts,
+} from 'src/apis/recruitmentAdmin';
+import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadCsv } from '@utils/csv';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { buildApplicantCsvRows } from './applicantCsv';
-import {
-  APPLICANT_GENERATIONS,
-  ApplicantDetail,
-  SCREENING_RESULT_LABEL,
-  SUBMISSION_STATUS_LABEL,
-  ScreeningResult,
-  getApplicants,
-} from './applicantMock';
+import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from './applicantMock';
+import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from './applicantStatus';
 import { RECRUIT_INTERVIEW_SETTING_MOCK } from './mock';
 import StatCounts from './StatCounts';
 import useApplicantFilter, { ALL } from './useApplicantFilter';
 
 const PAGE_SIZE = 10;
 
-const SUBMISSION_STATUS_OPTIONS = [ALL, ...Object.values(SUBMISSION_STATUS_LABEL)];
-const PART_FILTER_OPTIONS = [ALL, ...PART_OPTIONS_MOCK];
-const RESULT_OPTIONS = [ALL, ...Object.values(SCREENING_RESULT_LABEL)];
+const SUBMISSION_STATUS_OPTIONS = [ALL, ...Object.values(SUBMIT_STATUS_LABEL)];
+const RESULT_OPTIONS = [ALL, ...Object.values(APPLICATION_RESULT_LABEL)];
 
 const COLUMNS = [
   { title: '이름', width: 90 },
@@ -47,18 +45,22 @@ const COLUMNS = [
   { title: '면접', width: 80 },
 ];
 
-const toGenerationLabel = (generation: number) => `${generation}기 모집`;
-
 // 결과 필터는 가장 최근 전형 결과(면접 결과가 있으면 면접, 없으면 서류) 기준으로 거른다
-const getLatestResult = (applicant: ApplicantDetail): ScreeningResult | undefined =>
-  applicant.interviewResult ?? applicant.documentResult;
+const getLatestResult = (applicant: ApplicantSummaryResponse) => applicant.finalResult ?? applicant.documentResult;
 
 const ApplicantListSection = () => {
-  const [generation, setGeneration] = useState(APPLICANT_GENERATIONS[0]);
+  const tokenState = useTokenStore((state) => state.token);
+
+  const roundPartsQuery = useQuery({
+    queryKey: ROUND_PARTS_QUERY_KEY,
+    queryFn: () => getRoundParts(tokenState),
+  });
+  const generation = roundPartsQuery.data?.generation;
+  const partNames = roundPartsQuery.data?.parts.map((part) => part.partName) ?? [];
 
   const applicantsQuery = useQuery({
-    queryKey: ['recruitApplicants', generation],
-    queryFn: () => getApplicants(generation),
+    queryKey: ['recruitApplicants'],
+    queryFn: () => getApplicants(tokenState),
   });
   const applicants = applicantsQuery.data ?? [];
 
@@ -78,16 +80,22 @@ const ApplicantListSection = () => {
     setPage,
   } = useApplicantFilter(applicants, {
     pageSize: PAGE_SIZE,
+    getStatusLabel: (applicant) => SUBMIT_STATUS_LABEL[applicant.submitStatus],
+    getStudentNumber: (applicant) => applicant.studentNumber,
     getResultLabel: (applicant) => {
       const latestResult = getLatestResult(applicant);
-      return latestResult && SCREENING_RESULT_LABEL[latestResult];
+      return latestResult ? APPLICATION_RESULT_LABEL[latestResult] : undefined;
     },
   });
 
-  const downloadFiltered = () =>
+  // 지원자 CSV 다운로드 API가 나오기 전까지 목업 지원서로 만든다
+  const downloadFiltered = async () =>
     downloadCsv(
       `${generation}기_지원서.csv`,
-      buildApplicantCsvRows(filtered, RECRUIT_INTERVIEW_SETTING_MOCK.unitMinutes),
+      buildApplicantCsvRows(
+        await getMockApplicants(APPLICANT_GENERATIONS[0]),
+        RECRUIT_INTERVIEW_SETTING_MOCK.unitMinutes,
+      ),
     );
 
   return (
@@ -108,19 +116,18 @@ const ApplicantListSection = () => {
         <SummaryRow>
           <SummaryTitle>
             <SummaryHeading>전체 지원자</SummaryHeading>
-            <TextSelect
-              ariaLabel="모집 기수"
-              options={APPLICANT_GENERATIONS.map(toGenerationLabel)}
-              value={toGenerationLabel(generation)}
-              onChange={(label) => {
-                setGeneration(Number.parseInt(label, 10));
-                setPage(1);
-              }}
-            />
+            {generation !== undefined && (
+              <TextSelect
+                ariaLabel="모집 기수"
+                options={[`${generation}기 모집`]}
+                value={`${generation}기 모집`}
+                onChange={() => {}}
+              />
+            )}
           </SummaryTitle>
           <StatCounts
             items={[
-              ...PART_OPTIONS_MOCK.map((part) => ({
+              ...partNames.map((part) => ({
                 label: part,
                 count: applicants.filter((applicant) => applicant.part === part).length,
               })),
@@ -138,7 +145,7 @@ const ApplicantListSection = () => {
             />
             <FilterSelect
               heading="파트 구분"
-              options={PART_FILTER_OPTIONS}
+              options={[ALL, ...partNames]}
               value={partFilter}
               onChange={changePartFilter}
             />
@@ -168,22 +175,24 @@ const ApplicantListSection = () => {
                   </HeaderRow>
                   <Rows>
                     {pageItems.map((applicant) => (
-                      <BodyRow key={applicant.id} role="row">
+                      <BodyRow key={applicant.applicantId} role="row">
                         <NameCell role="cell" $width={COLUMNS[0].width}>
-                          <RowLink href={`/mypage/recruit/applicants/${applicant.id}`}>{applicant.name}</RowLink>
+                          <RowLink href={`/mypage/recruit/applicants/${applicant.applicantId}`}>
+                            {applicant.name}
+                          </RowLink>
                         </NameCell>
-                        <Cell value={applicant.studentId} width={COLUMNS[1].width} />
-                        <Cell value={applicant.major} width={COLUMNS[2].width} />
+                        <Cell value={applicant.studentNumber} width={COLUMNS[1].width} />
+                        <Cell value={applicant.department} width={COLUMNS[2].width} />
                         <Cell value={applicant.part} width={COLUMNS[3].width} />
                         <Cell value={applicant.email} width={COLUMNS[4].width} />
                         <Cell value={applicant.phone} width={COLUMNS[5].width} />
-                        <Cell value={SUBMISSION_STATUS_LABEL[applicant.submissionStatus]} width={COLUMNS[6].width} />
+                        <Cell value={SUBMIT_STATUS_LABEL[applicant.submitStatus]} width={COLUMNS[6].width} />
                         <Cell
-                          value={applicant.documentResult && SCREENING_RESULT_LABEL[applicant.documentResult]}
+                          value={applicant.documentResult && APPLICATION_RESULT_LABEL[applicant.documentResult]}
                           width={COLUMNS[7].width}
                         />
                         <Cell
-                          value={applicant.interviewResult && SCREENING_RESULT_LABEL[applicant.interviewResult]}
+                          value={applicant.finalResult && APPLICATION_RESULT_LABEL[applicant.finalResult]}
                           width={COLUMNS[8].width}
                         />
                       </BodyRow>
@@ -202,7 +211,7 @@ const ApplicantListSection = () => {
 
 export default ApplicantListSection;
 
-const Cell = ({ value, width }: { value?: string; width: number }) => (
+const Cell = ({ value, width }: { value?: string | null; width: number }) => (
   <BodyCell role="cell" $width={width} $empty={!value}>
     {value || '-'}
   </BodyCell>
