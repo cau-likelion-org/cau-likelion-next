@@ -368,6 +368,59 @@ export const deleteApplicant = (applicantId: number, token: IToken) => {
   return getAuthAxios(token).delete(`/api/recruitment/applicants/${applicantId}`);
 };
 
+// 관리자: 대시보드
+
+export interface RoundSummaryResponse {
+  id: number;
+  name: string;
+}
+
+export interface DashboardEnumCount {
+  value: string;
+  label: string;
+  count: number;
+}
+
+export interface DepartmentRate {
+  name: string;
+  rate: number | null;
+}
+
+// 비율은 소수 둘째 자리 반올림 값이고, 아랫값이 0이면 null이다
+export interface DashboardResponse {
+  roundId: number;
+  roundName: string;
+  snapshot: boolean;
+  summary: { totalApplicants: number; competitionRate: number | null; conversionRate: number | null };
+  stages: {
+    identified: number;
+    submitted: number;
+    notSubmitted: number;
+    late: number;
+    documentPassed: number;
+    documentFailed: number;
+    finalPassed: number;
+    finalFailed: number;
+  };
+  dailySubmissions: { startDate: string | null; endDate: string | null; items: { date: string; count: number }[] };
+  departments: { all: DepartmentRate[]; byPart: Record<string, DepartmentRate[]> };
+  grades: DashboardEnumCount[];
+  enrollments: DashboardEnumCount[];
+  sources: DashboardEnumCount[];
+}
+
+export const getRounds = (token: IToken) => {
+  return getAuthAxios(token)
+    .get<RoundSummaryResponse[]>('/api/recruitment/rounds')
+    .then((res) => res.data);
+};
+
+export const getDashboard = (roundId: number, token: IToken) => {
+  return getAuthAxios(token)
+    .get<DashboardResponse>('/api/recruitment/dashboard', { params: { roundId } })
+    .then((res) => res.data);
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';
