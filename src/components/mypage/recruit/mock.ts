@@ -1,15 +1,5 @@
 import { FaqItem } from '@mypage/FaqCardList';
 
-export interface RecruitGenerationSetting {
-  generation: string;
-  quotas: Record<number, string>;
-}
-
-export const RECRUIT_GENERATION_SETTING_MOCK: RecruitGenerationSetting = {
-  generation: '',
-  quotas: {},
-};
-
 export interface RecruitScheduleField {
   key: string;
   label: string;

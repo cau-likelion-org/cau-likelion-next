@@ -178,6 +178,45 @@ export const resetApplicantPassword = (payload: { verificationToken: string; new
   return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
 };
 
+// 관리자: 모집 설정
+
+export interface RoundPartHeadCount {
+  partId: number;
+  partName: string;
+  roundPartId: number | null;
+  headCount: number | null;
+}
+
+export interface RoundPartsResponse {
+  generation: number;
+  roundId: number;
+  parts: RoundPartHeadCount[];
+}
+
+// 회차가 없거나 회차에 기수가 연결되지 않았으면 null
+export const getRoundParts = async (token: IToken) => {
+  try {
+    const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts');
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+};
+
+export interface PartHeadCountItem {
+  partId: number;
+  headCount: number;
+}
+
+export const createRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
+  return getAuthAxios(token).post<RoundPartsResponse>('/api/recruitment/round-parts', { parts });
+};
+
+export const updateRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
+  return getAuthAxios(token).patch<RoundPartsResponse>('/api/recruitment/round-parts', { parts });
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';
