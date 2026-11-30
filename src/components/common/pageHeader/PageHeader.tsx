@@ -6,7 +6,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 export interface PageHeaderProps {
   className?: string;
-  title: string;
+  title: ReactNode;
   subtitle: ReactNode;
   align?: 'left' | 'center';
 }
