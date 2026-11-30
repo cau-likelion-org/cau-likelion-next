@@ -73,7 +73,7 @@ const ProjectSection = () => {
 export default ProjectSection;
 
 const Wrapper = styled.div`
-  width: 1060px;
+  width: 100%;
   padding: 80px 0;
   display: flex;
   flex-direction: column;
@@ -82,8 +82,7 @@ const Wrapper = styled.div`
   scroll-snap-align: start;
 
   @media (max-width: ${MOBILE}px) {
-    width: 100%;
-    padding: 60px 20px;
+    padding: 60px 0;
   }
 `;
 
@@ -98,9 +97,7 @@ const Title = styled.p`
 `;
 
 const CardSwiper = styled(Swiper)`
-  width: calc(100% + 380px);
-  margin-left: -190px;
-  margin-right: -190px;
+  width: 100%;
   padding: 32px 0 50px;
 
   .swiper-slide {
@@ -108,10 +105,6 @@ const CardSwiper = styled(Swiper)`
   }
 
   @media (max-width: ${MOBILE}px) {
-    width: calc(100% + 40px);
-    margin-left: -20px;
-    margin-right: -20px;
-
     .swiper-slide {
       width: 335px;
     }
