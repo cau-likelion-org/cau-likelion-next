@@ -259,6 +259,37 @@ export const saveInterviewTimeSetting = (setting: InterviewTimeSettingRequest, t
   return getAuthAxios(token).put<InterviewTimeSettingResponse>('/api/recruitment/interview-times/settings', setting);
 };
 
+export interface QuestionSaveRequest {
+  type: QuestionType;
+  question: string;
+  detail?: string;
+  required: boolean;
+  charLimit?: number;
+  options?: string[];
+}
+
+export const createQuestion = (roundPartId: number, question: QuestionSaveRequest, token: IToken) => {
+  return getAuthAxios(token)
+    .post<QuestionResponse>('/api/recruitment/questions', question, { params: { roundPartId } })
+    .then((res) => res.data);
+};
+
+export const updateQuestion = (questionId: number, question: QuestionSaveRequest, token: IToken) => {
+  return getAuthAxios(token).put<QuestionResponse>(`/api/recruitment/questions/${questionId}`, question);
+};
+
+export const deleteQuestion = (questionId: number, token: IToken) => {
+  return getAuthAxios(token).delete(`/api/recruitment/questions/${questionId}`);
+};
+
+export const reorderQuestions = (roundPartId: number, questionIds: number[], token: IToken) => {
+  return getAuthAxios(token).patch<QuestionResponse[]>(
+    '/api/recruitment/questions/order',
+    { questionIds },
+    { params: { roundPartId } },
+  );
+};
+
 // 관리자: 사전 알림 신청자 명단 / 발송 현황
 
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';

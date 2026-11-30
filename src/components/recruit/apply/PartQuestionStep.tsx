@@ -15,8 +15,9 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { RecruitQuestion } from '@mypage/recruit/mock';
-import { QuestionResponse, getPartQuestions } from 'src/apis/recruitment';
+import { getPartQuestions } from 'src/apis/recruitment';
 import { ApplyAnswersDraft } from '@utils/applyDraft';
+import { toRecruitQuestions } from '@utils/recruitQuestion';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
 
@@ -54,17 +55,6 @@ const getPortfolioFileError = (file: File) => {
   if (file.size > PORTFOLIO_FILE_MAX_BYTES) return '파일 용량이 초과되었습니다.';
   return undefined;
 };
-
-const toRecruitQuestions = (questions: QuestionResponse[]): RecruitQuestion[] =>
-  questions.map((question) => ({
-    id: String(question.id),
-    type: question.type,
-    isRequired: question.required,
-    title: question.question,
-    description: question.detail ?? '',
-    maxLength: question.charLimit ? String(question.charLimit) : '',
-    choices: (question.options ?? []).map((option) => ({ id: String(option.id), text: option.label })),
-  }));
 
 interface PartQuestionFormProps {
   questions: RecruitQuestion[];
