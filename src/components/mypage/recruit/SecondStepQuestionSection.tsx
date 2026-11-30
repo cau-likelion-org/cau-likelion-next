@@ -36,6 +36,7 @@ const LOCK_NOTICE = '접수가 시작되면 문항을 변경할 수 없습니다
 
 const isQuestionValid = (question: RecruitQuestion) => {
   if (!question.type || question.title.trim() === '') return false;
+  if (question.type === 'LONG_TEXT' && question.maxLength === '') return false;
   if (isChoiceType(question.type)) {
     return question.choices.length >= MIN_CHOICES && question.choices.every((choice) => choice.text.trim() !== '');
   }

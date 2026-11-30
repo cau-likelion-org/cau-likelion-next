@@ -46,6 +46,7 @@ const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemov
 
   const isTypeMissing = showErrors && !question.type;
   const isTitleMissing = showErrors && question.title.trim() === '';
+  const isMaxLengthMissing = showErrors && question.type === 'LONG_TEXT' && question.maxLength === '';
   const isChoiceShort = showErrors && isChoiceType(question.type) && question.choices.length < MIN_CHOICES;
 
   const updateChoice = (id: string, text: string) => {
@@ -96,10 +97,13 @@ const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemov
           {question.type === 'LONG_TEXT' && (
             <TextField
               heading="글자 수 제한 (공백 포함)"
+              required
               inputMode="numeric"
               placeholder="숫자로 입력해주세요."
               value={question.maxLength}
               readOnly={readOnly}
+              status={isMaxLengthMissing ? 'negative' : 'normal'}
+              description={isMaxLengthMissing ? REQUIRED_FIELD_MESSAGE : undefined}
               onChange={(event) => onChange({ maxLength: toPositiveDigits(event.target.value) })}
               trailingContent={<Unit>자</Unit>}
             />
