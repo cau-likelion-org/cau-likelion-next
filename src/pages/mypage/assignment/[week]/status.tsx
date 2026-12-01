@@ -11,8 +11,8 @@ import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
-import AssignmentInfoCard from '@mypage/assignment/status/AssignmentInfoCard';
-import AssignmentSubmissionTable from '@mypage/assignment/status/AssignmentSubmissionTable';
+import AssignmentInfoCard from '@mypage/assignment/week/status/AssignmentInfoCard';
+import AssignmentSubmissionTable from '@mypage/assignment/week/status/AssignmentSubmissionTable';
 import {
   AssignmentSubmissionHistory,
   AssignmentSubmission,
@@ -32,13 +32,13 @@ import { containerCss } from '@utils/constant/breakpoint';
 import useSessionFlash from 'src/hooks/useSessionFlash';
 
 // 셋 다 특정 상태일 때만 렌더되는 모달이라, 첫 로드 번들 대신 여는 시점에 받는다
-const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/status/AssignmentDeadlineModal'), {
+const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentDeadlineModal'), {
   ssr: false,
 });
-const AssignmentRejectModal = dynamic(() => import('@mypage/assignment/status/AssignmentRejectModal'), {
+const AssignmentRejectModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentRejectModal'), {
   ssr: false,
 });
-const AssignmentSubmissionModal = dynamic(() => import('@mypage/assignment/status/AssignmentSubmissionModal'), {
+const AssignmentSubmissionModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentSubmissionModal'), {
   ssr: false,
 });
 
@@ -170,7 +170,7 @@ const MyPageAssignmentDetail = () => {
           onClick={() => {
             if (blockOtherPart('수정')) return;
             router.push({
-              pathname: `/mypage/assignment/edit/${week}`,
+              pathname: `/mypage/assignment/${week}/edit`,
               query: partId != null ? { partId } : undefined,
             });
           }}

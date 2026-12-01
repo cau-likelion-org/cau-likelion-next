@@ -15,7 +15,7 @@ const ProjectList = ({
   projectDetailStaticData,
 }: InferGetStaticPropsType<typeof getStaticProps>) => {
   const router = useRouter();
-  const projectIdParam = router.query.project_id;
+  const projectIdParam = router.query.id;
   const projectId = Array.isArray(projectIdParam) ? projectIdParam[0] : undefined;
 
   const handleCloseDetail = () => {
@@ -60,22 +60,22 @@ export const getStaticPaths: GetStaticPaths = async () => {
   try {
     const projectsGenerationArray = await getProjects();
     const detailPaths = getPaths(projectsGenerationArray, 'project').map(({ params }) => ({
-      params: { project_id: [params.project_id] },
+      params: { id: [params.project_id] },
     }));
     return {
-      paths: [{ params: { project_id: [] } }, ...detailPaths],
+      paths: [{ params: { id: [] } }, ...detailPaths],
       fallback: true,
     };
   } catch {
     return {
-      paths: [{ params: { project_id: [] } }],
+      paths: [{ params: { id: [] } }],
       fallback: true,
     };
   }
 };
 
-export async function getStaticProps({ params }: { params: { project_id: string[] } }) {
-  const id = params.project_id?.[0];
+export async function getStaticProps({ params }: { params: { id: string[] } }) {
+  const id = params.id?.[0];
 
   if (!id) {
     try {

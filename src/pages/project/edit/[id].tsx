@@ -13,7 +13,7 @@ import useRoleGuard from 'src/apis/useRoleGuard';
 
 const ProjectEdit = () => {
   const router = useRouter();
-  const projectIdParam = router.query.project_id;
+  const projectIdParam = router.query.id;
   const projectId = Array.isArray(projectIdParam) ? projectIdParam[0] : projectIdParam;
 
   const numericProjectId = Number(projectId);
