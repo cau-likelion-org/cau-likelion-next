@@ -11,8 +11,8 @@ import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
-import AssignmentInfoCard from '@mypage/assignment/AssignmentInfoCard';
-import AssignmentSubmissionTable from '@mypage/assignment/AssignmentSubmissionTable';
+import AssignmentInfoCard from '@mypage/assignment/status/AssignmentInfoCard';
+import AssignmentSubmissionTable from '@mypage/assignment/status/AssignmentSubmissionTable';
 import {
   AssignmentSubmissionHistory,
   AssignmentSubmission,
@@ -32,13 +32,13 @@ import { containerCss } from '@utils/constant/breakpoint';
 import useSessionFlash from 'src/hooks/useSessionFlash';
 
 // 셋 다 특정 상태일 때만 렌더되는 모달이라, 첫 로드 번들 대신 여는 시점에 받는다
-const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/AssignmentDeadlineModal'), {
+const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/status/AssignmentDeadlineModal'), {
   ssr: false,
 });
-const AssignmentRejectModal = dynamic(() => import('@mypage/assignment/AssignmentRejectModal'), {
+const AssignmentRejectModal = dynamic(() => import('@mypage/assignment/status/AssignmentRejectModal'), {
   ssr: false,
 });
-const AssignmentSubmissionModal = dynamic(() => import('@mypage/assignment/AssignmentSubmissionModal'), {
+const AssignmentSubmissionModal = dynamic(() => import('@mypage/assignment/status/AssignmentSubmissionModal'), {
   ssr: false,
 });
 
