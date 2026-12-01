@@ -121,10 +121,10 @@ const MobileBg = styled(BgLandingMobile)`
   ${media.xs} {
     display: block;
     position: absolute;
-    bottom: 0;
+    bottom: -1px;
     left: 50%;
     margin-left: -476px;
-    width: 756px;
+    width: 906px;
     height: auto;
   }
 `;
