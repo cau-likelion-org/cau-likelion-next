@@ -333,19 +333,16 @@ const Fields = styled.div`
   }
 `;
 
-// Figma의 링크 입력칸은 한 줄짜리 Textarea(높이 50px)로 그려져 있어 그대로 맞춘다
 const ApplyTextarea = styled(Textarea)`
   ${applyFieldHeadingCss}
 `;
 
-// 장문 입력칸 높이 200px = 입력 영역 146px + 상하 여백 24px + 간격 12px + 글자 수 줄 18px
 const LongTextarea = styled(ApplyTextarea)`
   textarea {
     min-height: 146px;
   }
 `;
 
-// Figma 글자 수 표시는 Label 2 Medium
 const Count = styled(CharCount)`
   font-weight: 500;
 `;

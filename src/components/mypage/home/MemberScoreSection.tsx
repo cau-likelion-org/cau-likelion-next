@@ -136,7 +136,6 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
 
 export default MemberScoreSection;
 
-// 0회가 아니면 강조 (Figma: Orange/O500)
 const CountCell = ({ width, value }: { width: number; value: number }) => (
   <Value $width={width} $center $highlight={value > 0}>
     {value}회
@@ -206,7 +205,6 @@ const HeaderRow = styled.div`
   ${rowLayout}
 `;
 
-// 가로 스크롤 시 총점은 오른쪽에 고정하고, 왼쪽에 흰색 페이드를 둔다 (Figma)
 const stickyRightCss = `
   ${media.xs} {
     position: sticky;
@@ -243,7 +241,6 @@ const Body = styled.div`
   margin-top: 32px;
 `;
 
-// Figma: 행(32px) 아래 26px → 구분선 → 26px → 다음 행
 const Row = styled.div`
   ${rowLayout}
 

@@ -24,7 +24,6 @@ export interface MajorRankingProps {
 const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [part, setPart] = useState(ALL_PARTS);
-  // 지원자가 없으면 Figma처럼 빈 순위 3줄을 둔다
   const topRows = Array.from({ length: TOP_COUNT }, (_, index) => majors[index] ?? { name: '-', rate: 0 });
   const modalRows = part === ALL_PARTS ? majors : (majorsByPart[part] ?? []);
 
@@ -141,7 +140,6 @@ const More = styled.div`
   padding-bottom: 12px;
 `;
 
-// Figma 학과 순위 모달은 공통 모달보다 좁고(340px) 모서리가 크다(16px)
 const RankingModal = styled(Modal)`
   && {
     width: 340px;
@@ -168,7 +166,6 @@ const ModalHeader = styled.div`
   }
 `;
 
-// Figma 10줄 높이까지만 보여 주고, 학과가 더 많으면 목록 안에서 스크롤한다
 const ModalRows = styled.ol`
   display: flex;
   flex-direction: column;

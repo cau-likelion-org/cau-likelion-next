@@ -217,7 +217,6 @@ const Actions = styled.div`
   }
 `;
 
-// 수정은 웹에서만 제공한다
 const EditButton = styled(TextButton)`
   ${media.mobileDevice} {
     display: none;

@@ -8,8 +8,6 @@ const Template = (args: Omit<PaginationNavigationProps, 'currentPage' | 'onPageC
   return <PaginationNavigation {...args} currentPage={currentPage} onPageChange={setCurrentPage} />;
 };
 
-// Example composition matching the Figma default — a real implementation
-// would swap these for the project's own Select / TextField components.
 const PageSizeChip = () => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
     <button

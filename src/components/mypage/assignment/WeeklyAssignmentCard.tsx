@@ -177,7 +177,6 @@ const Chevron = styled.span<{ $open: boolean }>`
   transform: rotate(${(props) => (props.$open ? '180deg' : '0deg')});
   transition: transform 0.15s ease;
 
-  /* Figma 모바일: 꺾쇠 24px */
   ${media.xs} {
     svg {
       width: 24px;
@@ -208,7 +207,6 @@ const ItemRow = styled.div`
   justify-content: space-between;
   width: 100%;
 
-  /* Figma 모바일: 과제 사이 구분선 (위아래 16px) */
   ${media.xs} {
     align-items: flex-start;
   }
@@ -241,7 +239,6 @@ const ItemRight = styled.div`
   align-items: center;
   gap: 20px;
 
-  /* Figma 모바일: 뱃지가 위, 제출 시각이 아래 (데스크톱 가로 순서와 반대라 column-reverse) */
   ${media.xs} {
     flex-direction: column-reverse;
     align-items: flex-end;
@@ -269,7 +266,6 @@ const FooterRow = styled.div`
   justify-content: space-between;
   width: 100%;
 
-  /* Figma 모바일: 과제 목록과 22px 간격 (컨테이너 gap 16 + 6) */
   ${media.xs} {
     margin-top: 6px;
   }

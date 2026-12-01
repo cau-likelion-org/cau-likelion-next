@@ -91,7 +91,6 @@ const Root = styled.div`
   width: 100%;
 `;
 
-// 읽기 전용과 비활성은 같은 비활성 배경·테두리로 보여준다
 const Box = styled.div<{ $status: FieldStatus; $inactive: boolean }>`
   position: relative;
   display: flex;

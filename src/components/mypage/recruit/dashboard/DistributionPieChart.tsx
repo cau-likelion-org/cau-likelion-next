@@ -9,9 +9,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 const SIZE = 238.67;
 const RADIUS = SIZE / 2;
-// 조각 가운데쯤에 이름을 둔다
 const LABEL_RADIUS = RADIUS * 0.58;
-// 툴팁 화살표 끝과 조각 이름 중심 사이 거리 (Figma)
 const TOOLTIP_OFFSET = 21;
 // 인원이 많은 순서대로 진한 색을 쓰고, 인원이 같아도 조각이 구분되도록 순위 자리마다 다른 색을 쓴다
 const SLICE_COLORS = [Orange.o500, Orange.o300, Orange.o200, Orange.o100, Orange.o75];

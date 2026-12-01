@@ -14,7 +14,6 @@ export interface TextSelectProps {
   value: string;
   placeholder?: string;
   disabled?: boolean;
-  // 헤더용은 눌러 볼 수 있다는 표시로 평소에도 옅은 배경을 둔다
   tone?: 'header' | 'cell';
   anchorRef?: RefObject<HTMLElement>;
   onChange: (value: string) => void;

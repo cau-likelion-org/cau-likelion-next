@@ -44,7 +44,6 @@ const Wrapper = styled.div`
   }
 `;
 
-// Figma: 프로필 뱃지는 Orange/O75 솔리드 배경 (과제표의 8% 틴트 뱃지와 다름)
 const Badge = styled(ContentBadge)`
   background-color: ${Orange.o75};
 `;

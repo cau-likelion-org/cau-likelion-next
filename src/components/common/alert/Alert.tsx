@@ -15,7 +15,6 @@ export interface AlertAction {
 
 export interface AlertProps {
   className?: string;
-  // Figma 모달 규격 (small: 여백 20·Headline 1·모서리 12, medium: 여백 28·Heading 2·모서리 16)
   size?: ModalSize;
   align?: 'left' | 'center';
   // 줄을 나눌 때는 \n을 넣는다
@@ -55,7 +54,6 @@ const Alert = ({ className, size = 'small', align = 'left', heading, body, actio
 
 export default Alert;
 
-// 제목과 본문 사이 간격 (Figma Alert/Resource/Dialog: small 6px, medium 8px)
 const Information = styled(ModalInformation)<{ $size: ModalSize }>`
   && {
     gap: ${(props) => (props.$size === 'small' ? 6 : 8)}px;

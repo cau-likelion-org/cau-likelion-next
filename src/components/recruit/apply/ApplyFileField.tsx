@@ -105,7 +105,7 @@ const ErrorAnchor = styled.div`
   outline: none;
 `;
 
-// Figma 안쪽 점선 테두리: 버튼 크기가 바뀌지 않도록 outline을 안쪽으로 그린다
+// 버튼 크기가 바뀌지 않도록 outline을 안쪽으로 그린다
 const FileButton = styled(Button)<{ $invalid: boolean }>`
   width: 100%;
   outline: 1.5px dashed ${(props) => (props.$invalid ? 'rgba(255, 0, 0, 0.28)' : Label.assistive)};

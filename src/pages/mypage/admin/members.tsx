@@ -65,7 +65,7 @@ const MyPageAdminMembers = () => {
   const [toastMessage, setToastMessage] = useState('');
   const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
 
-  // 예비 회원 관리는 별도 기수 선택 없이 현재 활동 중인 기수를 기준으로 조회한다 (Figma)
+  // 예비 회원 관리는 별도 기수 선택 없이 현재 활동 중인 기수를 기준으로 조회한다
   const activeGeneration =
     generations?.find((generation) => generation.status === 'IN_ACTIVITY') ?? generations?.[generations.length - 1];
 

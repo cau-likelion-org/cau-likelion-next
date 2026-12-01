@@ -6,7 +6,6 @@ import Tooltip from '@common/tooltip/Tooltip';
 import { DashboardCount } from '@utils/recruitDashboard';
 import { Fill, Label, Line, Orange } from '@utils/constant/color';
 
-// Figma 그래프 좌표 (824 × 451)
 const WIDTH = 824;
 const HEIGHT = 451;
 const PLOT_LEFT = 116.82;
@@ -24,7 +23,6 @@ const X_LABEL_CENTER_Y = 405;
 const BADGE_TOP = 427;
 const BADGE_HEIGHT = 24;
 const POINT_RADIUS = 6;
-// 툴팁 화살표 끝과 점 중심 사이 거리 (Figma)
 const TOOLTIP_OFFSET = 15;
 
 const getXCenter = (index: number, count: number) => {
@@ -43,7 +41,7 @@ export interface SubmissionTrendChartProps {
 
 const SubmissionTrendChart = ({ dailySubmissions, isEmpty }: SubmissionTrendChartProps) => {
   const max = Math.max(0, ...dailySubmissions.map((item) => item.count));
-  // 눈금 5칸에 가장 많은 날이 들어가도록 간격을 정하고, 데이터가 없으면 Figma처럼 5 단위로 둔다
+  // 눈금 5칸에 가장 많은 날이 들어가도록 간격을 정하고, 데이터가 없으면 5 단위로 둔다
   const step = max === 0 ? 5 : Math.ceil(max / TICK_COUNT);
   const ticks = Array.from({ length: TICK_COUNT }, (_, index) => step * (TICK_COUNT - index));
   const toY = (count: number) => BASELINE - (count / (step * TICK_COUNT)) * (BASELINE - GRID_TOP);

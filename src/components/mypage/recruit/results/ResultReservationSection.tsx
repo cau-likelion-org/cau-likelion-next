@@ -194,7 +194,6 @@ const Condition = styled.li`
   padding: 8px 0;
 `;
 
-// Figma 배지는 글자 폭과 관계없이 같은 너비로 가운데 정렬된다
 const StatusBadge = styled(ContentBadge)`
   min-width: 42px;
 `;

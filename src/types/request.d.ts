@@ -92,7 +92,7 @@ export interface UserProfile {
 }
 
 export interface UserAssignment {
-  name: string; // 이름
+  name: string;
   track: number;
   notSubmitted: number;
   lateSubmitted: number;

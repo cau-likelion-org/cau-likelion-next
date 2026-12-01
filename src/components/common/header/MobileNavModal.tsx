@@ -64,7 +64,6 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
                   {item.title}
                 </MenuItem>
               ))}
-              {/* 관리자 메뉴는 중하하 관리자에게만 노출 */}
               {!!userProfile && canManageSitePages(userProfile.role) && (
                 <AdminMenuItem type="button" onClick={() => handleNavigate('/mypage/admin/landing')}>
                   관리자

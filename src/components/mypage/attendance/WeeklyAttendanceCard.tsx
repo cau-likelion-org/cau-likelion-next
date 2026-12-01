@@ -144,8 +144,7 @@ const BadgeSlot = styled.button<{ $interactive: boolean }>`
   cursor: ${(props) => (props.$interactive ? 'pointer' : 'default')};
 `;
 
-/* Figma: 뱃지 아래 2px, 화살표(우측 8px 인셋 + 반폭 10px)가 뱃지 중앙을 가리키도록 오른쪽 정렬.
-   가운데 정렬하면 뱃지가 카드 오른쪽 끝에 있는 모바일에서 툴팁이 화면 밖으로 넘친다. */
+/* 가운데 정렬하면 뱃지가 카드 오른쪽 끝에 있는 모바일에서 툴팁이 화면 밖으로 넘친다. */
 const TooltipSlot = styled.div`
   position: absolute;
   top: calc(100% + 2px);

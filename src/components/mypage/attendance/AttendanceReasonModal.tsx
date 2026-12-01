@@ -14,7 +14,6 @@ interface AttendanceReasonModalProps {
 
 const toSingleLine = (value: string) => value.replace(/[\r\n]+/g, ' ');
 
-// 결석·공결로 변경 시 사유 입력 모달 (Figma 8.3.5)
 const AttendanceReasonModal = ({ initialReason = '', onClose, onSave }: AttendanceReasonModalProps) => {
   const [reason, setReason] = useState(initialReason);
 

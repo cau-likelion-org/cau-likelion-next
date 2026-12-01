@@ -151,8 +151,6 @@ const BadgeRow = styled.div`
   gap: 11px;
 `;
 
-// 리쿠르팅 뱃지는 공통 배경(AccentTint, Fill) 대신 Figma 값(O75, #F4F4F5)을 사용
-// 테두리 배지도 Figma처럼 높이 28px이 되도록 테두리를 안쪽에 그린다
 const StatusBadge = styled(ContentBadge)`
   ${(props) =>
     props.variant === 'outlined'

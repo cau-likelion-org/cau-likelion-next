@@ -155,7 +155,6 @@ const RowLabel = styled.span`
   ${typographyCss(Typography.body1Normal.medium)}
 `;
 
-// Figma: 터치 영역 52x32, 트랙 39x24, 썸 18
 const TouchSwitch = styled(Switch)`
   width: 52px;
   height: 32px;

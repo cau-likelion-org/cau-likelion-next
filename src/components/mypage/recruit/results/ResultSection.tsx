@@ -80,7 +80,6 @@ export const BorderBox = styled.div`
   gap: 10px;
   padding: 18px;
   border-radius: 8px;
-  /* Figma 값 그대로 (대응하는 색상 토큰 없음) */
   border: 1px solid #d9d9d9;
 `;
 

@@ -8,9 +8,6 @@ import useFocusTrap from 'src/hooks/useFocusTrap';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-// Figma 모달 규격 두 가지
-// - small: 여백 20, 제목 Headline 1, 모서리 12 (Figma Alert/Resource/Dialog 기본)
-// - medium: 여백 28, 제목 Heading 2, 모서리 16
 export type ModalSize = 'small' | 'medium';
 
 const SIZE_STYLE = {
@@ -22,7 +19,6 @@ export interface ModalProps {
   className?: string;
   size?: ModalSize;
   ariaLabel: string;
-  // 배경 클릭·Esc로 닫을 때 호출한다
   onClose: () => void;
   children: ReactNode;
 }

@@ -210,8 +210,6 @@ export const resetApplicantPassword = (payload: { verificationToken: string; new
   return axios.post(`${url}/api/recruitment/applicants/password-reset`, payload);
 };
 
-// 관리자: 사전 알림 신청자 명단 / 발송 현황
-
 export type RecruitmentTextStatus = 'SCHEDULED' | 'SENT' | 'CANCELLED';
 export type RecipientStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 

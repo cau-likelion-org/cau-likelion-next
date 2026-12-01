@@ -84,8 +84,6 @@ const MainSection = () => {
 
 export default MainSection;
 
-// 배경(Wrapper, DesktopBg)은 화면 너비에 항상 꽉 차게(100vw), 그 안의 콘텐츠는 1440px 미만에서
-// 1440px 기준 데스크톱 시안을 비례 축소하고, 좌우 여백은 다른 페이지와 같은 공용 컨테이너를 따른다
 const Wrapper = styled.div`
   position: relative;
   width: 100vw;

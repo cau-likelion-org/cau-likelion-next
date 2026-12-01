@@ -311,7 +311,6 @@ const Wrapper = styled.div`
   padding: 38px 14px;
 `;
 
-// Figma: 선택된 파트 칩은 주황 배경에 SemiBold (공통 Category 기본값은 검정 배경)
 const PartCategory = styled(Category)`
   & > button[aria-selected='true'] {
     background-color: ${Orange.o500};

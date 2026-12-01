@@ -14,8 +14,6 @@ import { Black, BackgroundWhite, BackgroundLight, Line, Fill, Orange } from '@ut
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media, textContainerCss } from '@utils/constant/breakpoint';
 
-// 700~900px 구간은 이미지를 고정폭 300px로 유지한 채 가로 배치를 유지하고, 텍스트만 줄바꿈시킨다.
-// 그보다 좁아지면(Figma 모바일 시안 기준) 이미지가 카드 전체 폭을 차지하는 세로 배치로 전환한다.
 const CARD_MOBILE = 700;
 
 const PAGE_NAVIGATION_HREF: Record<PageNavigation, string> = {

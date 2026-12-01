@@ -29,7 +29,6 @@ const RecruitModalRoot = () => {
 
 export default RecruitModalRoot;
 
-// 모바일에서는 헤더가 낮아 토스트를 더 위에 띄운다
 const ToastWrapper = styled(BaseToastWrapper)`
   ${media.xs} {
     top: 36px;

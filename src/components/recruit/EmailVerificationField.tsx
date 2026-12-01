@@ -212,7 +212,6 @@ const ActionButton = styled(Button)`
   }
 `;
 
-// 오류 문구가 붙어도 버튼이 입력칸 옆에 머물도록, 제목 높이(22px × 1.364 + 간격 8px)만큼 내린다
 const SendCodeButton = styled(ActionButton)`
   margin-top: calc(22px * 1.364 + 8px);
 

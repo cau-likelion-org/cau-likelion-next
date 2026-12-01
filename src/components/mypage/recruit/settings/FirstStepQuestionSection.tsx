@@ -399,7 +399,6 @@ const RangeRow = styled.div`
   width: 100%;
 `;
 
-// 입력 박스(48px) 세로 가운데에 맞춘다
 const RangeIcon = styled(IcLineHorizontal)`
   flex-shrink: 0;
   margin-top: 12px;

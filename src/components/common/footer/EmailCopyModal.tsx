@@ -34,7 +34,6 @@ const EmailCopyModal = ({ email, onClose, onCopyFailed }: EmailCopyModalProps) =
 
 export default EmailCopyModal;
 
-// 데스크톱은 small 규격, 모바일은 medium 규격으로 그린다
 const StyledModal = styled(Modal)`
   box-shadow:
     0px 10px 15px -3px rgba(23, 23, 23, 0.07),
@@ -78,7 +77,6 @@ const EmailButton = styled.button`
   border: none;
   cursor: pointer;
 
-  /* Figma Button/Text의 Interaction 레이어: 버튼보다 좌우 7px 넓게 깔린다 */
   &::before {
     content: '';
     position: absolute;

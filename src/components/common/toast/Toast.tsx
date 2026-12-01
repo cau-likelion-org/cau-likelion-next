@@ -166,7 +166,6 @@ const Text = styled.p`
   margin: 0;
   flex: 1 0 0;
   min-width: 0;
-  /* 디자인 시스템 Toast의 Message 여백 (한 줄일 때 본문 영역 32px) */
   padding: 5px 2px;
   word-break: break-word;
   color: ${BackgroundColor};

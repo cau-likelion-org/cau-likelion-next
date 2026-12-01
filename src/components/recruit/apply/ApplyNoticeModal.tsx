@@ -51,7 +51,6 @@ const Description = styled(ModalDescription)`
   white-space: pre-line;
 `;
 
-// Figma Action Area(Compact)를 쓰는 모달이라 버튼 줄 여백이 글자 버튼 모달과 다르다
 const Actions = styled(ModalActions)`
   && {
     gap: 12px;

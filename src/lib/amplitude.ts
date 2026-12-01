@@ -103,8 +103,6 @@ export const getDeviceType = () => (typeof window !== 'undefined' && window.inne
 export const newAttemptId = () => crypto.randomUUID();
 
 // "지원하기" 등 전환 행동을 눌렀는지를 usePageEngagementTracking의 이탈 이벤트에서 판단하기 위한 타임스탬프.
-
-// "지원하기" 등 전환 행동을 눌렀는지를 usePageEngagementTracking의 이탈 이벤트에서 판단하기 위한 타임스탬프.
 // 페이지별 상태로 따로 두지 않고 마지막 시각만 기억해서, 각 훅이 자기 진입 시각과 비교해 판단한다.
 let lastNextActionAt = 0;
 export const markNextAction = () => {
