@@ -2,6 +2,7 @@ import { ReactElement, ReactNode, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -305,7 +306,9 @@ const MyPageAdminAbout = () => {
 MyPageAdminAbout.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="admin-about">{page}</MyPageShell>
+      <MyPageShell active="admin-about">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

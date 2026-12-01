@@ -5,6 +5,7 @@ import styled from 'styled-components';
 
 import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ApplicantDetailView from '@mypage/recruit/ApplicantDetailView';
 import { getApplicantDetail, getApplicants } from 'src/apis/recruitmentAdmin';
@@ -49,7 +50,11 @@ const MyPageRecruitApplicantDetail = () => {
 };
 
 MyPageRecruitApplicantDetail.getLayout = function getLayout(page: ReactElement) {
-  return <LayoutFullWidth>{page}</LayoutFullWidth>;
+  return (
+    <LayoutFullWidth>
+      <WebOnlyGate>{page}</WebOnlyGate>
+    </LayoutFullWidth>
+  );
 };
 
 export default MyPageRecruitApplicantDetail;

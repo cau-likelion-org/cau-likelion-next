@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
 import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
@@ -64,7 +65,11 @@ const AssignmentCreatePage = () => {
 };
 
 AssignmentCreatePage.getLayout = function getLayout(page: ReactElement) {
-  return <LayoutFullWidth>{page}</LayoutFullWidth>;
+  return (
+    <LayoutFullWidth>
+      <WebOnlyGate>{page}</WebOnlyGate>
+    </LayoutFullWidth>
+  );
 };
 
 export default AssignmentCreatePage;
