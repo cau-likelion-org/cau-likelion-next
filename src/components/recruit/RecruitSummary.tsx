@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import InfoList, { InfoListRow } from '@recruit/InfoList';
+import InfoList, { InfoListRow } from '@common/infoList/InfoList';
 import RecruitResultLayout, { RecruitResultLayoutProps } from '@recruit/RecruitResultLayout';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';

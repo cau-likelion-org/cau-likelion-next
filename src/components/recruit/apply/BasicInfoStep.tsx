@@ -10,7 +10,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
-import InterviewTimeGrid, { InterviewSchedule } from '@recruit/InterviewTimeGrid';
+import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { ApplicantProfile, checkStudentNumber, getApplyFormOptions, getInterviewTimes } from 'src/apis/recruitment';
 import { ApplyBasicDraft } from '@utils/applyDraft';

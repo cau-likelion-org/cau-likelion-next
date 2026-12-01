@@ -14,7 +14,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import InfoList from '@recruit/InfoList';
+import InfoList from '@common/infoList/InfoList';
 import ApplyFieldHeading from '@recruit/apply/ApplyFieldHeading';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
 import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
