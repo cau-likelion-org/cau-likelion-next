@@ -64,22 +64,13 @@ const nextConfig = {
   },
 
   async headers() {
-    // 개발 모드에서는 /_next/static 청크가 프로덕션처럼 콘텐츠 해시로 고정되지 않아,
-    // immutable 캐시를 적용하면 브라우저가 재컴파일된 새 코드 대신 예전 청크를 계속 써버린다.
+    // 개발 중 public/image 파일을 바꿔도 브라우저가 캐시된 예전 이미지를 쓰지 않도록 프로덕션에만 적용한다.
+    // /_next/static의 immutable 캐시는 Next가 기본으로 붙이므로 따로 등록하지 않는다.
     if (process.env.NODE_ENV !== 'production') {
       return [];
     }
 
     return [
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
       {
         source: '/image/:path*',
         headers: [
