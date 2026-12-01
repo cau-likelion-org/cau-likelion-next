@@ -35,6 +35,8 @@ export interface RecruitNoticeSource {
   interviewEndDate: string;
   finalResultDate: string;
   otDate: string;
+  // 최종 결과를 예약하기 전에는 비어 있어 OT 일시를 대신 쓴다
+  resultCheckDeadLine?: string | null;
   faqs: RecruitFaq[];
 }
 
@@ -50,12 +52,15 @@ const toOpenLabel = (date: Date) => {
   return `${kst.getUTCMonth() + 1}/${kst.getUTCDate()} ${time}`;
 };
 
-const getPhase = (now: Date, dates: Record<'start' | 'end' | 'documentResult' | 'finalResult' | 'ot', Date>) => {
+const getPhase = (
+  now: Date,
+  dates: Record<'start' | 'end' | 'documentResult' | 'finalResult' | 'resultClosed', Date>,
+) => {
   if (now < dates.start) return 'BEFORE_APPLY';
   if (now <= dates.end) return 'APPLYING';
   if (now < dates.documentResult) return 'APPLY_CLOSED';
   if (now < dates.finalResult) return 'DOCUMENT_ANNOUNCED';
-  if (now < dates.ot) return 'FINAL_ANNOUNCED';
+  if (now < dates.resultClosed) return 'FINAL_ANNOUNCED';
   return 'RESULT_CLOSED';
 };
 
@@ -64,8 +69,8 @@ export const toRecruitInfo = (source: RecruitNoticeSource, now = new Date()): Re
   const end = parseKstDateTime(source.deadLine);
   const documentResult = parseKstDateTime(source.documentResultDate);
   const finalResult = parseKstDateTime(source.finalResultDate);
-  const ot = parseKstDateTime(source.otDate);
-  const phase = getPhase(now, { start, end, documentResult, finalResult, ot });
+  const resultClosed = parseKstDateTime(source.resultCheckDeadLine ?? source.otDate);
+  const phase = getPhase(now, { start, end, documentResult, finalResult, resultClosed });
   const applyPeriod = `${toDateTimeLabel(start)} ~ ${toDateTimeLabel(end)}`;
 
   return {

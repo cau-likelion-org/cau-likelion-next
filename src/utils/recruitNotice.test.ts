@@ -52,6 +52,15 @@ describe('toRecruitInfo', () => {
     expect(toRecruitInfo(source, kst(now)).phase).toBe(phase);
   });
 
+  it('결과 확인 종료일이 지나면 결과 확인을 닫고, 종료일이 없으면 OT 일시를 기준으로 삼는다', () => {
+    const withDeadline = { ...source, resultCheckDeadLine: '2027-03-24T23:59:00' };
+
+    expect(toRecruitInfo(withDeadline, kst('2027-03-24T12:00:00')).phase).toBe('FINAL_ANNOUNCED');
+    expect(toRecruitInfo(withDeadline, kst('2027-03-25T00:00:00')).phase).toBe('RESULT_CLOSED');
+    expect(toRecruitInfo(source, kst('2027-03-25T00:00:00')).phase).toBe('FINAL_ANNOUNCED');
+    expect(toRecruitInfo(source, kst('2027-03-27T14:00:00')).phase).toBe('RESULT_CLOSED');
+  });
+
   it('접수 기간에만 지원할 수 있다', () => {
     expect(toRecruitInfo(source, kst('2027-03-05T00:00:00')).isApplyOpen).toBe(true);
     expect(toRecruitInfo(source, kst('2027-03-10T00:00:00')).isApplyOpen).toBe(false);
