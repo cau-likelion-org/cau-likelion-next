@@ -118,9 +118,9 @@ reviews:
         - src/utils는 공용 유틸에 사용합니다 (기존 Recoil atom인 state.ts는 마이그레이션 전까지 유지).
         - src/test는 실험/임시 코드 영역입니다. 신규 코드가 계속 추가되고 있다면 프로덕션에서 실제로
           쓰이는지 확인이 필요하다고 짚어주고 신규 추가를 지양하도록 안내해주세요.
-        - import는 단일 `@/`가 아니라 기능별로 세분화된 alias(@common, @home, @gallery, @project,
-          @session, @signup, @login, @attendance, @mypage, @archiving, @styles, @utils,
-          @@types, @image)를 사용하도록 권장하고, 과도한 ../ 상대경로는 지양해주세요. 신규 alias
+        - import는 단일 `@/`가 아니라 기능별로 세분화된 alias(@common, @home, @about, @gallery,
+          @blog, @project, @signup, @login, @mypage, @recruit, @styles, @utils, @@types, @image,
+          @assets)를 사용하도록 권장하고, 과도한 ../ 상대경로는 지양해주세요. 신규 alias
           (예: @store)를 추가할 때는 tsconfig.json paths와 next.config.js webpack alias 양쪽에
           동일하게 등록되었는지 확인해주세요.
 

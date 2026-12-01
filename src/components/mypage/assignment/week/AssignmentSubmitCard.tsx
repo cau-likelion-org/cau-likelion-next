@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import ContentBadge from '@common/badge/ContentBadge';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Textarea from '@common/textarea/Textarea';
-import { ITEM_BADGE_CONFIG } from './WeeklyAssignmentCard';
+import { ITEM_BADGE_CONFIG } from '../WeeklyAssignmentCard';
 import { AssignmentFileInfo, AssignmentSubmission, formatSubmittedAt } from 'src/apis/assignment';
 import { IcCircleClose, IcDocument, IcLink, IcPlus } from '@assets/svg';
 import { BackgroundWhite, Black, Fill, Label, Line, Status } from '@utils/constant/color';

@@ -8,7 +8,7 @@ import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import EmptyState from '@common/emptyState/EmptyState';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
-import InterviewTimeGrid from '@recruit/InterviewTimeGrid';
+import InterviewTimeGrid from '@common/interviewTimeGrid/InterviewTimeGrid';
 import { IcLineHorizontal } from '@assets/svg';
 import {
   InterviewTimeSettingResponse,
