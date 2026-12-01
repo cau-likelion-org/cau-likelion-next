@@ -25,7 +25,7 @@ import { toDateString } from '@utils/date';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RECRUIT_NOTICE_SETTING_MOCK, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './mock';
+import { RECRUIT_NOTICE_SETTING_MOCK, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from '../mock';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 const NOTICE_QUERY_KEY = ['recruitNotice'];

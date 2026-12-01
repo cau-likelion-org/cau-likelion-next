@@ -23,7 +23,7 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitInterviewSetting } from './mock';
+import { RecruitInterviewSetting } from '../mock';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 const FIXED_QUESTIONS = [

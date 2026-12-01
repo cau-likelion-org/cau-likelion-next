@@ -28,7 +28,7 @@ import { diffQuestions, toQuestionSaveRequest, toRecruitQuestions } from '@utils
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitPartQuestions, RecruitQuestion, RecruitSecondStepSetting } from './mock';
+import { RecruitPartQuestions, RecruitQuestion, RecruitSecondStepSetting } from '../mock';
 import QuestionCard, { MIN_CHOICES, isChoiceType } from './QuestionCard';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 

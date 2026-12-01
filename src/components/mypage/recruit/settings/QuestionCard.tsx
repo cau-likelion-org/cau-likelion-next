@@ -13,7 +13,7 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitQuestion, RecruitQuestionType } from './mock';
+import { RecruitQuestion, RecruitQuestionType } from '../mock';
 import QuestionTypeSelect from './QuestionTypeSelect';
 
 const CHOICE_TYPES: RecruitQuestionType[] = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'];
