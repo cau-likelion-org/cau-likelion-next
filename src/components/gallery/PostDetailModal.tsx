@@ -80,9 +80,9 @@ const PostDetailModal = ({
         </ModalScrollArea>
         <Actions>
           {onEdit && (
-            <TextButton color="assistive" onClick={onEdit}>
+            <EditButton color="assistive" onClick={onEdit}>
               수정
-            </TextButton>
+            </EditButton>
           )}
           <TextButton color="primary" onClick={onClose}>
             닫기
@@ -213,6 +213,13 @@ const Actions = styled.div`
   gap: 24px;
 
   @media (max-width: 700px) {
+    display: none;
+  }
+`;
+
+// 수정은 웹에서만 제공한다
+const EditButton = styled(TextButton)`
+  ${media.mobileDevice} {
     display: none;
   }
 `;

@@ -244,4 +244,8 @@ const EditButton = styled.button`
   cursor: pointer;
   color: ${Label.alternative};
   ${typographyCss(Typography.body1Normal.bold)}
+
+  ${media.mobileDevice} {
+    display: none;
+  }
 `;
