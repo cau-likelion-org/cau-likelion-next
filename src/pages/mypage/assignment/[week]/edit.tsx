@@ -33,7 +33,7 @@ const AssignmentEditPage = () => {
 
   useEffect(() => {
     if (!isOtherPart) return;
-    router.replace({ pathname: `/mypage/assignment/status/${week}`, query: partId != null ? { partId } : undefined });
+    router.replace({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined });
   }, [isOtherPart, partId, week, router]);
 
   const assignmentsQueryKey = partId != null ? ['presidentAssignments', partId] : ['staffAssignments'];
@@ -105,7 +105,7 @@ const AssignmentEditPage = () => {
       queryClient.invalidateQueries({ queryKey: assignmentsQueryKey });
       // 제출 현황 페이지에서 토스트로 안내
       sessionStorage.setItem('assignmentEdited', '1');
-      router.push({ pathname: `/mypage/assignment/status/${week}`, query: partId != null ? { partId } : undefined });
+      router.push({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined });
     },
     onError: () => showToast('negative', failureText('변경사항 저장')),
   });
@@ -129,7 +129,7 @@ const AssignmentEditPage = () => {
         }))}
         submitting={saveMutation.isPending}
         onClose={() =>
-          router.push({ pathname: `/mypage/assignment/status/${week}`, query: partId != null ? { partId } : undefined })
+          router.push({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined })
         }
         onSubmit={(_week, drafts) => saveMutation.mutate(drafts)}
         onDeleteAssignment={(assignmentId) => deleteMutation.mutate(assignmentId)}

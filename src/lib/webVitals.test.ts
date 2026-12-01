@@ -41,7 +41,7 @@ describe('reportWebVital', () => {
   });
 
   it('지표를 Web Vital Reported 이벤트로 보낸다', async () => {
-    router.pathname = '/project/[[...project_id]]';
+    router.pathname = '/project/[[...id]]';
     const reportWebVital = await loadReporter();
 
     reportWebVital(metric('LCP', 1200));
@@ -50,7 +50,7 @@ describe('reportWebVital', () => {
       metric_name: 'LCP',
       value: 1200,
       rating: 'good',
-      page_route: '/project/[[...project_id]]',
+      page_route: '/project/[[...id]]',
       navigation_type: 'navigate',
       device_type: 'mobile',
     });

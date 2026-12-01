@@ -113,7 +113,7 @@ const MyPageAssignment = () => {
 
   const handleDetail = (week: number) => {
     router.push({
-      pathname: `/mypage/assignment/status/${week}`,
+      pathname: `/mypage/assignment/${week}/status`,
       query: isPresident && selectedPartId != null ? { partId: selectedPartId } : undefined,
     });
   };
