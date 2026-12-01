@@ -222,7 +222,7 @@ const Actions = styled.div`
   gap: 24px;
   padding: 0 28px 20px;
 
-  /* 모바일에서는 상단 헤더의 닫기 버튼을 쓰고, 수정은 데스크톱에서만 가능하다 */
+  /* 모바일에서는 상단 헤더의 닫기 버튼을 쓴다 */
   @media (max-width: 700px) {
     display: none;
   }

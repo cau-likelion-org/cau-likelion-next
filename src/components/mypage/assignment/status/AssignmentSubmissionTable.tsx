@@ -170,7 +170,6 @@ const Row = styled.div<{ $divider: boolean }>`
   align-items: center;
   width: 100%;
 
-  /* Figma: 행(40px) 아래 22px → 구분선 → 22px → 다음 행 */
   & + & {
     margin-top: 22px;
   }

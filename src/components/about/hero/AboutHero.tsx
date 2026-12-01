@@ -10,7 +10,6 @@ import IllustLeft from '@assets/svg/illustration/illust-about-hero-left.svg';
 import IllustRight from '@assets/svg/illustration/illust-about-hero-right.svg';
 import IllustRightSmall from '@assets/svg/illustration/illust-about-hero-right-small.svg';
 
-// 시안 기준 폭. 일러스트는 이 폭을 기준으로 한 절대 좌표를 그대로 사용한다
 const STAGE_WIDTH = 1440;
 const GROUND_HEIGHT = 22.05;
 

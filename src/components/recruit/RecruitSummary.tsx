@@ -30,7 +30,6 @@ const NoticeBox = styled.div`
   gap: 10px;
   padding: 18px;
   border-radius: 8px;
-  /* Figma 값 그대로 (대응하는 색상 토큰 없음), 테두리 두께만큼 박스가 커지는 것까지 Figma와 같다 */
   border: 1px solid #d9d9d9;
 `;
 

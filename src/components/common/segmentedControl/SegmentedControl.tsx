@@ -170,7 +170,6 @@ const Segment = styled.button<{
   ${(props) =>
     props.$variant === 'filled' &&
     css`
-      /* Figma Interaction 레이어 */
       &::before {
         content: '';
         position: absolute;
@@ -210,7 +209,6 @@ const Segment = styled.button<{
       box-shadow: inset 0 0 0 1px ${AccentTint.border};
     `}
 
-  /* hover 시 선택될 색(오렌지 틴트)을 미리 보여준다 */
   ${(props) =>
     props.$variant === 'outlined' &&
     css`

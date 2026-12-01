@@ -211,7 +211,6 @@ const FieldRow = styled.div`
   gap: 12px;
   width: 100%;
 
-  /* 모바일은 출석 일자·주차 구분이 한 줄, 비밀번호 생성이 다음 줄 (Figma) */
   ${media.xs} {
     flex-wrap: wrap;
   }

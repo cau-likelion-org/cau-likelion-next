@@ -28,7 +28,7 @@ const STATUS_LABEL: Record<AttendanceStatus, string> = {
   UNAUTHORIZED_ABSENT: '무단결석',
   EXCUSED: '공결',
 };
-// 수정 시 선택 가능한 상태 (Figma 순서). '출석 전'(BEFORE)은 되돌릴 수 없어 제외.
+// 수정 시 선택 가능한 상태. '출석 전'(BEFORE)은 되돌릴 수 없어 제외.
 const EDIT_STATUS_OPTIONS: AttendanceStatus[] = ['PRESENT', 'LATE', 'ABSENT', 'EXCUSED', 'UNAUTHORIZED_ABSENT'];
 
 const StatusDropdown = ({
@@ -98,7 +98,7 @@ interface PartAttendanceTableProps {
   members: MemberAttendanceResponse[];
   partName?: string; // 운영진: 본인 파트 고정 라벨
   partFilter?: PartFilterConfig; // 회장/관리자: 파트 필터 드롭다운
-  onSave?: (updates: AttendanceStatusUpdate[]) => void | Promise<unknown>; // 수정 저장 (batch)
+  onSave?: (updates: AttendanceStatusUpdate[]) => void | Promise<unknown>;
   isSaving?: boolean;
   // 조회 상태는 표 안에서 처리한다 — 로딩·에러여도 헤더(제목·파트·수정)는 그대로 두기 위함
   isLoading?: boolean;
@@ -207,7 +207,6 @@ const PartAttendanceTable = ({
             partName && <PartName>{partName} 파트</PartName>
           )}
         </TitleRow>
-        {/* 출결 수정은 웹에서만 제공한다 */}
         {onSave && (
           <EditActions>
             {isEditing ? (
@@ -309,7 +308,6 @@ const PartAttendanceTable = ({
 
 export default PartAttendanceTable;
 
-// 표 안에 들어가는 자리라 프로젝트 목록(468px)보다 낮게 잡는다
 const AttendanceEmptyState = styled(EmptyState)`
   min-height: 240px;
 `;
@@ -402,7 +400,7 @@ const SaveButton = styled.button`
   }
 `;
 
-// 열린 셀은 칸 박스 전체에 오렌지 테두리 (Figma). 투명 테두리를 항상 잡아 레이아웃 밀림 방지.
+// 투명 테두리를 항상 잡아 두어, 칸이 열릴 때 테두리 때문에 레이아웃이 밀리지 않게 한다.
 const StatusWrapper = styled.div<{ $open: boolean }>`
   box-sizing: border-box;
   display: flex;
@@ -414,7 +412,6 @@ const StatusWrapper = styled.div<{ $open: boolean }>`
   border-radius: 8px;
 `;
 
-// Inverse/Background(#1B1C1E) 88% — Figma 툴팁 배경
 const TOOLTIP_BG = 'rgba(27, 28, 30, 0.88)';
 
 const ReasonText = styled.span`
@@ -481,7 +478,6 @@ const FixedColumn = styled.div`
   overflow: hidden;
 `;
 
-// Figma: 주차 스크롤 뷰포트와 감점 열은 붙어 있는 형제다 (감점은 스크롤되지 않는다)
 const WeeksAndPenalty = styled.div`
   display: flex;
   align-items: stretch;
@@ -494,7 +490,6 @@ const WeeksScroll = styled.div`
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  /* 스크롤로 잘리는 주차 표의 끝이 각지지 않도록 뷰포트에도 라운드를 준다 */
   border-radius: 14px;
 `;
 
@@ -537,8 +532,6 @@ const PenaltyColumn = styled.div`
     width: 100px;
   }
 
-  /* 주차 열이 스크롤로 잘리는 지점을 흰색 페이드로 덮는다 (Figma Rectangle 667: 뷰포트 오른쪽 끝 40px).
-     감점 카드 자체는 덮지 않도록 카드 왼쪽 바깥에만 둔다. */
   &::before {
     content: '';
     position: absolute;

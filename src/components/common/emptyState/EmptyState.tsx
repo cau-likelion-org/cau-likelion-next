@@ -7,7 +7,6 @@ import styled from 'styled-components';
 export type EmptyStateVariant = 'empty' | 'error';
 
 export interface EmptyStateProps {
-  /** 쓰이는 자리에 맞춰 높이 등을 조정할 수 있도록 styled()로 감쌀 때 사용 */
   className?: string;
   variant?: EmptyStateVariant;
   icon?: ReactNode;

@@ -191,7 +191,6 @@ const Bubble = styled.div<{ size: TooltipSize; $hasContent: boolean }>`
 const Text = styled.p<{ size: TooltipSize }>`
   position: relative;
   margin: 0;
-  /* 짧은 글자는 최소 너비 안에서 가운데에 두고, 긴 글자는 말풍선 너비만큼 줄바꿈한다 */
   flex: 0 1 auto;
   min-width: 0;
   word-break: break-word;

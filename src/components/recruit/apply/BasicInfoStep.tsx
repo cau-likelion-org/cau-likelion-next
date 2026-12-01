@@ -367,12 +367,10 @@ const ProfileGroup = styled.div`
   width: 100%;
 `;
 
-// Figma에서 학번·학과·이수 학기는 한 줄짜리 Textarea(높이 50px)로 그려져 있어 그대로 맞춘다
 const ApplyTextarea = styled(Textarea)`
   ${applyFieldHeadingCss}
 `;
 
-// 본인 확인 단계 정보는 수정할 수 없지만 값은 읽을 수 있게 보조 글자색으로 보여준다
 const ProfileField = styled(TextField)`
   ${applyFieldHeadingCss}
 

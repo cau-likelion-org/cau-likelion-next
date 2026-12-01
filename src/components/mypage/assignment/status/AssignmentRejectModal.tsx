@@ -11,7 +11,6 @@ interface AssignmentRejectModalProps {
   onSubmit: (reason: string) => void;
 }
 
-// 제출물 반려 시 사유 입력 모달 (사유 없이는 반려할 수 없음)
 const AssignmentRejectModal = ({ onClose, onSubmit }: AssignmentRejectModalProps) => {
   const [reason, setReason] = useState('');
   const canSubmit = reason.trim().length > 0;

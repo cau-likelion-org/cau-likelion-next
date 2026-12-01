@@ -6,9 +6,9 @@ export interface MemberScore {
   name: string;
   generationNumber: number;
   partName: string;
-  lateCount: number; // 지각
-  absentCount: number; // 결석
-  unauthorizedAbsentCount: number; // 무단결석
+  lateCount: number;
+  absentCount: number;
+  unauthorizedAbsentCount: number;
   lateSubmitCount: number; // 과제 지각제출
   missedCount: number; // 과제 미제출
   total: number; // 3점 만점 총점

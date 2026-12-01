@@ -98,7 +98,6 @@ const AssignmentCreateForm = ({
     ? JSON.stringify(drafts) !== initialSnapshot
     : !isUnfilled(week) || drafts.some((draft) => draft.title || draft.detail || draft.endDate);
 
-  // 저장 전 이탈 방지 모달
   const {
     isConfirmOpen: showLeaveConfirm,
     requestLeave,
@@ -293,7 +292,6 @@ const SubmitTypeSelect = ({
   />
 );
 
-// 마감일: 달력 아이콘 + 네이티브 date input(오버레이) 조합
 const DateField = ({
   value,
   onChange,
@@ -353,7 +351,6 @@ const StaticField = styled.div`
   width: 100%;
 `;
 
-// 파트 구분: 자동 지정된 읽기전용 값 (Figma: Fill.subtle 배경 + Label.alternative 글씨)
 const ReadonlyBox = styled.div`
   display: flex;
   align-items: center;

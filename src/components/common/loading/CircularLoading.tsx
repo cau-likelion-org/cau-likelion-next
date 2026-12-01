@@ -1,6 +1,5 @@
 import styled, { keyframes } from 'styled-components';
 
-// Figma 로딩 스피너 예시 인스턴스에서 추출한 색상 (프로젝트 색상 토큰에 동일한 값 없음)
 const SPINNER_DEFAULT_COLOR = '#DFE0E2';
 
 export interface CircularLoadingProps {

@@ -47,7 +47,7 @@ interface AssignmentSubmitCardProps {
   submission?: AssignmentSubmission;
   canSubmit?: boolean;
   readOnly?: boolean;
-  errorMessage?: string; // 제출 실패 사유
+  errorMessage?: string;
   onValidityChange?: (itemId: string, isValid: boolean) => void;
   onDirtyChange?: (itemId: string, isDirty: boolean) => void;
   onValueChange?: (itemId: string, value: AssignmentSubmitValue) => void;
@@ -282,7 +282,6 @@ const AssignmentSubmitCard = ({
             {submission.content && <SubmittedContent>{submission.content}</SubmittedContent>}
           </SubmissionGroup>
 
-          {/* 승인 반려된 제출에는 운영진이 남긴 반려 사유가 함께 온다 */}
           {submission.rejectionReason && (
             <SubmissionGroup>
               <RejectionHeading>

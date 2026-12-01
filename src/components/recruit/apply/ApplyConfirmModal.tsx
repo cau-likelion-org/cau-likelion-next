@@ -50,7 +50,6 @@ const ApplyConfirmModal = ({ name, phone, email, loading, onCancel, onConfirm }:
 
 export default ApplyConfirmModal;
 
-// Figma 지원서 정보 확인 모달은 좌우 여백이 20px로 medium 규격보다 좁다
 const Information = styled(ModalInformation)`
   && {
     gap: 22px;

@@ -372,7 +372,6 @@ const RowLink = styled(Link)`
   }
 `;
 
-// Figma 페이지 이동 영역은 높이 50px이라 공통 컴포넌트(32px) 위아래에 여백을 더한다
 const Pagination = styled(PaginationNavigation)`
   padding: 9px 0;
 `;

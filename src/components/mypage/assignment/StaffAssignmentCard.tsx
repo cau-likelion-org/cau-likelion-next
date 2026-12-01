@@ -13,7 +13,6 @@ interface StaffAssignmentCardProps {
   onDetail?: () => void;
 }
 
-// 운영진 과제 목록 카드: 한 주차의 개별 과제별 제출 현황 요약 (Figma 8.4.1)
 const StaffAssignmentCard = ({ week, assignments, onDetail }: StaffAssignmentCardProps) => {
   // 마운트 시각 기준으로 마감 경과 여부 판단 (렌더 순수성 유지)
   const [now] = useState(() => Date.now());
@@ -127,7 +126,6 @@ const Rows = styled.div`
   gap: 16px;
   width: 100%;
 
-  /* Figma 모바일: 과제 사이 간격 22px + 구분선 */
   ${media.xs} {
     gap: 22px;
   }
@@ -211,7 +209,6 @@ const Count = styled.p<{ $emphasis: 'orange' | 'dark' | 'muted'; $mobileOrder: n
     props.$emphasis === 'orange' ? Orange.o500 : props.$emphasis === 'dark' ? TEXT_DARK : TEXT_MUTED};
   ${typographyCss(Typography.body1Normal.medium)}
 
-  /* 모바일은 2열이라 승인 대기 · 지각 제출 / 승인 완료 · 제출 전 순으로 재배치 (Figma) */
   ${media.xs} {
     order: ${(props) => props.$mobileOrder};
     ${typographyCss(Typography.body2Normal.medium)}

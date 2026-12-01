@@ -10,7 +10,6 @@ interface AssignmentInfoCardProps {
   endDate: string;
 }
 
-// 과제 상세 정보 카드 (Figma 8.4.7 Frame 1220)
 const AssignmentInfoCard = ({ title, detail, endDate }: AssignmentInfoCardProps) => {
   return (
     <Card>

@@ -225,7 +225,6 @@ const Unit = styled.span`
   ${typographyCss(Typography.body1Normal.medium)}
 `;
 
-// Figma 설명글 칸은 하단 영역(24px)이 비어 있는 상태로 높이를 잡는다
 const BottomSpacer = styled.span`
   display: block;
   height: 24px;

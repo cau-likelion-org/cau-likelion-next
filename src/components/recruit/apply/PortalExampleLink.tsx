@@ -31,7 +31,7 @@ const PortalExampleLink = () => {
       </LinkButton>
       {openView === 'popover' && (
         <Popover text={GUIDE} position="right">
-          {/* 실제 예시 캡처 이미지를 받기 전까지 Figma와 같은 자리표시로 둔다 */}
+          {/* 실제 예시 캡처 이미지를 받기 전까지 자리표시로 둔다 */}
           <ExampleImage>포탈화면</ExampleImage>
         </Popover>
       )}
@@ -69,7 +69,6 @@ const LinkButton = styled.button`
   }
 `;
 
-// 입력칸 제목 줄 오른쪽 20px 바깥에 띄운다
 const Popover = styled(Tooltip)`
   position: absolute;
   top: -2px;

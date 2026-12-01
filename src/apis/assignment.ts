@@ -4,7 +4,7 @@ import { getAuthAxios } from './authAxios';
 export interface AssignmentStaffSummary {
   assignmentId: number;
   title: string;
-  endDate: string; // 마감 기한 (ISO)
+  endDate: string;
   beforeSubmissionCount: number; // 제출 전 (마감 전, 미제출)
   missedCount: number; // 미제출 (마감+유예 경과)
   pendingReviewCount: number; // 승인 대기
@@ -19,7 +19,7 @@ export interface AssignmentWeekGroup {
 
 // 운영진: 본인 파트에 생성한 과제 목록을 주차별로 조회
 export interface AssignmentFileInfo {
-  fileUrl: string; // 스토리지에 저장된 파일 URL
+  fileUrl: string;
   originalFilename: string;
 }
 
@@ -47,14 +47,14 @@ export function submitAssignment(token: IToken, assignmentId: number, payload: A
 export interface AssignmentSummary {
   assignmentId: number;
   title: string;
-  endDate: string; // 마감 기한 (ISO)
+  endDate: string;
   status: AssignmentDisplayStatus;
   submittedAt: string | null; // 제출 이력이 없으면 null
 }
 
 export interface AssignmentSummaryWeekGroup {
   week: number;
-  weeklyStatus: AssignmentDisplayStatus; // 주차 종합 상태
+  weeklyStatus: AssignmentDisplayStatus;
   assignments: AssignmentSummary[];
 }
 
@@ -75,7 +75,7 @@ export interface MyAssignmentSubmissionHistory {
 
 export interface MyAssignmentHistoryWeekGroup {
   week: number;
-  weeklyStatus: AssignmentDisplayStatus; // 주차 종합 상태
+  weeklyStatus: AssignmentDisplayStatus;
   assignments: MyAssignmentSubmissionHistory[];
 }
 
@@ -165,7 +165,6 @@ export function deleteAssignment(token: IToken, assignmentId: number) {
   return authAxios.delete(`/api/assignments/${assignmentId}`).then((res) => res.data);
 }
 
-// 제출/화면 표시 상태
 export type SubmissionStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type AssignmentDisplayStatus =
   'BEFORE_SUBMISSION' | 'MISSED' | 'PENDING_REVIEW' | 'LATE_SUBMITTED' | 'APPROVED' | 'REJECTED';

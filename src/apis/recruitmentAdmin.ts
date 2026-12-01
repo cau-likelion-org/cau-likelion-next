@@ -6,8 +6,6 @@ import { QuestionResponse, QuestionType, RoundNoticeResponse } from './recruitme
 
 export const ROUND_PARTS_QUERY_KEY = ['recruitRoundParts'];
 
-// 관리자: 모집 설정
-
 export interface RoundPartHeadCount {
   partId: number;
   partName: string;
@@ -116,8 +114,6 @@ export const reorderQuestions = (roundPartId: number, questionIds: number[], tok
   );
 };
 
-// 관리자: 지원자 관리
-
 export type ApplicantSubmitStatus = 'IN_PROGRESS' | 'NOT_SUBMITTED' | 'SUBMITTED' | 'LATE_SUBMITTED';
 export type ApplicationResult = 'PASS' | 'FAIL' | 'HOLD';
 
@@ -193,8 +189,6 @@ export const updateApplicantProfile = (applicantId: number, profile: ApplicantPr
 export const deleteApplicant = (applicantId: number, token: IToken) => {
   return getAuthAxios(token).delete(`/api/recruitment/applicants/${applicantId}`);
 };
-
-// 관리자: 대시보드
 
 export interface RoundSummaryResponse {
   id: number;
