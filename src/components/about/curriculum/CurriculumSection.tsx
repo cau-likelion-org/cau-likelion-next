@@ -56,7 +56,7 @@ const CurriculumSection = () => {
       ) : (
         activeTrack && (
           <>
-            <Tab
+            <TrackTab
               items={(tracks ?? []).map((track) => ({ key: String(track.id), label: track.koName }))}
               activeKey={String(activeTrack.id)}
               onChange={setActiveTrackKey}
@@ -101,6 +101,17 @@ const SectionTitle = styled.p`
 
   ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
+  }
+`;
+
+const TrackTab = styled(Tab)`
+  ${media.xs} {
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 `;
 
