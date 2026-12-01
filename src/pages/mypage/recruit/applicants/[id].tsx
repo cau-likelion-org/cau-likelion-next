@@ -7,7 +7,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
-import ApplicantDetailView from '@mypage/recruit/ApplicantDetailView';
+import ApplicantDetailView from '@mypage/recruit/applicants/ApplicantDetailView';
 import { getApplicantDetail, getApplicants } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';

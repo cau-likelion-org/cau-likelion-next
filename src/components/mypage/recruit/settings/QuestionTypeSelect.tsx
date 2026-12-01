@@ -1,7 +1,7 @@
 import { FieldStatus } from '@common/fieldStatus/FieldStatus';
 import ListboxSelect from '@common/select/ListboxSelect';
 
-import { RecruitQuestionType } from './mock';
+import { RecruitQuestionType } from '../mock';
 
 export const QUESTION_TYPE_LABEL: Record<RecruitQuestionType, string> = {
   LONG_TEXT: '장문 텍스트',

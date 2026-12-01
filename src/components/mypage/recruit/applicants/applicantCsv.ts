@@ -1,7 +1,7 @@
 import { toDateTimeLabel, formatInterviewSlots } from '@utils/date';
 
-import { ApplicantAnswer, ApplicantDetail, SECOND_STEP_QUESTIONS_BY_PART } from './applicantMock';
-import { RecruitQuestion } from './mock';
+import { ApplicantAnswer, ApplicantDetail, SECOND_STEP_QUESTIONS_BY_PART } from '../applicantMock';
+import { RecruitQuestion } from '../mock';
 
 const FIRST_STEP_COLUMNS: { title: string; getValue: (applicant: ApplicantDetail, unitMinutes: number) => string }[] = [
   { title: '학과', getValue: (applicant) => applicant.major ?? '' },

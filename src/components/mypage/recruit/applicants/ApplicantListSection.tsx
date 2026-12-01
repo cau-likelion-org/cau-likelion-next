@@ -23,11 +23,11 @@ import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { buildApplicantCsvRows } from './applicantCsv';
-import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from './applicantMock';
-import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from './applicantStatus';
-import { RECRUIT_INTERVIEW_SETTING_MOCK } from './mock';
-import StatCounts from './StatCounts';
-import useApplicantFilter, { ALL } from './useApplicantFilter';
+import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from '../applicantMock';
+import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
+import { RECRUIT_INTERVIEW_SETTING_MOCK } from '../mock';
+import StatCounts from '../StatCounts';
+import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
 const PAGE_SIZE = 10;
 
