@@ -22,9 +22,9 @@ const MobileNavBar = () => {
   return (
     <>
       <Wrapper>
-        <Link href="/" aria-label="홈으로 이동">
+        <LogoLink href="/" aria-label="홈으로 이동">
           <ChungAngLogo width={168} height={20} />
-        </Link>
+        </LogoLink>
         <RightSection>
           {!isModalOn && (
             <Button size="small" onClick={() => router.push(isLogin ? '/mypage' : '/login')}>
@@ -56,6 +56,7 @@ const Wrapper = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   width: 100%;
   height: calc(60px + env(safe-area-inset-top, 0px));
   padding: 0 20px;
@@ -67,8 +68,19 @@ const Wrapper = styled.div`
   }
 `;
 
+const LogoLink = styled(Link)`
+  display: flex;
+  min-width: 0;
+
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+`;
+
 const RightSection = styled.div`
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 16px;
 `;

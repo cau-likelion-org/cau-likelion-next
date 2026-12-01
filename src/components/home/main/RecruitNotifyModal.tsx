@@ -182,7 +182,7 @@ const Subtitle = styled.p`
   ${typographyCss(Typography.body2Normal.regular)}
   color: ${Label.alternative};
   text-align: center;
-  white-space: nowrap;
+  word-break: keep-all;
   margin: 0;
 `;
 
@@ -231,6 +231,7 @@ const Consent = styled.p`
   ${typographyCss(Typography.label2.regular)}
   color: ${Label.alternative};
   text-align: center;
+  word-break: keep-all;
   margin: 0;
 `;
 
@@ -257,6 +258,8 @@ const PromoText = styled.p`
   ${typographyCss(Typography.label2.regular)}
   color: ${Label.alternative};
   text-align: center;
+  word-break: keep-all;
+  text-wrap: pretty;
   margin: 0;
 `;
 
