@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import BackHeader from '@common/header/BackHeader';
 import Button from '@common/button/Button';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
@@ -250,7 +251,11 @@ const MyPageAssignmentDetail = () => {
 };
 
 MyPageAssignmentDetail.getLayout = function getLayout(page: ReactElement) {
-  return <LayoutFullWidth>{page}</LayoutFullWidth>;
+  return (
+    <LayoutFullWidth>
+      <WebOnlyGate>{page}</WebOnlyGate>
+    </LayoutFullWidth>
+  );
 };
 
 export default MyPageAssignmentDetail;

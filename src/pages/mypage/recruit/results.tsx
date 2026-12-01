@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import TextSelect from '@common/select/TextSelect';
 import Tab from '@common/tab/Tab';
@@ -84,7 +85,9 @@ const MyPageRecruitResults = () => {
 MyPageRecruitResults.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="recruit-results">{page}</MyPageShell>
+      <MyPageShell active="recruit-results">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

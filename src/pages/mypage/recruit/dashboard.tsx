@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
@@ -133,7 +134,9 @@ const MyPageRecruitDashboard = () => {
 MyPageRecruitDashboard.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="recruit-dashboard">{page}</MyPageShell>
+      <MyPageShell active="recruit-dashboard">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

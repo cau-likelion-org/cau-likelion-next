@@ -2,6 +2,7 @@ import { ReactElement, useState } from 'react';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import MyPageShell from '@mypage/MyPageShell';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Tab from '@common/tab/Tab';
@@ -92,7 +93,9 @@ const MyPageRecruitSettings = () => {
 MyPageRecruitSettings.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="recruit-settings">{page}</MyPageShell>
+      <MyPageShell active="recruit-settings">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

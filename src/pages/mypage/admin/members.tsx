@@ -6,6 +6,7 @@ import styled from 'styled-components';
 
 import { AllowedUserEmailItem, GenerationCreateRequestDto } from '@@types/request';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
@@ -266,7 +267,9 @@ const MyPageAdminMembers = () => {
 MyPageAdminMembers.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="admin-members">{page}</MyPageShell>
+      <MyPageShell active="admin-members">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

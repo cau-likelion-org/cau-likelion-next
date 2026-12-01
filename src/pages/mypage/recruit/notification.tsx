@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import MyPageShell from '@mypage/MyPageShell';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Button from '@common/button/Button';
@@ -282,7 +283,9 @@ const MyPageRecruitNotification = () => {
 MyPageRecruitNotification.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="recruit-notification">{page}</MyPageShell>
+      <MyPageShell active="recruit-notification">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

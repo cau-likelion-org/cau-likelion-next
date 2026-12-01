@@ -235,7 +235,7 @@ const FilterGroup = styled.div`
 
 /* 모바일 시안에는 운영진용 추가 버튼이 없고, 업로드 폼도 데스크톱 전용이라 숨긴다 */
 const AddButtonWrapper = styled.div`
-  @media (max-width: 600px) {
+  ${media.mobileDevice} {
     display: none;
   }
 `;

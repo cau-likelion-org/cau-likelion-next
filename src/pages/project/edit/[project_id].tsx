@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ProjectUploadForm from '@project/upload/ProjectUploadForm';
 import { ProjectResponseDto, getProjectById } from 'src/apis/project';
@@ -36,7 +37,11 @@ const ProjectEdit = () => {
 };
 
 ProjectEdit.getLayout = function getLayout(page: ReactElement) {
-  return <LayoutFullWidth>{page}</LayoutFullWidth>;
+  return (
+    <LayoutFullWidth>
+      <WebOnlyGate>{page}</WebOnlyGate>
+    </LayoutFullWidth>
+  );
 };
 
 export default ProjectEdit;

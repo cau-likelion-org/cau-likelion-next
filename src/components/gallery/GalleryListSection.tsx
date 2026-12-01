@@ -596,7 +596,7 @@ const FilterGroup = styled.div`
 `;
 
 const AddButtonWrapper = styled.div`
-  @media (max-width: 600px) {
+  ${media.mobileDevice} {
     display: none;
   }
 `;

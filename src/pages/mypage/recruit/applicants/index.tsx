@@ -2,6 +2,7 @@ import { ReactElement } from 'react';
 import { useRouter } from 'next/router';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -35,7 +36,9 @@ const MyPageRecruitApplicants = () => {
 MyPageRecruitApplicants.getLayout = function getLayout(page: ReactElement) {
   return (
     <LayoutFullWidth>
-      <MyPageShell active="recruit-applicants">{page}</MyPageShell>
+      <MyPageShell active="recruit-applicants">
+        <WebOnlyGate>{page}</WebOnlyGate>
+      </MyPageShell>
     </LayoutFullWidth>
   );
 };

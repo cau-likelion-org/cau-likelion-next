@@ -1,6 +1,7 @@
 import { ReactElement } from 'react';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ProjectUploadForm from '@project/upload/ProjectUploadForm';
 import { isAdminRole } from '@utils/role';
@@ -18,7 +19,11 @@ const ProjectUpload = () => {
 };
 
 ProjectUpload.getLayout = function getLayout(page: ReactElement) {
-  return <LayoutFullWidth>{page}</LayoutFullWidth>;
+  return (
+    <LayoutFullWidth>
+      <WebOnlyGate>{page}</WebOnlyGate>
+    </LayoutFullWidth>
+  );
 };
 
 export default ProjectUpload;
