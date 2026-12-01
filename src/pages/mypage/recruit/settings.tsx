@@ -79,6 +79,7 @@ const MyPageRecruitSettings = () => {
               }
               onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}
+              onPartsMissing={() => setActiveTab('generation')}
             />
           )}
         </Wrapper>

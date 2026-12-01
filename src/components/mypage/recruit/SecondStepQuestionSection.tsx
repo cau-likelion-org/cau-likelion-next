@@ -60,9 +60,11 @@ export interface SecondStepQuestionSectionProps {
   onSaved: (isUpdate: boolean) => void;
   onSaveFailed: () => void;
   onDirtyChange?: (isDirty: boolean) => void;
+  // 정원을 등록한 파트가 없을 때 안내 알림의 [닫기]를 누르면 호출된다
+  onPartsMissing: () => void;
 }
 
-interface SecondStepQuestionFormProps extends SecondStepQuestionSectionProps {
+interface SecondStepQuestionFormProps extends Omit<SecondStepQuestionSectionProps, 'onPartsMissing'> {
   initialValues: RecruitSecondStepSetting;
   onSaveInterrupted: () => void;
 }
@@ -236,7 +238,7 @@ const SecondStepQuestionForm = ({
   );
 };
 
-const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
+const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuestionSectionProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   const [formKey, setFormKey] = useState(0);
@@ -265,6 +267,16 @@ const SecondStepQuestionSection = (props: SecondStepQuestionSectionProps) => {
     );
   }
   if (queries.some((query) => query.isError)) return <EmptyState variant="error" />;
+  if (parts.length === 0) {
+    return (
+      <Alert
+        heading="파트별 모집 정원이 설정되지 않았습니다."
+        body="기수 설정에서 파트별 모집 정원을 먼저 등록해 주세요."
+        onDimmerClick={onPartsMissing}
+        actions={[{ label: '닫기', variant: 'primary', onClick: onPartsMissing }]}
+      />
+    );
+  }
 
   const startDate = noticeQuery.data?.startDate;
   const initialValues: RecruitSecondStepSetting = {
