@@ -4,12 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Alert from '@common/alert/Alert';
-import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import BackHeader from '@common/header/BackHeader';
 import Button from '@common/button/Button';
 import CharCount from '@common/charCount/CharCount';
-import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
+import DateRangeInput from '@common/dateRangeInput/DateRangeInput';
 import ImageSlotUploader from '@common/imageSlotUploader/ImageSlotUploader';
 import TextField from '@common/textField/TextField';
 import Textarea from '@common/textarea/Textarea';
@@ -19,15 +18,10 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import ChipInput from '@common/chipInput/ChipInput';
 import { Generation } from '@@types/request';
 import {
-  LinkPlatform,
-  PROJECT_CATEGORY_LABEL,
   PROJECT_CREATED_FLAG_KEY,
   PROJECT_DELETED_FLAG_KEY,
   PROJECT_UPDATED_FLAG_KEY,
-  ProjectCategoryCode,
   ProjectImagePayload,
-  ProjectLinkPayload,
-  ProjectMemberPayload,
   ProjectRequestPayload,
   ProjectResponseDto,
   createProject,
@@ -38,21 +32,29 @@ import {
 } from 'src/apis/project';
 import useImageSlots from 'src/hooks/useImageSlots';
 import useTokenStore from 'src/store/useTokenStore';
-import { IcLineHorizontal } from '@assets/svg';
 import useInput from 'src/hooks/useInput';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { NUMERIC_ONLY_REGEX, PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Black, Label, State } from '@utils/constant/color';
-import { invertRecord } from '@utils/index';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss } from '@utils/constant/breakpoint';
 import ExtraPartFields, { ExtraPart } from './ExtraPartFields';
-import LinkFields, { LINK_TYPE_OPTIONS, LinkRow } from './LinkFields';
+import LinkFields, { LinkRow } from './LinkFields';
+import {
+  MAX_IMAGE_COUNT,
+  PART_KEYS,
+  PART_LABELS,
+  PartKey,
+  ProjectFormValues,
+  getLastRowId,
+  toInitialImageSlots,
+  toProjectFormValues,
+  toProjectPayload,
+} from './projectFormValues';
 
-const MAX_IMAGE_COUNT = 4;
 const MAX_BANNER_LENGTH = 15;
 // 한글이 하나라도 섞이면 16자, 순수 영문·숫자면 20자 (모두 공백 포함)
 const MAX_TITLE_LENGTH_KO = 16;
@@ -60,28 +62,6 @@ const MAX_TITLE_LENGTH_EN = 20;
 const HANGUL_REGEX = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
 const getMaxTitleLength = (value: string) => (HANGUL_REGEX.test(value) ? MAX_TITLE_LENGTH_KO : MAX_TITLE_LENGTH_EN);
 const CONTENT_PLACEHOLDER = '서비스 기획 배경, 핵심 기능 등을 자유롭게 입력해주세요.';
-
-const LINK_TYPE_TO_PLATFORM: Record<string, LinkPlatform> = {
-  Web: 'WEB',
-  GitHub: 'GITHUB',
-  Behance: 'BEHANCE',
-};
-const PLATFORM_TO_LINK_TYPE: Record<LinkPlatform, string> = {
-  GITHUB: 'GitHub',
-  WEB: 'Web',
-  BEHANCE: 'Behance',
-};
-
-const CATEGORY_CODE_TO_LABEL = PROJECT_CATEGORY_LABEL;
-const CATEGORY_LABEL_TO_CODE: Record<string, ProjectCategoryCode> = invertRecord(CATEGORY_CODE_TO_LABEL);
-
-const PART_LABELS = {
-  pm: '기획',
-  design: '디자인',
-  frontend: '프론트엔드',
-  backend: '백엔드',
-} as const;
-const KNOWN_PART_LABELS: string[] = Object.values(PART_LABELS);
 
 interface ProjectUploadFormProps {
   mode?: 'create' | 'edit';
@@ -94,7 +74,8 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const tokenState = useTokenStore((state) => state.token);
   const isEditMode = mode === 'edit';
 
-  const idCounterRef = useRef(0);
+  const [initialValues] = useState(() => toProjectFormValues(initialData));
+  const idCounterRef = useRef(getLastRowId(initialValues));
   const nextId = () => {
     idCounterRef.current += 1;
     return idCounterRef.current;
@@ -102,97 +83,41 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
 
   const formRef = useRef<HTMLDivElement>(null);
 
-  const sortedInitialImages = initialData
-    ? [...initialData.images].sort((a, b) => a.displayOrder - b.displayOrder)
-    : [];
-  const initialImages =
-    sortedInitialImages.length > 0
-      ? Array.from({ length: MAX_IMAGE_COUNT }, (_, index) => sortedInitialImages[index]?.imageUrl ?? null)
-      : Array(MAX_IMAGE_COUNT).fill(null);
-  const initialFeaturedIndex = Math.max(
-    sortedInitialImages.findIndex((image) => image.isMain),
-    0,
-  );
-
-  const initialLinkRows: LinkRow[] = initialData
-    ? initialData.links.map((link) => ({ id: nextId(), type: PLATFORM_TO_LINK_TYPE[link.platform], url: link.url }))
-    : [];
-
-  const initialExtraParts: ExtraPart[] = initialData
-    ? Object.entries(
-        initialData.members
-          .filter((member) => !KNOWN_PART_LABELS.includes(member.part))
-          .reduce<Record<string, string[]>>((acc, member) => {
-            const key = member.part || '기타';
-            acc[key] = [...(acc[key] ?? []), member.name];
-            return acc;
-          }, {}),
-      ).map(([name, members]) => ({ id: nextId(), name, members }))
-    : [];
-
-  const membersByPart = (part: string) =>
-    initialData?.members.filter((member) => member.part === part).map((member) => member.name) ?? [];
-
-  const imageSlots = useImageSlots({ maxCount: MAX_IMAGE_COUNT, initialImages, initialFeaturedIndex });
+  const imageSlots = useImageSlots({ maxCount: MAX_IMAGE_COUNT, ...toInitialImageSlots(initialData) });
   const { images, imageFiles, featuredIndex } = imageSlots;
   const [isUploadingImages, setIsUploadingImages] = useState(false);
 
-  const [title, setTitle] = useState(initialData?.title ?? '');
-  const [subtitle, setSubtitle] = useState(initialData?.tagline ?? '');
-  const [description, setDescription] = useState(initialData?.summary ?? '');
-  const [generation, onChangeGeneration] = useInput(
-    initialData ? String(initialData.generationNumber) : '',
-    NUMERIC_ONLY_REGEX,
-  );
-  const [category, setCategory] = useState(
-    initialData ? CATEGORY_CODE_TO_LABEL[initialData.category] : PROJECT_CATEGORY_OPTIONS[0],
-  );
-  const [teamName, setTeamName] = useState(initialData?.teamName ?? '');
-  const [pmMembers, setPmMembers] = useState<string[]>(membersByPart(PART_LABELS.pm));
-  const [designMembers, setDesignMembers] = useState<string[]>(membersByPart(PART_LABELS.design));
-  const [frontendMembers, setFrontendMembers] = useState<string[]>(membersByPart(PART_LABELS.frontend));
-  const [backendMembers, setBackendMembers] = useState<string[]>(membersByPart(PART_LABELS.backend));
-  const [extraParts, setExtraParts] = useState<ExtraPart[]>(initialExtraParts);
-  const [dateRange, setDateRange] = useState<[string, string]>([
-    initialData?.startDate ?? '',
-    initialData?.endDate ?? '',
-  ]);
-  const [techStackItems, setTechStackItems] = useState<string[]>(
-    initialData?.stack
-      ? initialData.stack
-          .split(',')
-          .map((item) => item.trim())
-          .filter(Boolean)
-      : [],
-  );
-  const [banner, setBanner] = useState(initialData?.banner ?? '');
-  const [linkRows, setLinkRows] = useState<LinkRow[]>(
-    initialLinkRows.length > 0 ? initialLinkRows : [{ id: nextId(), type: LINK_TYPE_OPTIONS[0], url: '' }],
-  );
+  const [title, setTitle] = useState(initialValues.title);
+  const [subtitle, setSubtitle] = useState(initialValues.subtitle);
+  const [description, setDescription] = useState(initialValues.description);
+  const [generation, onChangeGeneration] = useInput(initialValues.generation, NUMERIC_ONLY_REGEX);
+  const [category, setCategory] = useState(initialValues.category);
+  const [teamName, setTeamName] = useState(initialValues.teamName);
+  const [members, setMembers] = useState<Record<PartKey, string[]>>(initialValues.members);
+  const [extraParts, setExtraParts] = useState<ExtraPart[]>(initialValues.extraParts);
+  const [dateRange, setDateRange] = useState<[string, string]>(initialValues.dateRange);
+  const [techStackItems, setTechStackItems] = useState<string[]>(initialValues.techStackItems);
+  const [banner, setBanner] = useState(initialValues.banner);
+  const [linkRows, setLinkRows] = useState<LinkRow[]>(initialValues.linkRows);
   const { showErrors, validate } = useRequiredFieldsSave(formRef);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  const formSnapshot = JSON.stringify({
-    images,
-    imageFiles: imageFiles.map(Boolean),
-    featuredIndex,
+  const formValues: ProjectFormValues = {
     title,
     subtitle,
     description,
     generation,
     category,
     teamName,
-    pmMembers,
-    designMembers,
-    frontendMembers,
-    backendMembers,
+    members,
     extraParts,
     dateRange,
     techStackItems,
     banner,
     linkRows,
-  });
+  };
+  const formSnapshot = JSON.stringify({ images, imageFiles: imageFiles.map(Boolean), featuredIndex, ...formValues });
   const [initialSnapshot] = useState(formSnapshot);
   const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(formSnapshot !== initialSnapshot);
 
@@ -268,40 +193,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
     }));
   };
 
-  const buildPayload = (): ProjectRequestPayload | null => {
-    if (!matchedGeneration) return null;
-
-    const categoryCode = CATEGORY_LABEL_TO_CODE[category];
-    if (!categoryCode) return null;
-
-    const members: ProjectMemberPayload[] = [
-      ...pmMembers.map((name) => ({ name, part: PART_LABELS.pm })),
-      ...designMembers.map((name) => ({ name, part: PART_LABELS.design })),
-      ...frontendMembers.map((name) => ({ name, part: PART_LABELS.frontend })),
-      ...backendMembers.map((name) => ({ name, part: PART_LABELS.backend })),
-      ...extraParts.flatMap((part) => part.members.map((name) => ({ name, part: part.name || '기타' }))),
-    ];
-
-    const links: ProjectLinkPayload[] = linkRows
-      .filter((row) => row.url.trim())
-      .map((row) => ({ platform: LINK_TYPE_TO_PLATFORM[row.type], url: row.url.trim() }));
-
-    return {
-      generationId: matchedGeneration.id,
-      title,
-      category: categoryCode,
-      stack: techStackItems.join(', '),
-      tagline: subtitle,
-      summary: description,
-      teamName,
-      startDate: dateRange[0],
-      endDate: dateRange[1],
-      banner: banner || undefined,
-      images: [],
-      links,
-      members,
-    };
-  };
+  const buildPayload = () => (matchedGeneration ? toProjectPayload(formValues, matchedGeneration.id) : null);
 
   const handleSubmit = async () => {
     if (isSubmitting || !validate(hasError)) return;
@@ -471,55 +363,35 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
               status={showErrors && isUnfilled(teamName) ? 'negative' : 'normal'}
               description={showErrors && isUnfilled(teamName) ? '팀명을 입력해 주세요.' : undefined}
             />
-            <FieldGroup>
-              <FieldHeadingSmall>기획</FieldHeadingSmall>
-              <ChipInput placeholder="텍스트 입력 후 띄어쓰기" value={pmMembers} onChange={setPmMembers} />
-            </FieldGroup>
-            <FieldGroup>
-              <FieldHeadingSmall>디자인</FieldHeadingSmall>
-              <ChipInput placeholder="텍스트 입력 후 띄어쓰기" value={designMembers} onChange={setDesignMembers} />
-            </FieldGroup>
-            <FieldGroup>
-              <FieldHeadingSmall>프론트엔드</FieldHeadingSmall>
-              <ChipInput placeholder="텍스트 입력 후 띄어쓰기" value={frontendMembers} onChange={setFrontendMembers} />
-            </FieldGroup>
-            <FieldGroup>
-              <FieldHeadingSmall>백엔드</FieldHeadingSmall>
-              <ChipInput placeholder="텍스트 입력 후 띄어쓰기" value={backendMembers} onChange={setBackendMembers} />
-            </FieldGroup>
+            {PART_KEYS.map((key) => (
+              <FieldGroup key={key}>
+                <FieldHeadingSmall>{PART_LABELS[key]}</FieldHeadingSmall>
+                <ChipInput
+                  placeholder="텍스트 입력 후 띄어쓰기"
+                  value={members[key]}
+                  onChange={(next) => setMembers((prev) => ({ ...prev, [key]: next }))}
+                />
+              </FieldGroup>
+            ))}
             <ExtraPartFields parts={extraParts} onChange={setExtraParts} nextId={nextId} />
           </TeamColumn>
           <TeamColumn>
-            <DateFieldGroup>
-              <FieldHeadingSmall>
-                프로젝트 기간
-                <RequiredSmall>*</RequiredSmall>
-              </FieldHeadingSmall>
-              <DateRangeRow>
-                <DateTimeInput
-                  placeholder="시작일 선택"
-                  aria-label="시작일"
-                  value={dateRange[0]}
-                  onChange={(next) => setDateRange([next, dateRange[1]])}
-                  status={showErrors && isDateInvalid ? 'negative' : 'normal'}
-                />
-                <DateRangeDivider width={16} height={16} />
-                <DateTimeInput
-                  placeholder="종료일 선택"
-                  aria-label="종료일"
-                  value={dateRange[1]}
-                  min={dateRange[0] || undefined}
-                  onChange={(next) => setDateRange([dateRange[0], next])}
-                  status={showErrors && isDateInvalid ? 'negative' : 'normal'}
-                />
-              </DateRangeRow>
-              {showErrors && isDateMissing && (
-                <FieldDescription $status="negative">프로젝트 기간을 선택해 주세요.</FieldDescription>
-              )}
-              {showErrors && isDateOrderInvalid && (
-                <FieldDescription $status="negative">종료일은 시작일 이후로 선택해 주세요.</FieldDescription>
-              )}
-            </DateFieldGroup>
+            <DateRangeInput
+              heading="프로젝트 기간"
+              required
+              value={dateRange}
+              onChange={setDateRange}
+              startPlaceholder="시작일 선택"
+              endPlaceholder="종료일 선택"
+              status={showErrors && isDateInvalid ? 'negative' : 'normal'}
+              description={
+                showErrors && isDateMissing
+                  ? '프로젝트 기간을 선택해 주세요.'
+                  : showErrors && isDateOrderInvalid
+                    ? '종료일은 시작일 이후로 선택해 주세요.'
+                    : undefined
+              }
+            />
             <FieldGroup>
               <FieldHeadingSmall>기술스택</FieldHeadingSmall>
               <ChipInput placeholder="텍스트 입력 후 띄어쓰기" value={techStackItems} onChange={setTechStackItems} />
@@ -653,11 +525,6 @@ const Required = styled.span`
   ${typographyCss(Typography.title3.bold)}
 `;
 
-const RequiredSmall = styled.span`
-  color: ${State.error};
-  ${typographyCss(Typography.label1Normal.medium)}
-`;
-
 const TitleTextarea = styled(Textarea)`
   textarea {
     min-height: 26px;
@@ -696,26 +563,6 @@ const TeamColumn = styled.div`
   flex-direction: column;
   align-items: stretch;
   gap: 24px;
-`;
-
-const DateFieldGroup = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-`;
-
-const DateRangeRow = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const DateRangeDivider = styled(IcLineHorizontal)`
-  flex-shrink: 0;
-  color: ${Label.assistive};
 `;
 
 const LinkHeading = styled.p`

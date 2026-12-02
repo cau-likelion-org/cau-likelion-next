@@ -5,8 +5,7 @@ import TextField from '@common/textField/TextField';
 import { IcAdd, IcTrash } from '@assets/svg';
 import { Fill, Label } from '@utils/constant/color';
 import LinkTypeSelect from './LinkTypeSelect';
-
-export const LINK_TYPE_OPTIONS = ['Web', 'GitHub', 'Behance'];
+import { LINK_TYPE_OPTIONS } from './projectFormValues';
 
 export interface LinkRow {
   id: number;
