@@ -82,9 +82,9 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
     pageSize: PAGE_SIZE,
     getStatusLabel: (applicant) => SUBMISSION_STATUS_LABEL[applicant.submissionStatus],
     getStudentNumber: (applicant) => applicant.studentId,
-    getResultLabel: (applicant) => {
+    getResultLabels: (applicant) => {
       const result = currentResult(applicant);
-      return result ? SCREENING_RESULT_LABEL[result] : UNSET;
+      return [result ? SCREENING_RESULT_LABEL[result] : UNSET];
     },
   });
 
