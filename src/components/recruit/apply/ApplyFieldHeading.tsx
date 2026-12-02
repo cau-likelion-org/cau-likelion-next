@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { Black, State } from '@utils/constant/color';
+import { Black, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 export interface ApplyFieldHeadingProps {
@@ -45,6 +45,6 @@ const Title = styled.p`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.medium)}
 `;

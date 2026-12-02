@@ -23,7 +23,7 @@ import useTokenStore from 'src/store/useTokenStore';
 import { UploadDomain, uploadFile } from 'src/apis/upload';
 import { getGenerations } from 'src/apis/account';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
-import { BackgroundColor, Label, Line } from '@utils/constant/color';
+import { BackgroundColor, Label, Line, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
 import useImageSlots from 'src/hooks/useImageSlots';
@@ -483,12 +483,12 @@ const FieldHeadingSmall = styled.div`
 `;
 
 const Required = styled.span`
-  color: #ff4242;
+  color: ${Status.negative};
   ${typographyCss(Typography.title3.bold)}
 `;
 
 const RequiredSmall = styled.span`
-  color: #ff4242;
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.medium)}
 `;
 

@@ -2,7 +2,7 @@ import { ReactNode, forwardRef, useId } from 'react';
 import styled from 'styled-components';
 
 import { IcChevronDown } from '@assets/svg';
-import { Label, State } from '@utils/constant/color';
+import { Label, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import Chip from '../chip/Chip';
 import {
@@ -153,7 +153,7 @@ const HeadingLabel = styled.label`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.medium)}
 `;
 

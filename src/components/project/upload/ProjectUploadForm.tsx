@@ -36,7 +36,7 @@ import useInput from 'src/hooks/useInput';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { NUMERIC_ONLY_REGEX, PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
-import { Black, Label, State } from '@utils/constant/color';
+import { Black, Label, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -521,7 +521,7 @@ const FieldHeadingSmall = styled.div`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.title3.bold)}
 `;
 

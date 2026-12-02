@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import ModalOverlay from '@common/modalOverlay/ModalOverlay';
 import ScrollArea from '@common/scrollArea/ScrollArea';
 import useFocusTrap from 'src/hooks/useFocusTrap';
-import { BackgroundColor, Label, State } from '@utils/constant/color';
+import { BackgroundColor, Label, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 interface EmailModalLayoutProps {
@@ -51,7 +51,7 @@ export const LargeHeading = styled.p`
 `;
 
 export const LargeRequired = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.title3.bold)}
 `;
 
