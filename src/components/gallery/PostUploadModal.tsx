@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import styled from 'styled-components';
 import { useQuery } from '@tanstack/react-query';
 import Button from '@common/button/Button';
@@ -10,12 +10,12 @@ import TextButton from '@common/textButton/TextButton';
 import TextField from '@common/textField/TextField';
 import Textarea from '@common/textarea/Textarea';
 import CharCount from '@common/charCount/CharCount';
+import DateRangeInput from '@common/dateRangeInput/DateRangeInput';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import ListboxSelect from '@common/select/ListboxSelect';
 import ImageSlotUploader from '@common/imageSlotUploader/ImageSlotUploader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import { IcLineHorizontal } from '@assets/svg';
 import useFocusTrap from 'src/hooks/useFocusTrap';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useInput from 'src/hooks/useInput';
@@ -28,6 +28,8 @@ import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
 import useImageSlots from 'src/hooks/useImageSlots';
 import { Typography, typographyCss } from '@utils/constant/typography';
+import useGenerationValidation from './useGenerationValidation';
+
 const MAX_IMAGE_COUNT = 10;
 const TITLE_PLACEHOLDER: Record<PostType, string> = {
   session: '세션명을 입력해주세요.',
@@ -39,12 +41,6 @@ const CONTENT_PLACEHOLDER: Record<PostType, string> = {
   project: '사진에 대한 설명을 입력해주세요.',
   gallery: '사진에 대한 설명을 입력해주세요.',
 };
-// 두 자리 기수를 입력하는 도중(예: "1" → "13") 검증이 앞서 트리거되지 않도록 입력이 멈춘 뒤에만 검증
-const GENERATION_VALIDATION_DELAY = 1500;
-// 2021년(9기)부터의 활동만 아카이빙 대상
-const MIN_ALLOWED_GENERATION_NUMBER = 9;
-const GENERATION_BEFORE_CUTOFF_MESSAGE = '2021년 이후 사진만 등록이 가능합니다.';
-const GENERATION_NOT_FOUND_MESSAGE = '활동 이력이 없는 기수입니다. 다시 입력해주세요.';
 
 const POST_TYPE_LABEL: Record<PostType, string> = {
   session: '세션',
@@ -135,31 +131,10 @@ const PostUploadModal = ({
 
   const { data: generations } = useQuery({ queryKey: ['generations'], queryFn: getGenerations });
 
-  const [debouncedGeneration, setDebouncedGeneration] = useState(generation);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedGeneration(generation), GENERATION_VALIDATION_DELAY);
-    return () => clearTimeout(timer);
-  }, [generation]);
-
-  const generationNumber = Number(debouncedGeneration);
-  const isGenerationBeforeCutoff = debouncedGeneration.length > 0 && generationNumber < MIN_ALLOWED_GENERATION_NUMBER;
-  const matchedGeneration = generations?.find((item) => item.number === generationNumber);
-  const isGenerationNotFound =
-    debouncedGeneration.length > 0 && !isGenerationBeforeCutoff && !!generations && !matchedGeneration;
-  const generationError = isGenerationBeforeCutoff
-    ? GENERATION_BEFORE_CUTOFF_MESSAGE
-    : isGenerationNotFound
-      ? GENERATION_NOT_FOUND_MESSAGE
-      : '';
-
-  const [prevDebouncedGeneration, setPrevDebouncedGeneration] = useState(debouncedGeneration);
-  if (debouncedGeneration !== prevDebouncedGeneration) {
-    setPrevDebouncedGeneration(debouncedGeneration);
-    if (generationError) {
-      setErrorToast(generationError);
-      setToastKey((prev) => prev + 1);
-    }
-  }
+  const { matchedGeneration, generationError } = useGenerationValidation(generation, generations, (message) => {
+    setErrorToast(message);
+    setToastKey((prev) => prev + 1);
+  });
 
   const categoryOptions =
     postType === 'session'
@@ -194,8 +169,6 @@ const PostUploadModal = ({
   const { showErrors, validate } = useRequiredFieldsSave(modalRef);
   const modalAriaLabel = `${POST_TYPE_LABEL[postType]} ${mode === 'edit' ? '수정' : '추가'}`;
 
-  // 썸네일(드래그 가능한 이미지) 바깥 영역에서 시작한 드래그만 좌우 스크롤로 처리하고,
-  // 이미지 위에서 시작한 드래그는 네이티브 HTML5 드래그(순서 변경)에 맡긴다.
   const isDateMissing = dateMode === 'single' ? isUnfilled(date) : isUnfilled(dateRange[0]) || isUnfilled(dateRange[1]);
   const isDateOrderInvalid = dateMode === 'range' && !isDateMissing && dateRange[1] < dateRange[0];
   const isDateInvalid = isDateMissing || isDateOrderInvalid;
@@ -369,25 +342,38 @@ const PostUploadModal = ({
                 </RadioRow>
               </RowField>
               <RowField $gap={8}>
-                <FieldHeadingSmall>
-                  {dateFieldLabel}
-                  <RequiredSmall>*</RequiredSmall>
-                </FieldHeadingSmall>
-                <DateField
-                  mode={dateMode}
-                  value={date}
-                  onChange={setDate}
-                  rangeValue={dateRange}
-                  onRangeChange={(index, value) =>
-                    setDateRange((prev) => (index === 0 ? [value, prev[1]] : [prev[0], value]))
-                  }
-                  invalid={showErrors && isDateInvalid}
-                />
-                {showErrors && isDateMissing && (
-                  <FieldDescription $status="negative">날짜를 선택해 주세요.</FieldDescription>
-                )}
-                {showErrors && isDateOrderInvalid && (
-                  <FieldDescription $status="negative">종료일은 시작일 이후로 선택해 주세요.</FieldDescription>
+                {dateMode === 'range' ? (
+                  <DateRangeInput
+                    heading={dateFieldLabel}
+                    required
+                    value={dateRange}
+                    onChange={setDateRange}
+                    status={showErrors && isDateInvalid ? 'negative' : 'normal'}
+                    description={
+                      showErrors && isDateMissing
+                        ? '날짜를 선택해 주세요.'
+                        : showErrors && isDateOrderInvalid
+                          ? '종료일은 시작일 이후로 선택해 주세요.'
+                          : undefined
+                    }
+                  />
+                ) : (
+                  <>
+                    <FieldHeadingSmall>
+                      {dateFieldLabel}
+                      <RequiredSmall>*</RequiredSmall>
+                    </FieldHeadingSmall>
+                    <DateTimeInput
+                      placeholder="날짜 선택"
+                      aria-label="일자"
+                      value={date}
+                      onChange={setDate}
+                      status={showErrors && isDateInvalid ? 'negative' : 'normal'}
+                    />
+                    {showErrors && isDateMissing && (
+                      <FieldDescription $status="negative">날짜를 선택해 주세요.</FieldDescription>
+                    )}
+                  </>
                 )}
               </RowField>
             </Row>
@@ -443,58 +429,6 @@ const PostUploadModal = ({
 };
 
 export default PostUploadModal;
-
-const DateField = ({
-  mode,
-  value,
-  onChange,
-  rangeValue,
-  onRangeChange,
-  invalid = false,
-}: {
-  mode: 'single' | 'range';
-  value?: string;
-  onChange?: (value: string) => void;
-  rangeValue?: [string, string];
-  onRangeChange?: (index: 0 | 1, value: string) => void;
-  invalid?: boolean;
-}) => {
-  if (mode === 'single') {
-    return (
-      <DateTimeInput
-        placeholder="날짜 선택"
-        aria-label="일자"
-        value={value ?? ''}
-        onChange={(next) => onChange?.(next)}
-        status={invalid ? 'negative' : 'normal'}
-      />
-    );
-  }
-
-  return (
-    <DateRangeRow>
-      <DateRangeItem>
-        <DateTimeInput
-          placeholder="날짜 선택"
-          aria-label="시작일"
-          value={rangeValue?.[0] ?? ''}
-          onChange={(next) => onRangeChange?.(0, next)}
-          status={invalid ? 'negative' : 'normal'}
-        />
-      </DateRangeItem>
-      <DateRangeDivider width={16} height={16} />
-      <DateRangeItem>
-        <DateTimeInput
-          placeholder="날짜 선택"
-          aria-label="종료일"
-          value={rangeValue?.[1] ?? ''}
-          onChange={(next) => onRangeChange?.(1, next)}
-          status={invalid ? 'negative' : 'normal'}
-        />
-      </DateRangeItem>
-    </DateRangeRow>
-  );
-};
 
 const Modal = styled.div`
   position: relative;
@@ -602,23 +536,6 @@ const RadioRow = styled.div`
 const RadioItem = styled.div`
   flex: 1 0 0;
   min-width: 0;
-`;
-
-const DateRangeRow = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const DateRangeItem = styled.div`
-  flex: 1 0 0;
-  min-width: 0;
-`;
-
-const DateRangeDivider = styled(IcLineHorizontal)`
-  flex-shrink: 0;
-  color: ${Label.assistive};
 `;
 
 const Actions = styled.div<{ $mode: 'create' | 'edit' }>`
