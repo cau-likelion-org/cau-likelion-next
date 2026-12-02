@@ -1,7 +1,14 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { excludeCommonPart, formatFileSize, getServerErrorCode, getServerMessage, invertRecord } from './index';
+import {
+  excludeCommonPart,
+  formatFileSize,
+  getFileNameFromUrl,
+  getServerErrorCode,
+  getServerMessage,
+  invertRecord,
+} from './index';
 
 const axiosErrorWith = (data: unknown) =>
   new AxiosError('요청 실패', undefined, undefined, undefined, {
@@ -68,5 +75,25 @@ describe('excludeCommonPart', () => {
   it('"공통" 파트만 제외한다', () => {
     const parts = [{ name: '기획' }, { name: '공통' }, { name: '프론트엔드' }];
     expect(excludeCommonPart(parts)).toEqual([{ name: '기획' }, { name: '프론트엔드' }]);
+  });
+});
+
+describe('getFileNameFromUrl', () => {
+  it('URL 마지막 경로를 디코딩해 파일 이름으로 쓴다', () => {
+    expect(getFileNameFromUrl('https://cdn.example.com/roadmap/%EB%A1%9C%EB%93%9C%EB%A7%B5.png')).toBe('로드맵.png');
+  });
+
+  it('쿼리와 해시는 파일 이름에서 뺀다', () => {
+    expect(getFileNameFromUrl('https://cdn.example.com/files/portfolio.pdf?X-Amz-Expires=300#page=2')).toBe(
+      'portfolio.pdf',
+    );
+  });
+
+  it('디코딩할 수 없는 이름은 원래 경로 조각을 그대로 쓴다', () => {
+    expect(getFileNameFromUrl('https://cdn.example.com/files/100%.png')).toBe('100%.png');
+  });
+
+  it('마지막 경로가 비어 있으면 URL 전체를 쓴다', () => {
+    expect(getFileNameFromUrl('https://cdn.example.com/files/')).toBe('https://cdn.example.com/files/');
   });
 });

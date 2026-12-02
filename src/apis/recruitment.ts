@@ -255,11 +255,6 @@ export const getRecruitmentTexts = (token: IToken) => {
   return authAxios.get<RecruitmentTextResponse[]>('/api/recruitment/texts').then((res) => res.data);
 };
 
-export const getRecruitmentText = (id: number, token: IToken) => {
-  const authAxios = getAuthAxios(token);
-  return authAxios.get<RecruitmentTextResponse>(`/api/recruitment/texts/${id}`).then((res) => res.data);
-};
-
 export const createRecruitmentText = (form: RecruitmentTextRequest, token: IToken) => {
   const authAxios = getAuthAxios(token);
   return authAxios.post<RecruitmentTextResponse>('/api/recruitment/texts', form).then((res) => res.data);

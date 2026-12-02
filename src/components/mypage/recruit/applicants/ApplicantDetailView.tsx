@@ -28,7 +28,7 @@ import {
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
-import { getServerErrorCode } from '@utils/index';
+import { getFileNameFromUrl, getServerErrorCode } from '@utils/index';
 import { toDateTimeLabel } from '@utils/date';
 import { formatInterviewTimes } from '@utils/interviewTimes';
 import { parseKstDateTime } from '@utils/recruitNotice';
@@ -47,11 +47,7 @@ interface ApplicantFile {
   url: string;
 }
 
-// 서버는 파일 URL만 주므로 주소 마지막 경로를 파일 이름으로 쓴다
-const toApplicantFile = (url: string): ApplicantFile => {
-  const fileName = new URL(url, window.location.origin).pathname.split('/').pop() ?? '';
-  return { name: decodeURIComponent(fileName) || url, url };
-};
+const toApplicantFile = (url: string): ApplicantFile => ({ name: getFileNameFromUrl(url), url });
 
 const toOptionLabel = (options: FormOptionItem[] | undefined, value: string) =>
   options?.find((option) => option.value === value)?.label ?? value;

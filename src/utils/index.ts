@@ -28,6 +28,16 @@ export const formatFileSize = (bytes: number) => {
   return `${Number((bytes / BYTES_PER_MB).toFixed(1))}MB`;
 };
 
+// 서버가 원본 파일명 없이 업로드된 파일 URL만 줄 때 화면에 보여 줄 이름으로 쓴다
+export const getFileNameFromUrl = (url: string) => {
+  const lastSegment = url.split(/[?#]/)[0].split('/').pop() ?? '';
+  try {
+    return decodeURIComponent(lastSegment) || url;
+  } catch {
+    return lastSegment || url;
+  }
+};
+
 // 갤러리 게시물 파트 선택지에만 있는 "공통"은 관리자 화면의 파트 목록·드롭다운에서는 제외한다
 export const excludeCommonPart = <T extends { name: string }>(parts: T[]) =>
   parts.filter((part) => part.name !== COMMON_PART_NAME);
