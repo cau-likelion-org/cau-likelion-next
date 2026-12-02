@@ -7,7 +7,7 @@ import Textarea from '@common/textarea/Textarea';
 import Button from '@common/button/Button';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import { isUnfilled } from '@utils/validation';
-import { Label, Line, Orange, State } from '@utils/constant/color';
+import { Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import SendTargetChipList from './SendTargetChipList';
@@ -212,7 +212,7 @@ const Heading = styled.p`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.bold)}
 `;
 

@@ -8,7 +8,7 @@ import Radio from '@common/radio/Radio';
 import useFocusTrap from 'src/hooks/useFocusTrap';
 import { AssignmentStaffSummary } from 'src/apis/assignment';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
-import { Label, State, BackgroundColor } from '@utils/constant/color';
+import { Label, BackgroundColor, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 export interface DeadlineTargetMember {
@@ -150,7 +150,7 @@ const LargeHeading = styled.p`
 `;
 
 const LargeRequired = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.title3.bold)}
 `;
 
@@ -164,7 +164,7 @@ const Heading = styled.p`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.medium)}
 `;
 

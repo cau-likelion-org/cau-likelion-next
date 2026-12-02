@@ -1,7 +1,7 @@
 import { InputHTMLAttributes, MouseEvent, ReactNode, useId, useRef } from 'react';
 import styled from 'styled-components';
 
-import { Fill, Label, Line, Orange, State } from '@utils/constant/color';
+import { Fill, Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import {
   FieldDescription,
@@ -131,7 +131,7 @@ const HeadingLabel = styled.label`
 `;
 
 const Required = styled.span`
-  color: ${State.error};
+  color: ${Status.negative};
   ${typographyCss(Typography.label1Normal.medium)}
 `;
 

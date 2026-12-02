@@ -14,7 +14,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import { AssignmentCreateRequest, AssignmentSubmitType } from 'src/apis/assignment';
 import { isUnfilled } from '@utils/validation';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
-import { BackgroundWhite, Black, Fill, Label, Line, Orange, State } from '@utils/constant/color';
+import { BackgroundWhite, Black, Fill, Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss, media } from '@utils/constant/breakpoint';
 
@@ -408,7 +408,7 @@ const FieldHeadingSmall = styled.div`
 `;
 
 const Required = styled.span<{ $large?: boolean }>`
-  color: ${State.error};
+  color: ${Status.negative};
   ${(props) => typographyCss(props.$large ? Typography.title3.bold : Typography.label1Normal.medium)}
 `;
 

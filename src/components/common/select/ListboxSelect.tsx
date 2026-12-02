@@ -43,14 +43,15 @@ const ListboxSelect = ({
   const isInteractive = !disabled && !readOnly;
   const [isOpen, setIsOpen] = useState(false);
   if (!isInteractive && isOpen) setIsOpen(false);
-  const { listId, wrapperRef, triggerRef, activeIndex, handleKeyDown, handleBlur, selectOption } = useListboxSelect({
-    isOpen,
-    options,
-    value,
-    onOpen: () => setIsOpen(true),
-    onClose: () => setIsOpen(false),
-    onSelect: onChange,
-  });
+  const { listId, wrapperRef, triggerRef, listRef, activeIndex, handleKeyDown, handleBlur, selectOption } =
+    useListboxSelect({
+      isOpen,
+      options,
+      value,
+      onOpen: () => setIsOpen(true),
+      onClose: () => setIsOpen(false),
+      onSelect: onChange,
+    });
 
   return (
     <Wrapper
@@ -82,11 +83,14 @@ const ListboxSelect = ({
       >
         {isOpen && (
           <ListboxOptions
+            anchorRef={triggerRef}
+            listRef={listRef}
             listId={listId}
             options={options}
             value={value}
             activeIndex={activeIndex}
             onSelect={selectOption}
+            onClose={() => setIsOpen(false)}
           />
         )}
       </Select>
