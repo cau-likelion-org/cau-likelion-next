@@ -17,6 +17,7 @@ import CurriculumSection, {
   getFirstInvalidTrackKey,
 } from '@mypage/admin/about/CurriculumSection';
 import RoadmapSection from '@mypage/admin/about/RoadmapSection';
+import { getFileNameFromUrl } from '@utils/index';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
@@ -78,16 +79,6 @@ const curriculumWeekToRequest = (item: CurriculumWeekWithTrack): CurriculumReque
   title: item.title,
   description: item.description,
 });
-
-// 로드맵 응답엔 원본 파일명이 없어(S3 URL만 내려옴) URL에서 대신 추출 — 지금 세션에서 새로 선택한
-// 파일은 file.name을 그대로 쓰므로 이 fallback은 서버에 이미 저장된 이미지를 불러올 때만 쓰임
-const getFileNameFromUrl = (url: string) => {
-  try {
-    return decodeURIComponent(url.split('/').pop() ?? url);
-  } catch {
-    return url;
-  }
-};
 
 interface RoadmapFile {
   url: string;
