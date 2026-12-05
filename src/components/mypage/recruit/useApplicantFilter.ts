@@ -11,12 +11,12 @@ interface ApplicantFilterOptions<T> {
   pageSize: number;
   getStatusLabel: (applicant: T) => string;
   getStudentNumber: (applicant: T) => string | null | undefined;
-  getResultLabel: (applicant: T) => string | undefined;
+  getResultLabels: (applicant: T) => string[];
 }
 
 const useApplicantFilter = <T extends FilterableApplicant>(
   applicants: T[],
-  { pageSize, getStatusLabel, getStudentNumber, getResultLabel }: ApplicantFilterOptions<T>,
+  { pageSize, getStatusLabel, getStudentNumber, getResultLabels }: ApplicantFilterOptions<T>,
 ) => {
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [partFilter, setPartFilter] = useState(ALL);
@@ -28,7 +28,7 @@ const useApplicantFilter = <T extends FilterableApplicant>(
   const filtered = applicants.filter((applicant) => {
     if (statusFilter !== ALL && getStatusLabel(applicant) !== statusFilter) return false;
     if (partFilter !== ALL && applicant.part !== partFilter) return false;
-    if (resultFilter !== ALL && getResultLabel(applicant) !== resultFilter) return false;
+    if (resultFilter !== ALL && !getResultLabels(applicant).includes(resultFilter)) return false;
     if (
       trimmedKeyword &&
       !applicant.name.includes(trimmedKeyword) &&

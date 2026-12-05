@@ -23,7 +23,7 @@ const APPLICANTS = [
   applicant(3, { name: '박사자', part: '기획', studentNumber: '20249999' }),
 ];
 
-const RESULT_LABEL: Record<number, string> = { 1: '합격', 2: '불합격' };
+const RESULT_LABELS: Record<number, string[]> = { 1: ['서류 합격', '최종 합격'], 2: ['서류 탈락'] };
 
 const ACCESSORS = {
   getStatusLabel: (target: ApplicantSummaryResponse) => SUBMIT_STATUS_LABEL[target.submitStatus],
@@ -35,7 +35,7 @@ const render = (pageSize = 10) =>
     useApplicantFilter(APPLICANTS, {
       pageSize,
       ...ACCESSORS,
-      getResultLabel: (target) => RESULT_LABEL[target.applicantId],
+      getResultLabels: (target) => RESULT_LABELS[target.applicantId] ?? [],
     }),
   );
 
@@ -52,14 +52,22 @@ describe('useApplicantFilter', () => {
     act(() => result.current.changePartFilter('기획'));
     expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1, 3]);
 
-    act(() => result.current.changeResultFilter('합격'));
+    act(() => result.current.changeResultFilter('서류 합격'));
     expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1]);
   });
 
   it('결과가 없는 지원자는 결과 필터에 걸리지 않는다', () => {
     const { result } = render();
 
-    act(() => result.current.changeResultFilter('합격'));
+    act(() => result.current.changeResultFilter('서류 합격'));
+
+    expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1]);
+  });
+
+  it('결과 라벨이 여러 개면 그중 하나만 맞아도 통과한다', () => {
+    const { result } = render();
+
+    act(() => result.current.changeResultFilter('최종 합격'));
 
     expect(result.current.filtered.map((item) => item.applicantId)).toEqual([1]);
   });
@@ -88,8 +96,7 @@ describe('useApplicantFilter', () => {
 
   it('지원자 목록이 줄어 보던 페이지가 사라지면 마지막 페이지를 보여준다', () => {
     const { result, rerender } = renderHook(
-      ({ applicants }) =>
-        useApplicantFilter(applicants, { pageSize: 1, ...ACCESSORS, getResultLabel: () => undefined }),
+      ({ applicants }) => useApplicantFilter(applicants, { pageSize: 1, ...ACCESSORS, getResultLabels: () => [] }),
       { initialProps: { applicants: APPLICANTS } },
     );
 

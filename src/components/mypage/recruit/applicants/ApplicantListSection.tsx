@@ -9,12 +9,7 @@ import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
-import {
-  ApplicantSummaryResponse,
-  ROUND_PARTS_QUERY_KEY,
-  getApplicants,
-  getRoundParts,
-} from 'src/apis/recruitmentAdmin';
+import { ROUND_PARTS_QUERY_KEY, getApplicants, getRoundParts } from 'src/apis/recruitmentAdmin';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadCsv } from '@utils/csv';
@@ -24,7 +19,12 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { buildApplicantCsvRows } from './applicantCsv';
 import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from '../applicantMock';
-import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
+import {
+  APPLICATION_RESULT_LABEL,
+  RESULT_FILTER_LABEL,
+  SUBMIT_STATUS_LABEL,
+  getResultFilters,
+} from '../applicantStatus';
 import { RECRUIT_INTERVIEW_SETTING_MOCK } from '../mock';
 import StatCounts from '../StatCounts';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
@@ -32,7 +32,7 @@ import useApplicantFilter, { ALL } from '../useApplicantFilter';
 const PAGE_SIZE = 10;
 
 const SUBMISSION_STATUS_OPTIONS = [ALL, ...Object.values(SUBMIT_STATUS_LABEL)];
-const RESULT_OPTIONS = [ALL, ...Object.values(APPLICATION_RESULT_LABEL)];
+const RESULT_OPTIONS = [ALL, ...Object.values(RESULT_FILTER_LABEL)];
 
 const COLUMNS = [
   { title: '이름', width: 90 },
@@ -45,9 +45,6 @@ const COLUMNS = [
   { title: '서류', width: 80 },
   { title: '면접', width: 80 },
 ];
-
-// 결과 필터는 가장 최근 전형 결과(면접 결과가 있으면 면접, 없으면 서류) 기준으로 거른다
-const getLatestResult = (applicant: ApplicantSummaryResponse) => applicant.finalResult ?? applicant.documentResult;
 
 const ApplicantListSection = () => {
   const tokenState = useTokenStore((state) => state.token);
@@ -83,10 +80,7 @@ const ApplicantListSection = () => {
     pageSize: PAGE_SIZE,
     getStatusLabel: (applicant) => SUBMIT_STATUS_LABEL[applicant.submitStatus],
     getStudentNumber: (applicant) => applicant.studentNumber,
-    getResultLabel: (applicant) => {
-      const latestResult = getLatestResult(applicant);
-      return latestResult ? APPLICATION_RESULT_LABEL[latestResult] : undefined;
-    },
+    getResultLabels: (applicant) => getResultFilters(applicant).map((filter) => RESULT_FILTER_LABEL[filter]),
   });
 
   // 지원자 CSV 다운로드 API가 나오기 전까지 목업 지원서로 만든다

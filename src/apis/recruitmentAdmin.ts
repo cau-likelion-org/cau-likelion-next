@@ -116,6 +116,7 @@ export const reorderQuestions = (roundPartId: number, questionIds: number[], tok
 
 export type ApplicantSubmitStatus = 'IN_PROGRESS' | 'NOT_SUBMITTED' | 'SUBMITTED' | 'LATE_SUBMITTED';
 export type ApplicationResult = 'PASS' | 'FAIL' | 'HOLD';
+export type ApplicantResultFilter = 'DOCUMENT_FAIL' | 'DOCUMENT_PASS' | 'FINAL_FAIL' | 'FINAL_PASS';
 
 // 지원서를 내기 전(작성 중·미제출)이면 지원서 정보가 null이고, 결과는 입력 전이면 null이다
 export interface ApplicantSummaryResponse {
