@@ -1,6 +1,21 @@
-import { RecruitQuestion } from '@mypage/recruit/mock';
-import { QuestionResponse } from 'src/apis/recruitment';
+import { QuestionResponse, QuestionType } from 'src/apis/recruitment';
 import { QuestionSaveRequest } from 'src/apis/recruitmentAdmin';
+
+// 백오피스 문항 설정과 지원서 2단계가 함께 쓰는 화면용 문항
+export interface RecruitQuestionChoice {
+  id: string;
+  text: string;
+}
+
+export interface RecruitQuestion {
+  id: string;
+  type: QuestionType | null;
+  isRequired: boolean;
+  title: string;
+  description: string;
+  maxLength: string;
+  choices: RecruitQuestionChoice[];
+}
 
 const CHOICE_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'];
 
