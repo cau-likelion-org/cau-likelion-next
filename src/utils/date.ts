@@ -14,19 +14,26 @@ const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 const pad2 = (value: number) => String(value).padStart(2, '0');
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const TIME_ZONE_SUFFIX = /([zZ]|[+-]\d{2}:?\d{2})$/;
+
+// 서버는 시간대 없이 한국 시간(LocalDateTime)으로 내려주므로, 접속한 기기의 시간대와 관계없이 KST로 읽는다
+export const parseKstDateTime = (value: string) => new Date(TIME_ZONE_SUFFIX.test(value) ? value : `${value}+09:00`);
+
+// 한국 시각을 UTC 필드(getUTCHours 등)로 읽을 수 있게 옮긴 Date
+export const toKstWallClock = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS);
 
 // 2027.03.08(월) 21:34 형태. 접속한 기기의 시간대와 관계없이 한국 시간으로 표시한다
 export const toDateTimeLabel = (date: Date) => {
-  const kst = new Date(date.getTime() + KST_OFFSET_MS);
+  const kst = toKstWallClock(date);
   return (
     `${kst.getUTCFullYear()}.${pad2(kst.getUTCMonth() + 1)}.${pad2(kst.getUTCDate())}(${DAY_LABELS[kst.getUTCDay()]}) ` +
     `${pad2(kst.getUTCHours())}:${pad2(kst.getUTCMinutes())}`
   );
 };
 
-export const toKstDateString = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
+export const toKstDateString = (date: Date) => toKstWallClock(date).toISOString().slice(0, 10);
 
-export const getKstHours = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS).getUTCHours();
+export const getKstHours = (date: Date) => toKstWallClock(date).getUTCHours();
 
 export const toMinutesOfDay = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);

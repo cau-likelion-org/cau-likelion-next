@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RecruitNoticeSource, parseKstDateTime, toRecruitInfo } from './recruitNotice';
+import { RecruitNoticeSource, toRecruitInfo } from './recruitNotice';
 
 const source: RecruitNoticeSource = {
   roundId: 1,
@@ -23,16 +23,6 @@ const source: RecruitNoticeSource = {
 };
 
 const kst = (value: string) => new Date(`${value}+09:00`);
-
-describe('parseKstDateTime', () => {
-  it('시간대가 없는 값은 한국 시간으로 읽는다', () => {
-    expect(parseKstDateTime('2027-03-02T10:00:00').toISOString()).toBe('2027-03-02T01:00:00.000Z');
-  });
-
-  it('시간대가 있는 값은 그대로 읽는다', () => {
-    expect(parseKstDateTime('2027-03-02T10:00:00Z').toISOString()).toBe('2027-03-02T10:00:00.000Z');
-  });
-});
 
 describe('toRecruitInfo', () => {
   it('기수로 제목을 만들고 일정을 한국 시간으로 표시한다', () => {

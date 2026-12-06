@@ -16,7 +16,7 @@ import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
-import { parseKstDateTime } from '@utils/recruitNotice';
+import { parseKstDateTime } from '@utils/date';
 import { RecruitQuestion, toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';

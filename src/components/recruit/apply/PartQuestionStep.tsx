@@ -24,7 +24,7 @@ import {
 } from 'src/apis/recruitment';
 import { ApplyAnswersDraft } from '@utils/applyDraft';
 import { getServerErrorCode, getServerMessage } from '@utils/index';
-import { parseKstDateTime } from '@utils/recruitNotice';
+import { parseKstDateTime } from '@utils/date';
 import { toRecruitQuestions } from '@utils/recruitQuestion';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';

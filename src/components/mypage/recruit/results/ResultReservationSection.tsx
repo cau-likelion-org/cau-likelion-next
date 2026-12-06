@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import ContentBadge from '@common/badge/ContentBadge';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
-import { toDateTimeLabel } from '@utils/date';
+import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { isWithinMonths } from '@utils/recruitResult';
 import { BackgroundWhite, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -47,7 +47,7 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
       const publishAt = `${date}T${time}`;
       const nextErrors = {
         publishAt:
-          new Date(`${publishAt}:00+09:00`).getTime() <= Date.now() ? '현재 이후의 일시를 선택해 주세요.' : undefined,
+          parseKstDateTime(publishAt).getTime() <= Date.now() ? '현재 이후의 일시를 선택해 주세요.' : undefined,
         resultEndDate:
           needsResultEndDate && !isWithinMonths(resultEndDate, recruitEndDate, RESULT_PERIOD_MONTHS)
             ? '결과 확인 종료일은 모집 종료일로부터 3개월을 넘을 수 없습니다.'
@@ -66,8 +66,8 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
           <Card>
             <CardTitle>공개 완료</CardTitle>
             <PublishedText>
-              {stageLabel} 결과가 {publish.publishAt ? toDateTimeLabel(new Date(`${publish.publishAt}:00+09:00`)) : ''}
-              에 공개되었습니다. 공개 후에는 결과 입력에서 지원자별로 바로 수정할 수 있습니다.
+              {stageLabel} 결과가 {publish.publishAt ? toDateTimeLabel(parseKstDateTime(publish.publishAt)) : ''}에
+              공개되었습니다. 공개 후에는 결과 입력에서 지원자별로 바로 수정할 수 있습니다.
             </PublishedText>
           </Card>
         </ResultSection>

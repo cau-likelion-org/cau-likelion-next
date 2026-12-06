@@ -7,6 +7,7 @@ import {
   toDateString,
   toDateTimeLabel,
   getKstHours,
+  parseKstDateTime,
   toKstDateString,
 } from './date';
 
@@ -81,5 +82,15 @@ describe('getKstHours', () => {
   it('기기 시간대와 관계없이 한국 시각의 시를 돌려준다', () => {
     expect(getKstHours(new Date('2027-03-08T14:59:00Z'))).toBe(23);
     expect(getKstHours(new Date('2027-03-08T15:00:00Z'))).toBe(0);
+  });
+});
+
+describe('parseKstDateTime', () => {
+  it('시간대가 없는 값은 한국 시간으로 읽는다', () => {
+    expect(parseKstDateTime('2027-03-02T10:00:00').toISOString()).toBe('2027-03-02T01:00:00.000Z');
+  });
+
+  it('시간대가 있는 값은 그대로 읽는다', () => {
+    expect(parseKstDateTime('2027-03-02T10:00:00Z').toISOString()).toBe('2027-03-02T10:00:00.000Z');
   });
 });

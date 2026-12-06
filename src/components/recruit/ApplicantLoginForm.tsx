@@ -16,7 +16,7 @@ import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import { getApplicantMe, getMyApplication, loginApplicant } from 'src/apis/recruitment';
 import { deriveDraftKey } from '@utils/applyDraft';
 import { getServerErrorCode } from '@utils/index';
-import { parseKstDateTime } from '@utils/recruitNotice';
+import { parseKstDateTime } from '@utils/date';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
 
