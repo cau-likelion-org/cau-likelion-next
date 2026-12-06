@@ -21,6 +21,8 @@ export const redirectToGoogleLogin = () => {
     nonce,
     prompt: 'select_account',
   });
+  // 외부(구글) 로그인 주소로 나가는 이동이라 Next 라우터 대상이 아니다
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.href = `${GOOGLE_OAUTH_ENDPOINT}?${params.toString()}`;
 };
 

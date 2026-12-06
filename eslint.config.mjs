@@ -1,7 +1,7 @@
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import storybookPlugin from 'eslint-plugin-storybook';
 
-export default [
+const config = [
   {
     ignores: ['node_modules/**', '.next/**'],
   },
@@ -14,3 +14,5 @@ export default [
     },
   },
 ];
+
+export default config;

@@ -166,6 +166,7 @@ function AppContent({ Component, pageProps }: AppPropsWithLayout) {
       <WebVitalsReporter />
       <Head>
         <title>LikeLionCAU</title>
+        <meta key="viewport" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
       {GA_ID && (
         <>

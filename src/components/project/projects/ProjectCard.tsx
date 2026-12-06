@@ -38,6 +38,8 @@ const ProjectCard = ({
       <Wrapper>
         <Thumbnail>
           {showThumbnail ? (
+            // 외부 S3 썸네일은 이미지 최적화 요청 비용 때문에 최적화 없이 받으므로 next/image의 이점이 없다
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               key={thumbnail}
               src={thumbnail}
