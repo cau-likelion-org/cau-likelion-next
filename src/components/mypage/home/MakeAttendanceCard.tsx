@@ -13,6 +13,7 @@ import {
   createWeeklyAttendance,
   getWeeklyAttendanceByDate,
 } from 'src/apis/attendance';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { getKstHours, toKstDateString } from '@utils/date';
 import { BackgroundWhite, Black, Label, Line, State } from '@utils/constant/color';
@@ -31,8 +32,8 @@ const MakeAttendanceCard = () => {
   const [date, setDate] = useState('');
   const [weekNumber, setWeekNumber] = useState('');
   const [password, setPassword] = useState('');
-  const [isToastOpen, setIsToastOpen] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const successToast = useToast();
+  const errorToast = useToast();
 
   // 날짜를 고르기 전에는 오늘 기준으로 본다
   const targetDate = date || today;
@@ -49,13 +50,14 @@ const MakeAttendanceCard = () => {
   const createMutation = useMutation({
     mutationFn: (payload: WeeklyAttendanceCreatePayload) => createWeeklyAttendance(tokenState, payload),
     onSuccess: () => {
-      setIsToastOpen(true);
+      successToast.showToast('positive', '출석 비밀번호가 생성되었습니다.');
       queryClient.invalidateQueries({ queryKey: ['weeklyAttendance', targetDate] });
     },
     onError: (error: unknown) => {
       const status = (error as { response?: { status?: number } })?.response?.status;
       const isDuplicate = status === 400 || status === 409;
-      setSubmitError(
+      errorToast.showToast(
+        'negative',
         isDuplicate
           ? `${weekNumber}주차 출석부가 이미 있어요. 주차 구분을 확인해 주세요.`
           : '출석부 생성에 실패했어요.',
@@ -88,7 +90,7 @@ const MakeAttendanceCard = () => {
   const handleDateChange = (value: string) => {
     setDate(value);
     setPassword('');
-    setSubmitError('');
+    errorToast.hideToast();
     createMutation.reset();
   };
 
@@ -100,7 +102,7 @@ const MakeAttendanceCard = () => {
       return;
     }
     if (!canSave) return;
-    setSubmitError('');
+    errorToast.hideToast();
     createMutation.mutate({ date, password, weekNumber: Number(weekNumber) });
   };
 
@@ -156,13 +158,8 @@ const MakeAttendanceCard = () => {
       </Content>
 
       <ToastWrapper>
-        <Toast
-          variant="positive"
-          text="출석 비밀번호가 생성되었습니다."
-          show={isToastOpen}
-          onHidden={() => setIsToastOpen(false)}
-        />
-        <Toast variant="negative" text={submitError} show={!!submitError} onHidden={() => setSubmitError('')} />
+        <Toast {...successToast.toastProps} />
+        <Toast {...errorToast.toastProps} />
       </ToastWrapper>
     </Wrapper>
   );

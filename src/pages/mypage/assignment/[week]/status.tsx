@@ -26,6 +26,7 @@ import {
   updateIndividualDeadlines,
 } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss } from '@utils/constant/breakpoint';
@@ -82,13 +83,7 @@ const MyPageAssignmentDetail = () => {
   });
 
   const [deadlineOpen, setDeadlineOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<React.ReactNode>('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
-
-  const showToast = (variant: 'positive' | 'negative', message: React.ReactNode) => {
-    setToastVariant(variant);
-    setToastMessage(message);
-  };
+  const { showToast, toastProps } = useToast();
 
   const failureText = (action: string) => (
     <>
@@ -236,13 +231,7 @@ const MyPageAssignmentDetail = () => {
       )}
 
       <ToastWrapper>
-        <Toast
-          variant={toastVariant}
-          width={WIDE_TOAST_WIDTH}
-          text={toastMessage}
-          show={!!toastMessage}
-          onHidden={() => setToastMessage('')}
-        />
+        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
       </ToastWrapper>
 
       {rejectTarget != null && <AssignmentRejectModal onClose={() => setRejectTarget(null)} onSubmit={confirmReject} />}

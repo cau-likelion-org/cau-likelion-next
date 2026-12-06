@@ -9,6 +9,7 @@ import { BackgroundLight, Label, Line } from '@utils/constant/color';
 import { ContainerPaddingXl, media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import LikelionCAULogo from 'src/assets/svg/logo/logo-likelion-chungang.svg';
+import useToast from 'src/hooks/useToast';
 
 // 모든 페이지 footer에 항상 마운트되므로, 이메일 복사 버튼을 눌렀을 때만 받는다
 const EmailCopyModal = dynamic(() => import('./EmailCopyModal'), { ssr: false });
@@ -22,7 +23,7 @@ const SOCIAL_LINKS = [
 
 const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
-  const [isCopyFailed, setIsCopyFailed] = useState(false);
+  const { showToast, toastProps } = useToast();
 
   // 클립보드 권한이 없거나 막힌 환경에서는 복사 완료 모달 대신 실패를 알린다
   const handleClickEmail = async () => {
@@ -30,7 +31,7 @@ const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
       await navigator.clipboard.writeText(EMAIL);
       setIsEmailModalOpen(true);
     } catch {
-      setIsCopyFailed(true);
+      showToast('negative', '이메일 복사에 실패했습니다. 다시 시도해주세요');
     }
   };
 
@@ -66,16 +67,11 @@ const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
         <EmailCopyModal
           email={EMAIL}
           onClose={() => setIsEmailModalOpen(false)}
-          onCopyFailed={() => setIsCopyFailed(true)}
+          onCopyFailed={() => showToast('negative', '이메일 복사에 실패했습니다. 다시 시도해주세요')}
         />
       )}
       <ToastWrapper>
-        <Toast
-          variant="negative"
-          text="이메일 복사에 실패했습니다. 다시 시도해주세요"
-          show={isCopyFailed}
-          onHidden={() => setIsCopyFailed(false)}
-        />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </Wrapper>
   );

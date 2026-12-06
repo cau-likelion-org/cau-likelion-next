@@ -1,4 +1,4 @@
-import { ReactElement, useState } from 'react';
+import { ReactElement } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -9,13 +9,14 @@ import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toast
 import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
 import { AssignmentCreateRequest, MANAGED_ASSIGNMENTS_QUERY_KEY, createAssignments } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 
 const AssignmentCreatePage = () => {
   const tokenState = useTokenStore((state) => state.token);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [toastFailed, setToastFailed] = useState(false);
+  const { showToast, toastProps } = useToast();
 
   const { userProfile, isStaff } = useStaffOnly();
 
@@ -27,7 +28,14 @@ const AssignmentCreatePage = () => {
       sessionStorage.setItem('assignmentCreatedWeek', String(payload.week));
       router.push('/mypage/assignment');
     },
-    onError: () => setToastFailed(true),
+    onError: () =>
+      showToast(
+        'negative',
+        <>
+          과제 생성에 실패했습니다. <NarrowBreak />
+          잠시 후 다시 시도해 주세요.
+        </>,
+      ),
   });
 
   // 운영진이 아니면 훅이 리다이렉트하므로 그동안 아무것도 그리지 않는다
@@ -36,18 +44,7 @@ const AssignmentCreatePage = () => {
   return (
     <>
       <ToastWrapper>
-        <Toast
-          variant="negative"
-          width={WIDE_TOAST_WIDTH}
-          text={
-            <>
-              과제 생성에 실패했습니다. <NarrowBreak />
-              잠시 후 다시 시도해 주세요.
-            </>
-          }
-          show={toastFailed}
-          onHidden={() => setToastFailed(false)}
-        />
+        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
       </ToastWrapper>
       <AssignmentCreateForm
         partName={userProfile.partName}

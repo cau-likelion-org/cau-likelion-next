@@ -29,6 +29,7 @@ import {
 } from 'src/apis/assignment';
 import useTokenStore from 'src/store/useTokenStore';
 import useLoginRequired from 'src/hooks/useLoginRequired';
+import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
 import { excludeCommonPart } from '@utils/index';
 import { isAdminRole, isFullAdminRole } from '@utils/role';
@@ -72,12 +73,12 @@ const MyPageAssignment = () => {
   }, [userProfile?.role, router]);
 
   // 과제 생성/제출 완료 후 넘어오면 토스트 표시
-  const [toastMessage, setToastMessage] = useState('');
+  const { showToast, toastProps } = useToast();
   useSessionFlash('assignmentSubmitted', (submitted) =>
-    setToastMessage(submitted === 'edited' ? '수정이 완료되었습니다.' : '제출이 완료되었습니다.'),
+    showToast('positive', submitted === 'edited' ? '수정이 완료되었습니다.' : '제출이 완료되었습니다.'),
   );
   useSessionFlash('assignmentCreatedWeek', (createdWeek) =>
-    setToastMessage(`${createdWeek}주차 과제가 생성되었습니다.`),
+    showToast('positive', `${createdWeek}주차 과제가 생성되었습니다.`),
   );
 
   const isStaffOrAdmin = !!userProfile && isAdminRole(userProfile.role); // STAFF/PRESIDENT/ADMIN
@@ -235,7 +236,7 @@ const MyPageAssignment = () => {
         </>
       )}
       <ToastWrapper>
-        <Toast variant="positive" text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </>
   );

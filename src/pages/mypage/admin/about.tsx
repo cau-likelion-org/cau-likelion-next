@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useRef, useState } from 'react';
+import { ReactElement, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
@@ -20,6 +20,7 @@ import RoadmapSection from '@mypage/admin/about/RoadmapSection';
 import { getFileNameFromUrl } from '@utils/index';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { getTracks, TrackResponse } from 'src/apis/track';
 import { getTalents, createTalent, updateTalent, deleteTalent, TalentResponse } from 'src/apis/talent';
@@ -129,8 +130,7 @@ const MyPageAdminAbout = () => {
     roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE,
   );
   const [isUploadingRoadmap, setIsUploadingRoadmap] = useState(false);
-  const [toastMessage, setToastMessage] = useState<ReactNode>('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
+  const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [curriculumActiveKey, setCurriculumActiveKey] = useState('');
@@ -191,8 +191,7 @@ const MyPageAdminAbout = () => {
       const { url } = await uploadFile(tokenState, 'ROADMAP', file);
       setRoadmapFile({ url, name: file.name });
     } catch {
-      setToastVariant('negative');
-      setToastMessage('이미지 업로드 중 오류가 발생했습니다.');
+      showToast('negative', '이미지 업로드 중 오류가 발생했습니다.');
     } finally {
       setIsUploadingRoadmap(false);
     }
@@ -241,12 +240,10 @@ const MyPageAdminAbout = () => {
         queryClient.invalidateQueries({ queryKey: ['adminCurriculums'] }),
         queryClient.invalidateQueries({ queryKey: ['adminRoadmap'] }),
       ]);
-      setToastVariant('positive');
-      setToastMessage('변경사항이 저장되었습니다.');
+      showToast('positive', '변경사항이 저장되었습니다.');
       setIsEditing(false);
     } catch {
-      setToastVariant('negative');
-      setToastMessage('저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      showToast('negative', '저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -288,7 +285,7 @@ const MyPageAdminAbout = () => {
       </AdminEditLayout>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </>
   );

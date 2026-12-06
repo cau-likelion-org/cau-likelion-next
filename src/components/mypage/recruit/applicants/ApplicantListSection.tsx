@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -24,6 +23,7 @@ import {
   getRoundParts,
   getRounds,
 } from 'src/apis/recruitmentAdmin';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadBlob } from '@utils/csv';
@@ -66,7 +66,7 @@ const toRoundLabel = (name: string) => `${name} 모집`;
 const ApplicantListSection = () => {
   const router = useRouter();
   const tokenState = useTokenStore((state) => state.token);
-  const [isExportFailed, setIsExportFailed] = useState(false);
+  const { showToast, toastProps } = useToast();
 
   const roundPartsQuery = useQuery({
     queryKey: ROUND_PARTS_QUERY_KEY,
@@ -134,7 +134,7 @@ const ApplicantListSection = () => {
       ),
     onSuccess: (blob) =>
       downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toKstDateString(new Date()).replace(/-/g, '')}.csv`, blob),
-    onError: () => setIsExportFailed(true),
+    onError: () => showToast('negative', 'CSV 다운로드에 실패했습니다. 다시 시도해 주세요.'),
   });
 
   return (
@@ -248,12 +248,7 @@ const ApplicantListSection = () => {
         </Content>
       </Body>
       <ToastWrapper>
-        <Toast
-          variant="negative"
-          text="CSV 다운로드에 실패했습니다. 다시 시도해 주세요."
-          show={isExportFailed}
-          onHidden={() => setIsExportFailed(false)}
-        />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </Root>
   );

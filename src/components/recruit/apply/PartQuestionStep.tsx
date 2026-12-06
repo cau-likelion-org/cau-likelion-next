@@ -14,6 +14,7 @@ import Textarea from '@common/textarea/Textarea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useToast from 'src/hooks/useToast';
 import { RecruitQuestion } from '@utils/recruitQuestion';
 import {
   ApplicationAnswerRequest,
@@ -128,7 +129,7 @@ const PartQuestionForm = ({
   const [isSubmitConfirmOpen, setIsSubmitConfirmOpen] = useState(false);
   // 폼 진입이 마감 전이었다면 마감 후에도 제출할 수 있지만, 지각 제출임을 한 번 더 알린다
   const [isLateSubmit, setIsLateSubmit] = useState(false);
-  const [submitFailMessage, setSubmitFailMessage] = useState<string>();
+  const { showToast, toastProps } = useToast();
   const [isUploadLimitOpen, setIsUploadLimitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(rootRef);
@@ -170,7 +171,7 @@ const PartQuestionForm = ({
       setIsSubmitConfirmOpen(false);
       const errorCode = getServerErrorCode(error);
       const message = errorCode && SUBMIT_ERROR_CODES_WITH_MESSAGE.includes(errorCode) && getServerMessage(error);
-      setSubmitFailMessage(message || SUBMIT_ERROR_MESSAGE);
+      showToast('negative', message || SUBMIT_ERROR_MESSAGE);
     },
   });
 
@@ -227,12 +228,7 @@ const PartQuestionForm = ({
   return (
     <Root ref={rootRef}>
       <ToastWrapper>
-        <Toast
-          variant="negative"
-          text={submitFailMessage ?? ''}
-          show={!!submitFailMessage}
-          onHidden={() => setSubmitFailMessage(undefined)}
-        />
+        <Toast {...toastProps} />
       </ToastWrapper>
       <Fields>
         {questions.map((question, index) => {

@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useRef, useState } from 'react';
+import { ReactElement, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
@@ -22,6 +22,7 @@ import FAQSection from '@mypage/admin/landing/FAQSection';
 import { FaqItem, isFaqItemInvalid } from '@mypage/FaqCardList';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { getTracks, createTrack, updateTrack, deleteTrack, TrackResponse } from 'src/apis/track';
 import { getActivities, createActivity, updateActivity, deleteActivity, ActivityResponse } from 'src/apis/activity';
@@ -147,8 +148,7 @@ const MyPageAdminLanding = () => {
   const [uploadingActivityIds, setUploadingActivityIds] = useState<string[]>([]);
   const [projectItems, setProjectItems] = useState<FeaturedProject[]>(() => (projects ?? []).map(projectToLocal));
   const [faqItems, setFaqItems] = useState<FaqItem[]>(() => (faqs ?? []).map(faqToLocal));
-  const [toastMessage, setToastMessage] = useState<ReactNode>('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
+  const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -268,12 +268,10 @@ const MyPageAdminLanding = () => {
         queryClient.invalidateQueries({ queryKey: ['adminProjects'] }),
         queryClient.invalidateQueries({ queryKey: ['adminFaqs'] }),
       ]);
-      setToastVariant('positive');
-      setToastMessage('변경사항이 저장되었습니다.');
+      showToast('positive', '변경사항이 저장되었습니다.');
       setIsEditing(false);
     } catch {
-      setToastVariant('negative');
-      setToastMessage('저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      showToast('negative', '저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -287,8 +285,7 @@ const MyPageAdminLanding = () => {
         prev.map((item) => (item.id === id ? { ...item, imageName: url, imageFileName: file.name } : item)),
       );
     } catch {
-      setToastVariant('negative');
-      setToastMessage('이미지 업로드 중 오류가 발생했습니다.');
+      showToast('negative', '이미지 업로드 중 오류가 발생했습니다.');
     } finally {
       setUploadingActivityIds((prev) => prev.filter((itemId) => itemId !== id));
     }
@@ -335,7 +332,7 @@ const MyPageAdminLanding = () => {
       </AdminEditLayout>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </>
   );

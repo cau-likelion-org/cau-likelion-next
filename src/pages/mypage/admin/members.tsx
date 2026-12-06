@@ -26,6 +26,7 @@ import {
   putUserProfile,
   setCurrentGeneration,
 } from 'src/apis/account';
+import useToast from 'src/hooks/useToast';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { canManageMemberRoles } from '@utils/role';
@@ -63,8 +64,7 @@ const MyPageAdminMembers = () => {
   const [generationValue, setGenerationValue] = useState(ALL_FILTER);
   const [partValue, setPartValue] = useState(ALL_FILTER);
   const [roleValue, setRoleValue] = useState(ALL_FILTER);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
+  const { showToast, hideToast, toastProps } = useToast();
 
   // 예비 회원 관리는 별도 기수 선택 없이 현재 활동 중인 기수를 기준으로 조회한다
   const activeGeneration =
@@ -80,11 +80,6 @@ const MyPageAdminMembers = () => {
     queryFn: () => getAllowedEmails(activeGeneration!.id, tokenState),
     enabled: isAuthorized && !!activeGeneration,
   });
-
-  const showToast = (variant: 'positive' | 'negative', message: string) => {
-    setToastVariant(variant);
-    setToastMessage(message);
-  };
 
   const saveAllowedEmailsMutation = useMutation({
     mutationFn: (allowedItems: AllowedUserEmailItem[]) =>
@@ -201,14 +196,14 @@ const MyPageAdminMembers = () => {
 
   const handleSave = (updates: MemberEditUpdate[], deleteIds: number[]) => {
     if (updates.length === 0 && deleteIds.length === 0) return;
-    setToastMessage('');
+    hideToast();
     return saveMutation.mutateAsync({ updates, deleteIds });
   };
 
   return (
     <>
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {!isAuthorized ? (
         <PageLoadingGate isError={isUserProfileError} />
