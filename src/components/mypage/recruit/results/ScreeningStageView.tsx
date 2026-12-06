@@ -16,7 +16,7 @@ import {
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerMessage } from '@utils/index';
-import { toDateTimeLabel } from '@utils/date';
+import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -66,7 +66,7 @@ const STEP_TITLE: Record<StepKey, string> = {
 const omitSaved = <T extends object>(pending: T, saved: T): T =>
   Object.fromEntries(Object.entries(pending).filter(([key, value]) => saved[key as keyof T] !== value)) as T;
 
-const toPublishTime = (publishAt: string) => new Date(`${publishAt}:00+09:00`).getTime();
+const toPublishTime = (publishAt: string) => parseKstDateTime(publishAt).getTime();
 
 // setTimeout은 약 24.8일보다 긴 대기를 바로 실행하므로, 그보다 먼 예약은 나눠서 다시 확인한다
 const MAX_TIMEOUT_MS = 2 ** 31 - 1;
@@ -284,8 +284,8 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
         <Banner>
           <BannerText>
             <BannerTitle>
-              {config.label} 결과 공개가{' '}
-              <Accent>{toDateTimeLabel(new Date(`${publish.publishAt}:00+09:00`))}에 예약</Accent>되어 있습니다
+              {config.label} 결과 공개가 <Accent>{toDateTimeLabel(parseKstDateTime(publish.publishAt))}에 예약</Accent>
+              되어 있습니다
             </BannerTitle>
             <BannerDescription>
               {config.lockedTarget}이 잠겨 있으며 예약을 취소하면 수정할 수 있습니다.
