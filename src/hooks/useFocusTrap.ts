@@ -14,7 +14,15 @@ const useFocusTrap = (containerRef: RefObject<HTMLElement>, onClose: () => void)
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
-    const getFocusableElements = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    const isDisplayed = (element: HTMLElement) => {
+      for (let node: HTMLElement | null = element; node && node !== container; node = node.parentElement) {
+        if (getComputedStyle(node).display === 'none') return false;
+      }
+      return true;
+    };
+
+    const getFocusableElements = () =>
+      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isDisplayed);
 
     const firstFocusable = getFocusableElements()[0];
     (firstFocusable ?? container).focus();

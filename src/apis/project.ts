@@ -146,18 +146,6 @@ export const deleteProject = async (token: IToken, id: number) => {
   await authAxios.delete(`/api/projects/${id}`);
 };
 
-export interface FileUploadResponse {
-  url: string;
-}
-
-export const uploadProjectImage = async (token: IToken, file: File) => {
-  const authAxios = getAuthAxios(token);
-  const formData = new FormData();
-  formData.append('file', file);
-  const response = await authAxios.post<FileUploadResponse>('/api/files/PROJECT', formData);
-  return response.data.url;
-};
-
 export type ProjectCategory = ProjectCategoryCode;
 
 export interface ProjectListItem {

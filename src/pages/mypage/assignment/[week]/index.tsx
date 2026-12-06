@@ -21,8 +21,8 @@ import {
   getMyAssignmentHistory,
   resolveAssignmentActionLabel,
   submitAssignment,
-  uploadAssignmentFile,
 } from 'src/apis/assignment';
+import { uploadFile } from 'src/apis/upload';
 import {
   AssignmentBatchItem,
   resolveUnknownSubmissions,
@@ -152,7 +152,7 @@ const AssignmentSubmit = () => {
     );
 
     const result = await submitAssignmentBatch(items, {
-      upload: (file) => uploadAssignmentFile(tokenState, file),
+      upload: (file) => uploadFile(tokenState, 'ASSIGNMENT', file).then((res) => res.url),
       submit: (assignmentId, payload) => submitAssignment(tokenState, assignmentId, payload),
       uploadCache: uploadCacheRef.current,
     });

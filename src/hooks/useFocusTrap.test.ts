@@ -36,6 +36,26 @@ describe('useFocusTrap', () => {
     expect(document.activeElement).toBe(first());
   });
 
+  it('화면에 보이지 않는 요소는 건너뛰고 보이는 첫 요소로 포커스를 옮긴다', () => {
+    container.insertAdjacentHTML(
+      'afterbegin',
+      '<div style="display: none"><button id="hidden">돌아가기</button></div>',
+    );
+    renderHook(() => useFocusTrap({ current: container }, vi.fn()));
+
+    expect(document.activeElement).toBe(first());
+  });
+
+  it('보이는 요소가 없으면 컨테이너에 포커스를 줘 Escape로 닫을 수 있게 한다', () => {
+    const onClose = vi.fn();
+    container.innerHTML = '<div style="display: none"><button>돌아가기</button></div>';
+    renderHook(() => useFocusTrap({ current: container }, onClose));
+
+    expect(document.activeElement).toBe(container);
+    press('Escape');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('마지막 요소에서 Tab을 누르면 첫 요소로 돌아간다', () => {
     renderHook(() => useFocusTrap({ current: container }, vi.fn()));
     last().focus();

@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import TextField from '@common/textField/TextField';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
-import { PASSWORD_CAPTION, PASSWORD_MISMATCH_MESSAGE } from '@recruit/apply/validation';
+import { PASSWORD_CAPTION, PASSWORD_MISMATCH_MESSAGE, toFieldStatus } from '@recruit/apply/validation';
 import { getPasswordError, isUnfilled } from '@utils/validation';
 
 export const isPasswordFieldsValid = (password: string, passwordConfirm: string) =>
@@ -43,7 +43,7 @@ const PasswordFields = ({
         placeholder="8자 이상 입력해 주세요"
         autoComplete="new-password"
         value={password}
-        status={passwordError ? 'negative' : 'normal'}
+        status={toFieldStatus(passwordError)}
         description={passwordError ?? PASSWORD_CAPTION}
         onChange={(event) => onPasswordChange(event.target.value)}
         onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
@@ -55,7 +55,7 @@ const PasswordFields = ({
         placeholder="비밀번호를 한 번 더 입력해 주세요"
         autoComplete="new-password"
         value={passwordConfirm}
-        status={passwordConfirmError ? 'negative' : 'normal'}
+        status={toFieldStatus(passwordConfirmError)}
         description={passwordConfirmError}
         onChange={(event) => onPasswordConfirmChange(event.target.value)}
         onBlur={() => setTouched((prev) => ({ ...prev, passwordConfirm: true }))}

@@ -29,15 +29,6 @@ export interface AssignmentSubmitRequest {
   files?: AssignmentFileInfo[]; // type이 FILE일 때 1개 이상 필수
 }
 
-// 과제 첨부파일은 스토리지에 먼저 올리고 그 URL을 제출 요청에 담는다
-export async function uploadAssignmentFile(token: IToken, file: File) {
-  const authAxios = getAuthAxios(token);
-  const formData = new FormData();
-  formData.append('file', file);
-  const response = await authAxios.post<{ url: string }>('/api/files/ASSIGNMENT', formData);
-  return response.data.url;
-}
-
 // 아기사자: 과제 제출/수정/재제출
 export function submitAssignment(token: IToken, assignmentId: number, payload: AssignmentSubmitRequest) {
   const authAxios = getAuthAxios(token);

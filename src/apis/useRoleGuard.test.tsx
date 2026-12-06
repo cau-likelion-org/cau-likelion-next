@@ -8,8 +8,8 @@ import { UserProfile } from '@@types/request';
 import useTokenStore from 'src/store/useTokenStore';
 import useRoleGuard from './useRoleGuard';
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock('next/router', () => ({ useRouter: () => ({ push }) }));
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock('next/router', () => ({ useRouter: () => ({ replace }) }));
 vi.mock('src/apis/account', () => ({ getUserProfile: vi.fn() }));
 
 const PROFILE = { id: 1, name: '관리자', role: 'ADMIN' } as UserProfile;
@@ -29,7 +29,7 @@ describe('useRoleGuard', () => {
 
   afterEach(() => {
     cleanup();
-    push.mockReset();
+    replace.mockReset();
     localStorage.clear();
   });
 
@@ -50,7 +50,7 @@ describe('useRoleGuard', () => {
     act(() => useTokenStore.getState().setToken({ access: null, refresh: null }));
 
     expect(result.current.isAuthorized).toBe(false);
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/login'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
   });
 
   it('접근할 수 없는 역할이면 권한이 없고 마이페이지로 보낸다', async () => {
@@ -60,7 +60,7 @@ describe('useRoleGuard', () => {
     const { result } = renderGuard(queryClient);
 
     expect(result.current.isAuthorized).toBe(false);
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/mypage'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
   });
 
   it('접근할 수 없는 역할이면 forbiddenPath로 보낸다', async () => {
@@ -69,8 +69,8 @@ describe('useRoleGuard', () => {
 
     renderGuard(queryClient, { forbiddenPath: '/project' });
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/project'));
-    expect(push).not.toHaveBeenCalledWith('/mypage');
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/project'));
+    expect(replace).not.toHaveBeenCalledWith('/mypage');
   });
 
   it('로그인하지 않았으면 loginPath로 보낸다', async () => {
@@ -78,7 +78,7 @@ describe('useRoleGuard', () => {
 
     renderGuard(new QueryClient(), { loginPath: '/project' });
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/project'));
-    expect(push).not.toHaveBeenCalledWith('/login');
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/project'));
+    expect(replace).not.toHaveBeenCalledWith('/login');
   });
 });

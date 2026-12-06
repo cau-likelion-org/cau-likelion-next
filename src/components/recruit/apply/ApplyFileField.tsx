@@ -11,6 +11,7 @@ import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ApplyFieldHeading from './ApplyFieldHeading';
+import { toFieldStatus } from './validation';
 
 export interface ApplyFileFieldProps {
   heading: string;
@@ -64,7 +65,7 @@ const ApplyFileField = ({
               readOnly
               leadingIcon={<IcDocument width={22} height={22} />}
               trailingContent={showFileSize && <FileSize>{formatFileSize(file.size)}</FileSize>}
-              status={error ? 'negative' : 'normal'}
+              status={toFieldStatus(error)}
               description={message}
             />
             <AttachedRemove>
@@ -86,7 +87,7 @@ const ApplyFileField = ({
         )}
       </ErrorAnchor>
       <HiddenFileInput ref={inputRef} type="file" accept={accept} aria-label={heading} onChange={changeFile} />
-      {!file && message && <FieldDescription $status={error ? 'negative' : 'normal'}>{message}</FieldDescription>}
+      {!file && message && <FieldDescription $status={toFieldStatus(error)}>{message}</FieldDescription>}
     </Root>
   );
 };
