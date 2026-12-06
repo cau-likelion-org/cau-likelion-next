@@ -40,28 +40,42 @@ export interface RoundFaqResponse {
   displayOrder: number;
 }
 
-// 회차만 만들고 모집공고를 아직 등록하지 않았으면 일정이 null로 온다
+// 회차만 만들고 모집공고를 아직 등록하지 않았으면 일정이 null로 온다.
+// 노출이 꺼진 일정(is...Visible=false)도 날짜가 null일 수 있다
 export interface RoundNoticeResponse {
   roundId: number;
+  roundName: string | null;
+  current: boolean;
+  generation: number | null;
   startDate: string | null;
   deadLine: string | null;
+  isDocumentResultVisible: boolean;
   documentResultDate: string | null;
+  isInterviewVisible: boolean;
   interviewStartDate: string | null;
   interviewDeadLine: string | null;
+  isFinalResultVisible: boolean;
+  finalResultAnnounceDate: string | null;
+  resultCheckDeadLine: string | null;
+  isOtVisible: boolean;
   otDate: string | null;
-  resultCheckDeadLine?: string | null;
   faqs: RoundFaqResponse[];
 }
 
-export const getCurrentRoundNotice = async () => {
+const getRoundNotice = async (path: 'current' | 'latest-notice') => {
   try {
-    const { data } = await axios.get<RoundNoticeResponse>(`${url}/api/recruitment/rounds/current`);
+    const { data } = await axios.get<RoundNoticeResponse>(`${url}/api/recruitment/rounds/${path}`);
     return data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) return null;
     throw error;
   }
 };
+
+export const getCurrentRoundNotice = () => getRoundNotice('current');
+
+// 새 기수 회차만 만들고 공고를 아직 올리지 않았으면 이전 기수 공고를 current=false로 준다
+export const getLatestRoundNotice = () => getRoundNotice('latest-notice');
 
 export type EmailVerificationPurpose = 'SIGNUP' | 'PASSWORD_RESET';
 
