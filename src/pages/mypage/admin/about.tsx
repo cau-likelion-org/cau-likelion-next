@@ -20,6 +20,7 @@ import RoadmapSection from '@mypage/admin/about/RoadmapSection';
 import { getFileNameFromUrl } from '@utils/index';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { getTracks, TrackResponse } from 'src/apis/track';
@@ -122,17 +123,25 @@ const MyPageAdminAbout = () => {
   const isDataError = isTalentsError || isTracksError || isCurriculumsError || isRoadmapError;
   const dataLoadProgress = [talents, tracks, curriculums, roadmap].filter((item) => item !== undefined).length / 4;
 
-  const [talentItems, setTalentItems] = useState<TalentItem[]>(() => (talents ?? []).map(talentToLocal));
-  const [curriculumTracks, setCurriculumTracks] = useState<CurriculumTrackItems[]>(() =>
-    buildCurriculumTracks(tracks ?? [], curriculums ?? []),
+  const [isEditing, setIsEditing] = useState(false);
+  const [talentItems, setTalentItems, talentDraft] = useServerDraft<TalentItem[]>(
+    [talents],
+    () => (talents ?? []).map(talentToLocal),
+    isEditing,
   );
-  const [roadmapFile, setRoadmapFile] = useState<RoadmapFile>(() =>
-    roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE,
+  const [curriculumTracks, setCurriculumTracks, curriculumDraft] = useServerDraft<CurriculumTrackItems[]>(
+    [tracks, curriculums],
+    () => buildCurriculumTracks(tracks ?? [], curriculums ?? []),
+    isEditing,
+  );
+  const [roadmapFile, setRoadmapFile, roadmapDraft] = useServerDraft<RoadmapFile>(
+    [roadmap],
+    () => (roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE),
+    false,
   );
   const [isUploadingRoadmap, setIsUploadingRoadmap] = useState(false);
   const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const [curriculumActiveKey, setCurriculumActiveKey] = useState('');
 
   const contentRef = useRef<HTMLDivElement>(null);
@@ -142,45 +151,17 @@ const MyPageAdminAbout = () => {
     setCurriculumActiveKey(curriculumTracks[0].key);
   }
 
-  // 조회된 데이터가 바뀌면(최초 로드, 저장 후 재조회) 화면 편집 상태를 다시 그 값으로 맞춤
-  const [syncedTalents, setSyncedTalents] = useState(talents);
-  if (talents !== syncedTalents) {
-    setSyncedTalents(talents);
-    if (!isEditing) {
-      setTalentItems((talents ?? []).map(talentToLocal));
-    }
-  }
-  const [syncedTracks, setSyncedTracks] = useState(tracks);
-  const [syncedCurriculums, setSyncedCurriculums] = useState(curriculums);
-  if (tracks !== syncedTracks || curriculums !== syncedCurriculums) {
-    setSyncedTracks(tracks);
-    setSyncedCurriculums(curriculums);
-    if (!isEditing) {
-      setCurriculumTracks(buildCurriculumTracks(tracks ?? [], curriculums ?? []));
-    }
-  }
-  const [syncedRoadmap, setSyncedRoadmap] = useState(roadmap);
-  if (roadmap !== syncedRoadmap) {
-    setSyncedRoadmap(roadmap);
-    setRoadmapFile(
-      roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE,
-    );
-  }
-
   const getSavedItems = () => ({
-    talentItems: (talents ?? []).map(talentToLocal),
-    curriculumTracks: buildCurriculumTracks(tracks ?? [], curriculums ?? []),
-    roadmapFile: roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE,
+    talentItems: talentDraft.getSaved(),
+    curriculumTracks: curriculumDraft.getSaved(),
+    roadmapFile: roadmapDraft.getSaved(),
   });
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
     isEditing && JSON.stringify({ talentItems, curriculumTracks, roadmapFile }) !== JSON.stringify(getSavedItems()),
   );
 
   const handleCancel = () => {
-    const saved = getSavedItems();
-    setTalentItems(saved.talentItems);
-    setCurriculumTracks(saved.curriculumTracks);
-    setRoadmapFile(saved.roadmapFile);
+    [talentDraft, curriculumDraft, roadmapDraft].forEach((draft) => draft.reset());
     hideErrors();
     setIsEditing(false);
   };

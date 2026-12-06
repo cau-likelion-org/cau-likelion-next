@@ -18,6 +18,7 @@ import BlogSection, {
 } from '@mypage/admin/blog/BlogSection';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
@@ -70,29 +71,24 @@ const MyPageAdminBlog = () => {
   const isDataLoaded = blogs !== undefined && generations !== undefined;
   const isDataError = isBlogsError || isGenerationsError;
 
-  const [blogItems, setBlogItems] = useState<BlogItem[]>(() => (blogs ?? []).map(blogToLocal));
   const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [blogItems, setBlogItems, blogDraft] = useServerDraft<BlogItem[]>(
+    [blogs],
+    () => (blogs ?? []).map(blogToLocal),
+    isEditing,
+  );
 
   const contentRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
 
-  // 조회된 데이터가 바뀌면(최초 로드, 저장 후 재조회) 화면 편집 상태를 다시 그 값으로 맞춤
-  const [syncedBlogs, setSyncedBlogs] = useState(blogs);
-  if (blogs !== syncedBlogs) {
-    setSyncedBlogs(blogs);
-    if (!isEditing) {
-      setBlogItems((blogs ?? []).map(blogToLocal));
-    }
-  }
-
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
-    isEditing && JSON.stringify(blogItems) !== JSON.stringify((blogs ?? []).map(blogToLocal)),
+    isEditing && JSON.stringify(blogItems) !== JSON.stringify(blogDraft.getSaved()),
   );
 
   const handleCancel = () => {
-    setBlogItems((blogs ?? []).map(blogToLocal));
+    blogDraft.reset();
     hideErrors();
     setIsEditing(false);
   };

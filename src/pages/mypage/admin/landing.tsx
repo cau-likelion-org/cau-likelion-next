@@ -22,6 +22,7 @@ import FAQSection from '@mypage/admin/landing/FAQSection';
 import { FaqItem, isFaqItemInvalid } from '@mypage/FaqCardList';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { getTracks, createTrack, updateTrack, deleteTrack, TrackResponse } from 'src/apis/track';
@@ -138,66 +139,45 @@ const MyPageAdminLanding = () => {
   const dataLoadProgress =
     [introduce, tracks, activities, projects, faqs].filter((item) => item !== undefined).length / 5;
 
-  const [introduceMetrics, setIntroduceMetrics] = useState(() =>
-    introduce ? introduceToLocal(introduce) : DEFAULT_INTRODUCE_METRICS,
+  const [isEditing, setIsEditing] = useState(false);
+  const [introduceMetrics, setIntroduceMetrics, introduceDraft] = useServerDraft(
+    [introduce],
+    () => (introduce ? introduceToLocal(introduce) : DEFAULT_INTRODUCE_METRICS),
+    isEditing,
   );
-  const [trackItems, setTrackItems] = useState<TrackIntroItem[]>(() => (tracks ?? []).map(trackToLocal));
-  const [activityItems, setActivityItems] = useState<ActivityIntroItem[]>(() =>
-    (activities ?? []).map(activityToLocal),
+  const [trackItems, setTrackItems, trackDraft] = useServerDraft<TrackIntroItem[]>(
+    [tracks],
+    () => (tracks ?? []).map(trackToLocal),
+    isEditing,
+  );
+  const [activityItems, setActivityItems, activityDraft] = useServerDraft<ActivityIntroItem[]>(
+    [activities],
+    () => (activities ?? []).map(activityToLocal),
+    isEditing,
   );
   const [uploadingActivityIds, setUploadingActivityIds] = useState<string[]>([]);
-  const [projectItems, setProjectItems] = useState<FeaturedProject[]>(() => (projects ?? []).map(projectToLocal));
-  const [faqItems, setFaqItems] = useState<FaqItem[]>(() => (faqs ?? []).map(faqToLocal));
+  const [projectItems, setProjectItems, projectDraft] = useServerDraft<FeaturedProject[]>(
+    [projects],
+    () => (projects ?? []).map(projectToLocal),
+    isEditing,
+  );
+  const [faqItems, setFaqItems, faqDraft] = useServerDraft<FaqItem[]>(
+    [faqs],
+    () => (faqs ?? []).map(faqToLocal),
+    isEditing,
+  );
   const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
 
-  // 조회된 데이터가 바뀌면(최초 로드, 저장 후 재조회) 화면 편집 상태를 다시 그 값으로 맞춤
-  const [syncedIntroduce, setSyncedIntroduce] = useState(introduce);
-  if (introduce !== syncedIntroduce) {
-    setSyncedIntroduce(introduce);
-    if (!isEditing) {
-      setIntroduceMetrics(introduce ? introduceToLocal(introduce) : DEFAULT_INTRODUCE_METRICS);
-    }
-  }
-  const [syncedTracks, setSyncedTracks] = useState(tracks);
-  if (tracks !== syncedTracks) {
-    setSyncedTracks(tracks);
-    if (!isEditing) {
-      setTrackItems((tracks ?? []).map(trackToLocal));
-    }
-  }
-  const [syncedActivities, setSyncedActivities] = useState(activities);
-  if (activities !== syncedActivities) {
-    setSyncedActivities(activities);
-    if (!isEditing) {
-      setActivityItems((activities ?? []).map(activityToLocal));
-    }
-  }
-  const [syncedProjects, setSyncedProjects] = useState(projects);
-  if (projects !== syncedProjects) {
-    setSyncedProjects(projects);
-    if (!isEditing) {
-      setProjectItems((projects ?? []).map(projectToLocal));
-    }
-  }
-  const [syncedFaqs, setSyncedFaqs] = useState(faqs);
-  if (faqs !== syncedFaqs) {
-    setSyncedFaqs(faqs);
-    if (!isEditing) {
-      setFaqItems((faqs ?? []).map(faqToLocal));
-    }
-  }
-
   const getSavedItems = () => ({
-    introduceMetrics: introduce ? introduceToLocal(introduce) : DEFAULT_INTRODUCE_METRICS,
-    trackItems: (tracks ?? []).map(trackToLocal),
-    activityItems: (activities ?? []).map(activityToLocal),
-    projectItems: (projects ?? []).map(projectToLocal),
-    faqItems: (faqs ?? []).map(faqToLocal),
+    introduceMetrics: introduceDraft.getSaved(),
+    trackItems: trackDraft.getSaved(),
+    activityItems: activityDraft.getSaved(),
+    projectItems: projectDraft.getSaved(),
+    faqItems: faqDraft.getSaved(),
   });
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
     isEditing &&
@@ -206,12 +186,7 @@ const MyPageAdminLanding = () => {
   );
 
   const handleCancel = () => {
-    const saved = getSavedItems();
-    setIntroduceMetrics(saved.introduceMetrics);
-    setTrackItems(saved.trackItems);
-    setActivityItems(saved.activityItems);
-    setProjectItems(saved.projectItems);
-    setFaqItems(saved.faqItems);
+    [introduceDraft, trackDraft, activityDraft, projectDraft, faqDraft].forEach((draft) => draft.reset());
     hideErrors();
     setIsEditing(false);
   };
