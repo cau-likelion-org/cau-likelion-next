@@ -90,7 +90,7 @@ const viewFile = async ({ file, tab }: { file: ApplicantFile; tab: Window | null
 
 export interface ApplicantDetailViewProps {
   applicant: ApplicantSummaryResponse | ApplicantDetailResponse;
-  // 지난 회차 지원자면 그 회차 id. 지난 회차는 볼 수만 있다
+  // 지난 회차 지원자면 그 회차 id (목록으로 돌아갈 때 같은 회차를 보여준다)
   roundId?: number;
   canDelete: boolean;
 }
@@ -274,18 +274,16 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
                   </Button>
                 </>
               ) : (
-                !roundId && (
-                  <>
-                    <Button size="small" variant="outlined" onClick={() => setIsEditing(true)}>
-                      수정
+                <>
+                  <Button size="small" variant="outlined" onClick={() => setIsEditing(true)}>
+                    수정
+                  </Button>
+                  {canDelete && (
+                    <Button size="small" color="assistive" onClick={() => setIsDeleteOpen(true)}>
+                      지원서 삭제
                     </Button>
-                    {canDelete && (
-                      <Button size="small" color="assistive" onClick={() => setIsDeleteOpen(true)}>
-                        지원서 삭제
-                      </Button>
-                    )}
-                  </>
-                )
+                  )}
+                </>
               )}
             </SectionActions>
           </SectionHeader>

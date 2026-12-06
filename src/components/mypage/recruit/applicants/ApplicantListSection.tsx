@@ -250,7 +250,7 @@ const ApplicantListSection = () => {
       <ToastWrapper>
         <Toast
           variant="negative"
-          text="CSV를 내려받지 못했습니다. 다시 시도해 주세요."
+          text="CSV 다운로드에 실패했습니다. 다시 시도해 주세요."
           show={isExportFailed}
           onHidden={() => setIsExportFailed(false)}
         />

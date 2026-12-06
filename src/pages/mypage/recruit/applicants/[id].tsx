@@ -17,7 +17,7 @@ import { canDeleteApplication, canManageRecruit } from '@utils/role';
 const MyPageRecruitApplicantDetail = () => {
   const router = useRouter();
   const applicantId = Number(router.query.id);
-  // 지난 회차 지원자는 목록에서 roundId를 붙여 들어오고, 수정·삭제는 현재 회차만 할 수 있다
+  // 지난 회차 지원자는 목록에서 roundId를 붙여 들어온다
   const roundId = Number(router.query.roundId) || undefined;
 
   const tokenState = useTokenStore((state) => state.token);
