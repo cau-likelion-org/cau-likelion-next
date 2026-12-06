@@ -111,7 +111,7 @@ const RecruitApply = () => {
   const { isSaveFailed, dismissSaveFailed, stopAndClear } = useApplyDraftAutosave({
     session,
     draft: currentDraft,
-    applyEndAt: recruit?.applyEndAt.toISOString(),
+    applyEndAt: recruit?.applyEndAt,
     isPaused: !!submittedAt || isDraftChoicePending,
   });
 

@@ -41,7 +41,10 @@ const MyPageRecruitApplicantDetail = () => {
   const isLoading = detailQuery.isPending || (isNotSubmitted && applicantsQuery.isPending);
 
   if (!isAuthorized || isLoading) return <PageLoadingGate isError={isUserProfileError} />;
-  if (!applicant) return <NotFound message="지원서를 찾을 수 없습니다." />;
+  if (!applicant) {
+    const isLoadError = (detailQuery.isError && !isNotSubmitted) || applicantsQuery.isError;
+    return isLoadError ? <NotFound variant="error" /> : <NotFound message="지원서를 찾을 수 없습니다." />;
+  }
   return (
     <ApplicantDetailView
       key={applicant.applicantId}

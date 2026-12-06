@@ -8,6 +8,7 @@ import {
   isEmptyApplyDraft,
   loadApplyDraft,
   saveApplyDraft,
+  toApplyDraftExpiresAt,
 } from './applyDraft';
 
 const EMAIL = 'lion@example.com';
@@ -87,6 +88,14 @@ describe('applyDraft', () => {
 
     expect(await saveApplyDraft(EMAIL, key, DRAFT, EXPIRES_AT)).toBe(false);
     setItem.mockRestore();
+  });
+});
+
+describe('toApplyDraftExpiresAt', () => {
+  it('서류 접수 마감 1시간 뒤에 만료된다', () => {
+    expect(toApplyDraftExpiresAt(new Date('2027-03-09T23:59:00+09:00'))).toBe(
+      new Date('2027-03-10T00:59:00+09:00').toISOString(),
+    );
   });
 });
 

@@ -1,20 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApplicantSession } from 'src/store/useApplicantSessionStore';
-import { ApplyDraft, clearApplyDraft, isEmptyApplyDraft, saveApplyDraft } from '@utils/applyDraft';
+import {
+  ApplyDraft,
+  clearApplyDraft,
+  isEmptyApplyDraft,
+  saveApplyDraft,
+  toApplyDraftExpiresAt,
+} from '@utils/applyDraft';
 
 const DRAFT_SAVE_DELAY_MS = 500;
 
 interface ApplyDraftAutosaveOptions {
   session: ApplicantSession | null;
   draft: ApplyDraft | null;
-  applyEndAt?: string;
+  applyEndAt?: Date;
   // 제출을 마쳤거나 불러올지 고르기 전에는 저장하지 않는다
   isPaused: boolean;
 }
 
 // 입력이 멈추면 브라우저에 작성 중인 지원서를 저장한다
 const useApplyDraftAutosave = ({ session, draft, applyEndAt, isPaused }: ApplyDraftAutosaveOptions) => {
+  const expiresAt = applyEndAt && toApplyDraftExpiresAt(applyEndAt);
   // 저장은 차례대로 이어 붙여, 제출할 때 진행 중인 저장이 끝난 뒤 지울 수 있게 한다
   const pendingSaveRef = useRef<(() => Promise<boolean>) | null>(null);
   const savingRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -34,13 +41,13 @@ const useApplyDraftAutosave = ({ session, draft, applyEndAt, isPaused }: ApplyDr
   }, []);
 
   useEffect(() => {
-    if (!session || !draft || !applyEndAt || isPaused) return;
+    if (!session || !draft || !expiresAt || isPaused) return;
     pendingSaveRef.current = isEmptyApplyDraft(draft)
       ? () => clearApplyDraft(session.profile.email).then(() => true)
-      : () => saveApplyDraft(session.profile.email, session.draftKey, draft, applyEndAt);
+      : () => saveApplyDraft(session.profile.email, session.draftKey, draft, expiresAt);
     const timer = setTimeout(runPendingSave, DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [session, draft, applyEndAt, isPaused, runPendingSave]);
+  }, [session, draft, expiresAt, isPaused, runPendingSave]);
 
   // 입력 직후 다른 페이지로 이동해도 예약된 저장을 버리지 않는다
   useEffect(() => () => runPendingSave(), [runPendingSave]);

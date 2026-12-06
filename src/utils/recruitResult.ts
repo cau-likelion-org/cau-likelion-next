@@ -73,7 +73,8 @@ export const getInterviewWarnings = ({
     const isSelected = selectedSlots.some((slot) => {
       const [slotDate, slotTime] = slot.split('T');
       const start = toMinutes(slotTime);
-      return slotDate === date && minutes >= start && minutes < start + period.unitMinutes;
+      const end = Math.min(start + period.unitMinutes, toMinutes(period.endTime));
+      return slotDate === date && minutes >= start && minutes < end;
     });
     if (!isSelected) warnings.push(INTERVIEW_WARNING.notSelected);
   }
@@ -83,7 +84,7 @@ export const getInterviewWarnings = ({
       date >= period.startDate &&
       date <= period.endDate &&
       minutes >= toMinutes(period.startTime) &&
-      minutes < toMinutes(period.endTime) + period.unitMinutes;
+      minutes < toMinutes(period.endTime);
     if (!isInPeriod) warnings.push(INTERVIEW_WARNING.outOfPeriod);
   }
 
@@ -94,6 +95,7 @@ export const getInterviewWarnings = ({
 // 'YYYY-MM-DD' 문자열끼리 비교한다
 export const isWithinMonths = (date: string, baseDate: string, months: number) => {
   const [year, month, day] = baseDate.split('-').map(Number);
-  const limit = new Date(Date.UTC(year, month - 1 + months, day)).toISOString().slice(0, 10);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  const limit = new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
   return date <= limit;
 };

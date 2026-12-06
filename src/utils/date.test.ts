@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDateTime, formatInterviewSlots, toDateString, toDateTimeLabel } from './date';
+import {
+  formatDate,
+  formatDateTime,
+  formatInterviewSlots,
+  toDateString,
+  toDateTimeLabel,
+  toKstDateString,
+} from './date';
 
 describe('toDateString', () => {
   it('월과 일을 두 자리로 맞춘다', () => {
@@ -59,5 +66,12 @@ describe('formatInterviewSlots', () => {
 
   it('선택한 칸이 없으면 빈 문자열', () => {
     expect(formatInterviewSlots([], 60)).toBe('');
+  });
+});
+
+describe('toKstDateString', () => {
+  it('기기 시간대와 관계없이 한국 날짜를 돌려준다', () => {
+    expect(toKstDateString(new Date('2027-03-08T14:59:00Z'))).toBe('2027-03-08');
+    expect(toKstDateString(new Date('2027-03-08T15:00:00Z'))).toBe('2027-03-09');
   });
 });

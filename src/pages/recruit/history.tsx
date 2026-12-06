@@ -43,7 +43,7 @@ const RecruitHistory = () => {
         subtitle={recruit?.title ?? ''}
         rows={[
           { label: '제출 상태', value: '제출완료' },
-          { label: '제출 일시', value: toDateTimeLabel(new Date(history.submittedAt)) },
+          { label: '제출 일시', value: toDateTimeLabel(history.submittedAt) },
           { label: '지원 파트', value: history.part },
         ]}
         notices={['서류 결과는 결과 공개 후 지원하기 페이지의 [결과 확인]에서 확인할 수 있습니다.']}

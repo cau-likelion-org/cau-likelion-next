@@ -46,6 +46,35 @@ describe('getInterviewWarnings', () => {
     ).toContain(INTERVIEW_WARNING.outOfPeriod);
   });
 
+  it('면접 종료 시각 이후면 마지막 칸 길이 안이어도 기간 밖으로 경고한다', () => {
+    expect(
+      getInterviewWarnings({ date: '2027-03-17', time: '16:30', selectedSlots, period, sameTimeCount: 1 }),
+    ).toContain(INTERVIEW_WARNING.outOfPeriod);
+  });
+
+  it('짧은 마지막 칸은 종료 시각까지만 지원자가 고른 시간으로 본다', () => {
+    const shortPeriod = { ...period, endTime: '15:00' };
+    const lastSlot = ['2027-03-16T14:00'];
+    expect(
+      getInterviewWarnings({
+        date: '2027-03-16',
+        time: '14:30',
+        selectedSlots: lastSlot,
+        period: shortPeriod,
+        sameTimeCount: 1,
+      }),
+    ).toEqual([]);
+    expect(
+      getInterviewWarnings({
+        date: '2027-03-16',
+        time: '15:30',
+        selectedSlots: lastSlot,
+        period: shortPeriod,
+        sameTimeCount: 1,
+      }),
+    ).toEqual([INTERVIEW_WARNING.notSelected, INTERVIEW_WARNING.outOfPeriod]);
+  });
+
   it('같은 일시에 여러 명이 배정되면 인원과 함께 경고한다', () => {
     expect(
       getInterviewWarnings({ date: '2027-03-16', time: '12:00', selectedSlots, period, sameTimeCount: 2 }),
@@ -68,5 +97,11 @@ describe('isWithinMonths', () => {
   it('기준일로부터 개월 수를 넘지 않으면 true', () => {
     expect(isWithinMonths('2027-06-21', '2027-03-21', 3)).toBe(true);
     expect(isWithinMonths('2027-06-22', '2027-03-21', 3)).toBe(false);
+  });
+
+  it('기준일이 다음 달에 없는 날이면 그 달 마지막 날까지만 허용한다', () => {
+    expect(isWithinMonths('2027-02-28', '2027-01-31', 1)).toBe(true);
+    expect(isWithinMonths('2027-03-01', '2027-01-31', 1)).toBe(false);
+    expect(isWithinMonths('2028-02-29', '2028-01-31', 1)).toBe(true);
   });
 });

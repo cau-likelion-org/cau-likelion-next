@@ -16,11 +16,12 @@ import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import { getApplicantMe, getMyApplication, loginApplicant } from 'src/apis/recruitment';
 import { deriveDraftKey } from '@utils/applyDraft';
 import { getServerErrorCode } from '@utils/index';
+import { parseKstDateTime } from '@utils/recruitNotice';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
 
 export interface SubmittedHistory {
-  submittedAt: string;
+  submittedAt: Date;
   part: string;
   accessToken: string;
 }
@@ -31,7 +32,7 @@ const loginAndLoadHistory = async (account: { email: string; password: string })
   if (application.submitted && application.submitAt && application.part) {
     return {
       status: 'SUBMITTED' as const,
-      submittedAt: application.submitAt,
+      submittedAt: parseKstDateTime(application.submitAt),
       part: application.part,
       accessToken,
     };

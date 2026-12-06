@@ -23,7 +23,8 @@ import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
-import { toDateString } from '@utils/date';
+import { toKstDateString } from '@utils/date';
+import { parseKstDateTime } from '@utils/recruitNotice';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -100,11 +101,13 @@ interface NoticeSettingFormProps extends NoticeSettingSectionProps {
   notice: RoundNoticeResponse | null;
 }
 
-const isPastField = (field: RecruitScheduleField) =>
-  !!field.disallowPast && !!field.date && !!field.time && new Date(`${field.date}T${field.time}`) < new Date();
-
 const toDateTime = (field?: RecruitScheduleField) =>
-  field?.date && field.time ? new Date(`${field.date}T${field.time}`) : null;
+  field?.date && field.time ? parseKstDateTime(`${field.date}T${field.time}`) : null;
+
+const isPastField = (field: RecruitScheduleField) => {
+  const dateTime = field.disallowPast ? toDateTime(field) : null;
+  return !!dateTime && dateTime < new Date();
+};
 
 // 시작/마감이 짝으로 있는 일정은 마감 일시가 시작 일시보다 뒤여야 한다
 const isEndBeforeStart = (schedule: RecruitScheduleItem, field: RecruitScheduleField) => {
@@ -135,7 +138,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
 
   useNotifyDirtyChange(isDirty, onDirtyChange);
-  const today = toDateString(new Date());
+  const today = toKstDateString(new Date());
 
   const isFilled = isNoticeFilled(values);
 

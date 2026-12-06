@@ -4,10 +4,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import useLeaveGuard from './useLeaveGuard';
 
-const { push, events } = vi.hoisted(() => {
+const { push, events, popState } = vi.hoisted(() => {
   const handlers = new Map<string, Set<(url: string) => void>>();
+  let beforePopState: () => boolean = () => true;
   return {
     push: vi.fn(),
+    popState: {
+      set: (callback: () => boolean) => {
+        beforePopState = callback;
+      },
+      run: () => beforePopState(),
+    },
     events: {
       on: (name: string, handler: (url: string) => void) => {
         if (!handlers.has(name)) handlers.set(name, new Set());
@@ -18,7 +25,9 @@ const { push, events } = vi.hoisted(() => {
     },
   };
 });
-vi.mock('next/router', () => ({ useRouter: () => ({ push, events }) }));
+vi.mock('next/router', () => ({
+  useRouter: () => ({ push, events, asPath: '/mypage/recruit/settings', beforePopState: popState.set }),
+}));
 
 const startRouteChange = (url: string) => {
   try {
@@ -33,6 +42,7 @@ describe('useLeaveGuard', () => {
   afterEach(() => {
     cleanup();
     push.mockReset();
+    vi.restoreAllMocks();
   });
 
   it('변경사항이 없으면 라우트 이동을 막지 않는다', () => {
@@ -77,6 +87,48 @@ describe('useLeaveGuard', () => {
 
     expect(push).not.toHaveBeenCalled();
     expect(result.current.isConfirmOpen).toBe(false);
+  });
+
+  it('변경사항이 없으면 뒤로가기를 막지 않는다', () => {
+    renderHook(() => useLeaveGuard(false));
+
+    expect(popState.run()).toBe(true);
+  });
+
+  it('변경사항이 있으면 뒤로가기를 막고 현재 페이지 기록을 다시 쌓아 주소를 되돌린다', () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const { result } = renderHook(() => useLeaveGuard(true));
+
+    let allowed = true;
+    act(() => {
+      allowed = popState.run();
+    });
+
+    expect(allowed).toBe(false);
+    expect(pushState).toHaveBeenCalledWith(window.history.state, '', '/mypage/recruit/settings');
+    expect(result.current.isConfirmOpen).toBe(true);
+  });
+
+  it('뒤로가기 이탈을 확인하면 새 기록을 쌓지 않고 한 칸 돌아간다', () => {
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const { result } = renderHook(() => useLeaveGuard(true));
+    act(() => {
+      popState.run();
+    });
+
+    act(() => result.current.confirmLeave());
+
+    expect(back).toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    expect(popState.run()).toBe(true);
+  });
+
+  it('언마운트되면 뒤로가기 가로채기를 해제한다', () => {
+    const { unmount } = renderHook(() => useLeaveGuard(true));
+
+    unmount();
+
+    expect(popState.run()).toBe(true);
   });
 
   it('직접 이탈 요청은 변경사항이 없으면 바로 실행한다', () => {
