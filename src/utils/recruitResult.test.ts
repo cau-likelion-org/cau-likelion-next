@@ -98,4 +98,10 @@ describe('isWithinMonths', () => {
     expect(isWithinMonths('2027-06-21', '2027-03-21', 3)).toBe(true);
     expect(isWithinMonths('2027-06-22', '2027-03-21', 3)).toBe(false);
   });
+
+  it('기준일이 다음 달에 없는 날이면 그 달 마지막 날까지만 허용한다', () => {
+    expect(isWithinMonths('2027-02-28', '2027-01-31', 1)).toBe(true);
+    expect(isWithinMonths('2027-03-01', '2027-01-31', 1)).toBe(false);
+    expect(isWithinMonths('2028-02-29', '2028-01-31', 1)).toBe(true);
+  });
 });

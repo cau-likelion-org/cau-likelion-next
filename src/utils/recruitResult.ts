@@ -95,6 +95,7 @@ export const getInterviewWarnings = ({
 // 'YYYY-MM-DD' 문자열끼리 비교한다
 export const isWithinMonths = (date: string, baseDate: string, months: number) => {
   const [year, month, day] = baseDate.split('-').map(Number);
-  const limit = new Date(Date.UTC(year, month - 1 + months, day)).toISOString().slice(0, 10);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  const limit = new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
   return date <= limit;
 };
