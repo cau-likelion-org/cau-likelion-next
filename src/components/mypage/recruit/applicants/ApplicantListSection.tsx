@@ -31,10 +31,10 @@ import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import {
-  APPLICATION_RESULT_LABEL,
   RESULT_FILTER_LABEL,
   SUBMIT_STATUS_LABEL,
   getResultFilters,
+  toApplicationResultLabel,
 } from '../applicantStatus';
 import StatCounts from '../StatCounts';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
@@ -232,14 +232,8 @@ const ApplicantListSection = () => {
                         <Cell value={applicant.email} width={COLUMNS[4].width} />
                         <Cell value={formatPhoneNumber(applicant.phone)} width={COLUMNS[5].width} />
                         <Cell value={SUBMIT_STATUS_LABEL[applicant.submitStatus]} width={COLUMNS[6].width} />
-                        <Cell
-                          value={applicant.documentResult && APPLICATION_RESULT_LABEL[applicant.documentResult]}
-                          width={COLUMNS[7].width}
-                        />
-                        <Cell
-                          value={applicant.finalResult && APPLICATION_RESULT_LABEL[applicant.finalResult]}
-                          width={COLUMNS[8].width}
-                        />
+                        <Cell value={toApplicationResultLabel(applicant.documentResult)} width={COLUMNS[7].width} />
+                        <Cell value={toApplicationResultLabel(applicant.finalResult)} width={COLUMNS[8].width} />
                       </BodyRow>
                     ))}
                   </Rows>

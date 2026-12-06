@@ -70,7 +70,7 @@ export interface ScreeningData {
 
 export const SCREENING_QUERY_KEY = ['recruitScreening'];
 
-// 보류는 더 이상 입력하지 않으므로, 예전에 저장된 보류는 미입력으로 본다
+// 결과는 합격·불합격만 쓰고, API가 주는 보류(HOLD)는 미입력으로 본다
 const toScreeningResult = (result: ApplicationResult | null) =>
   result === 'PASS' || result === 'FAIL' ? result : undefined;
 
@@ -89,12 +89,25 @@ const toScreeningApplicant = (applicant: ApplicantSummaryResponse): ScreeningApp
         },
       ];
 
+// 화면 문구는 프론트에서 정하고, 모르는 조건이 오면 서버 문구를 그대로 쓴다
+const CONDITION_LABEL: Record<string, string> = {
+  DOCUMENT_RESULT_ENTERED: '지원자 전원 서류 결과 입력',
+  INTERVIEW_SCHEDULE_ENTERED: '서류 합격자 전원 면접 일시·대기 장소 입력',
+  DOCUMENT_TEMPLATES_WRITTEN: '서류 합격·불합격 안내문 작성',
+  FINAL_RESULT_ENTERED: '서류 합격자 전원 면접 결과 입력',
+  FINAL_TEMPLATES_WRITTEN: '최종 합격·불합격 안내문 작성',
+};
+
 const toStagePublish = (publish: ResultPublishResponse): StagePublish => ({
   status: publish.status,
   publishAt: publish.publishAt?.slice(0, 16),
   reservable: publish.reservable,
   cancellable: publish.cancellable,
-  conditions: publish.conditions.map(({ label, achieved, total }) => ({ label, done: achieved, total })),
+  conditions: publish.conditions.map(({ type, label, achieved, total }) => ({
+    label: CONDITION_LABEL[type] ?? label,
+    done: achieved,
+    total,
+  })),
 });
 
 export const getScreeningData = async (token: IToken): Promise<ScreeningData> => {

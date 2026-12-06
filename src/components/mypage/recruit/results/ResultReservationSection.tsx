@@ -128,7 +128,6 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
               <FieldDescription $status="negative">{errors.publishAt}</FieldDescription>
             ) : (
               <Caption>
-                {stageLabel} 결과 보류자에게는 결과가 공개되지 않습니다.{' '}
                 <Accent>
                   예약하면 결과·{stageLabel === '서류' ? '면접 정보·' : ''}안내문이 잠기며 공개 전까지 예약을 취소할 수
                   있습니다.
