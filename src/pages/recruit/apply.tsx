@@ -14,7 +14,7 @@ import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
 import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
-import { ApplicantProfile } from 'src/apis/recruitment';
+import { ApplicantProfile, ApplicationBasicRequest } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
@@ -68,7 +68,7 @@ const RecruitApply = () => {
   const [restoredAnswers, setRestoredAnswers] = useState<ApplyAnswersDraft | null>(null);
   const [isFileNoticeDismissed, setIsFileNoticeDismissed] = useState(false);
   const [part, setPart] = useState('');
-  const [roundPartId, setRoundPartId] = useState<number>();
+  const [basicRequest, setBasicRequest] = useState<ApplicationBasicRequest>();
   // 1단계로 돌아가도 2단계 답변이 남아 있도록 한 번 들어간 2단계는 화면에서 숨기기만 한다
   const [hasVisitedPart, setHasVisitedPart] = useState(false);
   const [isPartDirty, setIsPartDirty] = useState(false);
@@ -220,20 +220,23 @@ const RecruitApply = () => {
                 setPartResetKey((prev) => prev + 1);
               }}
               onValuesChange={changeBasicDraft}
-              onNext={(selectedPart, selectedPartId) => {
+              onNext={(selectedPart, request) => {
                 setPart(selectedPart);
-                setRoundPartId(selectedPartId);
+                setBasicRequest(request);
                 setHasVisitedPart(true);
                 goToStep('part');
               }}
             />
           </div>
         )}
-        {hasVisitedPart && roundPartId !== undefined && (
+        {hasVisitedPart && basicRequest && session && (
           <div hidden={step !== 'part'}>
             <PartQuestionStep
               key={partResetKey}
-              roundPartId={roundPartId}
+              roundPartId={basicRequest.roundPartId}
+              basicRequest={basicRequest}
+              accessToken={session.accessToken}
+              applyEndAt={recruit.applyEndAt}
               initialAnswers={restoredAnswers ?? undefined}
               onPrev={() => (isPartDirty ? setIsPrevConfirmOpen(true) : goToStep('basic'))}
               onDirtyChange={setIsPartDirty}

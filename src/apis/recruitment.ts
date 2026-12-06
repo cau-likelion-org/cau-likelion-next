@@ -182,6 +182,57 @@ export const checkStudentNumber = (accessToken: string, studentNumber: string) =
     .then((res) => res.data);
 };
 
+export type ApplicantFileType = 'CAPTURE' | 'PORTFOLIO';
+
+interface UploadUrlResponse {
+  key: string;
+  uploadUrl: string;
+  contentType: string;
+}
+
+// 서버가 발급한 주소로 S3에 바로 올리고, 제출 때 보낼 파일 key를 돌려준다
+export const uploadApplicantFile = async (accessToken: string, type: ApplicantFileType, file: File) => {
+  const { data } = await axios.post<UploadUrlResponse>(
+    `${url}/api/recruitment/uploads/presign`,
+    { type, fileName: file.name, contentType: file.type, size: file.size },
+    withApplicantToken(accessToken),
+  );
+  await axios.put(data.uploadUrl, file, { headers: { 'Content-Type': data.contentType } });
+  return data.key;
+};
+
+export interface ApplicationAnswerRequest {
+  questionId: number;
+  answer?: string;
+  optionIds?: number[];
+}
+
+// 선택지 값(grade·enrollment·source)은 form-options의 value를 보낸다. capInfo는 업로드한 포탈 캡처 파일 key다
+export interface ApplicationBasicRequest {
+  roundPartId: number;
+  studentNumber: string;
+  department: string;
+  grade: string;
+  semester: number;
+  enrollment: string;
+  capInfo: string;
+  source: string;
+  interviewTimeIds: number[];
+}
+
+export const submitApplication = (
+  accessToken: string,
+  request: ApplicationBasicRequest & { answers: ApplicationAnswerRequest[] },
+) => {
+  return axios
+    .post<{ submitAt: string; part: string }>(
+      `${url}/api/recruitment/applications`,
+      request,
+      withApplicantToken(accessToken),
+    )
+    .then((res) => res.data);
+};
+
 export type QuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
 
 export interface QuestionResponse {

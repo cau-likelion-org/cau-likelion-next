@@ -15,8 +15,16 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { RecruitQuestion } from '@mypage/recruit/mock';
-import { getPartQuestions } from 'src/apis/recruitment';
+import {
+  ApplicationAnswerRequest,
+  ApplicationBasicRequest,
+  getPartQuestions,
+  submitApplication,
+  uploadApplicantFile,
+} from 'src/apis/recruitment';
 import { ApplyAnswersDraft } from '@utils/applyDraft';
+import { getServerErrorCode, getServerMessage } from '@utils/index';
+import { parseKstDateTime } from '@utils/recruitNotice';
 import { toRecruitQuestions } from '@utils/recruitQuestion';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
@@ -25,7 +33,6 @@ import ApplyFieldHeading from './ApplyFieldHeading';
 import ApplyFileField from './ApplyFileField';
 import ApplySubmitModal from './ApplySubmitModal';
 import { applyFieldHeadingCss } from './applyFieldStyle';
-import { isApplyDeadlinePassed, submitApplication, uploadApplyFile } from './mock';
 import { REQUIRED_MESSAGE, toFieldStatus } from './validation';
 
 const PORTFOLIO_FILE_TYPE = 'application/pdf';
@@ -34,6 +41,38 @@ const LINK_REGEX = /^https?:\/\/\S+\.\S+$/;
 
 const LINK_ERROR_MESSAGE = '올바른 URL을 입력해주세요';
 const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해주세요';
+const SUBMIT_ERROR_MESSAGE = '제출에 실패했습니다. 다시 시도해주세요';
+
+// 고쳐서 다시 낼 수 있는 실패는 서버 안내 문구를 그대로 보여준다
+const SUBMIT_ERROR_CODES_WITH_MESSAGE = [
+  'RECRUITMENT_DUPLICATE_STUDENT_NUMBER',
+  'RECRUITMENT_ALREADY_APPLIED',
+  'RECRUITMENT_NOT_IN_APPLY_PERIOD',
+  'RECRUITMENT_FILE_NOT_UPLOADED',
+  'RECRUITMENT_INVALID_INTERVIEW_TIME',
+];
+
+type UploadedFile = { file: File; key: string };
+
+const toAnswerRequests = (
+  questions: RecruitQuestion[],
+  texts: Record<string, string>,
+  choices: Record<string, string[]>,
+  files: Record<string, UploadedFile>,
+): ApplicationAnswerRequest[] =>
+  questions.flatMap((question): ApplicationAnswerRequest[] => {
+    const questionId = Number(question.id);
+    if (question.type === 'FILE') {
+      const file = files[question.id];
+      return file ? [{ questionId, answer: file.key }] : [];
+    }
+    if (question.type === 'SINGLE_CHOICE' || question.type === 'MULTIPLE_CHOICE') {
+      const selected = choices[question.id] ?? [];
+      return selected.length ? [{ questionId, optionIds: selected.map(Number) }] : [];
+    }
+    const text = texts[question.id]?.trim();
+    return text ? [{ questionId, answer: text }] : [];
+  });
 
 // 저장 후 문항·선택지·글자 수 제한이 바뀌었을 수 있어, 지금 문항에 맞는 답변만 남긴다
 const pickAnswers = (questions: RecruitQuestion[], answers?: ApplyAnswersDraft): ApplyAnswersDraft => {
@@ -58,6 +97,9 @@ const getPortfolioFileError = (file: File) => {
 
 interface PartQuestionFormProps {
   questions: RecruitQuestion[];
+  basicRequest: ApplicationBasicRequest;
+  accessToken: string;
+  applyEndAt: Date;
   onPrev: () => void;
   initialAnswers?: ApplyAnswersDraft;
   onDirtyChange: (isDirty: boolean) => void;
@@ -67,6 +109,9 @@ interface PartQuestionFormProps {
 
 const PartQuestionForm = ({
   questions,
+  basicRequest,
+  accessToken,
+  applyEndAt,
   onPrev,
   initialAnswers,
   onDirtyChange,
@@ -76,12 +121,12 @@ const PartQuestionForm = ({
   const [initial] = useState(() => pickAnswers(questions, initialAnswers));
   const [texts, setTexts] = useState<Record<string, string>>(initial.texts);
   const [choices, setChoices] = useState<Record<string, string[]>>(initial.choices);
-  const [files, setFiles] = useState<Record<string, File>>({});
+  const [files, setFiles] = useState<Record<string, UploadedFile>>({});
   const [fileErrors, setFileErrors] = useState<Record<string, string | undefined>>({});
   const [isSubmitConfirmOpen, setIsSubmitConfirmOpen] = useState(false);
   // 폼 진입이 마감 전이었다면 마감 후에도 제출할 수 있지만, 지각 제출임을 한 번 더 알린다
   const [isLateSubmit, setIsLateSubmit] = useState(false);
-  const [isSubmitFailed, setIsSubmitFailed] = useState(false);
+  const [submitFailMessage, setSubmitFailMessage] = useState<string>();
   const rootRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(rootRef);
 
@@ -99,23 +144,27 @@ const PartQuestionForm = ({
   }, [texts, choices, files, onAnswersChange]);
 
   const uploadMutation = useMutation({
-    mutationFn: ({ file }: { id: string; file: File }) => uploadApplyFile(file),
-    onSuccess: (_, { id, file }) => setFiles((prev) => ({ ...prev, [id]: file })),
+    mutationFn: ({ file }: { id: string; file: File }) => uploadApplicantFile(accessToken, 'PORTFOLIO', file),
+    networkMode: 'always',
+    onSuccess: (key, { id, file }) => setFiles((prev) => ({ ...prev, [id]: { file, key } })),
     onError: (_, { id }) => setFileErrors((prev) => ({ ...prev, [id]: UPLOAD_ERROR_MESSAGE })),
   });
 
   const submitMutation = useMutation({
-    mutationFn: submitApplication,
+    mutationFn: () =>
+      submitApplication(accessToken, { ...basicRequest, answers: toAnswerRequests(questions, texts, choices, files) }),
     // 오프라인이면 react-query가 요청을 멈춰 두고 아무 안내도 하지 않으므로, 바로 실패시켜 다시 시도하게 한다
     networkMode: 'always',
-    onSuccess: ({ submittedAt }) => {
+    onSuccess: ({ submitAt }) => {
       setIsSubmitConfirmOpen(false);
-      onSubmitted(new Date(submittedAt));
+      onSubmitted(parseKstDateTime(submitAt));
     },
     // 입력값은 그대로 두고 실패만 알린다
-    onError: () => {
+    onError: (error) => {
       setIsSubmitConfirmOpen(false);
-      setIsSubmitFailed(true);
+      const errorCode = getServerErrorCode(error);
+      const message = errorCode && SUBMIT_ERROR_CODES_WITH_MESSAGE.includes(errorCode) && getServerMessage(error);
+      setSubmitFailMessage(message || SUBMIT_ERROR_MESSAGE);
     },
   });
 
@@ -165,7 +214,7 @@ const PartQuestionForm = ({
       question.type === 'FILE' ? question.isRequired && !files[question.id] : getError(question, true),
     );
     if (!validate(hasError)) return;
-    setIsLateSubmit(isApplyDeadlinePassed());
+    setIsLateSubmit(Date.now() > applyEndAt.getTime());
     setIsSubmitConfirmOpen(true);
   };
 
@@ -174,9 +223,9 @@ const PartQuestionForm = ({
       <ToastWrapper>
         <Toast
           variant="negative"
-          text="제출에 실패했습니다. 다시 시도해주세요"
-          show={isSubmitFailed}
-          onHidden={() => setIsSubmitFailed(false)}
+          text={submitFailMessage ?? ''}
+          show={!!submitFailMessage}
+          onHidden={() => setSubmitFailMessage(undefined)}
         />
       </ToastWrapper>
       <Fields>
@@ -232,7 +281,7 @@ const PartQuestionForm = ({
                 required={question.isRequired}
                 placeholder="파일을 선택해 주세요. (PDF 1개, 30MB 이하)"
                 accept=".pdf"
-                file={files[question.id]}
+                file={files[question.id]?.file}
                 showFileSize
                 loading={uploadMutation.isPending && uploadMutation.variables?.id === question.id}
                 description={question.description || undefined}
