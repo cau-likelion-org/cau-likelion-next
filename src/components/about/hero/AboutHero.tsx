@@ -4,11 +4,9 @@ import PageHeader from '@common/pageHeader/PageHeader';
 import { Black, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import IllustBack from '@assets/svg/illustration/illust-about-hero-back.svg';
-import IllustBackMobile from '@assets/svg/illustration/illust-about-hero-back-mobile.svg';
-import IllustLeft from '@assets/svg/illustration/illust-about-hero-left.svg';
-import IllustRight from '@assets/svg/illustration/illust-about-hero-right.svg';
-import IllustRightSmall from '@assets/svg/illustration/illust-about-hero-right-small.svg';
+import illustBackUrl from '@assets/svg/illustration/illust-about-hero-back.svg?url';
+import illustBackMobileUrl from '@assets/svg/illustration/illust-about-hero-back-mobile.svg?url';
+import illustFrontUrl from '@assets/svg/illustration/illust-about-hero-front.svg?url';
 
 const STAGE_WIDTH = 1440;
 const GROUND_HEIGHT = 22.05;
@@ -40,9 +38,7 @@ const AboutHero = () => {
       />
       <Ground aria-hidden />
       <Stage aria-hidden>
-        <Left />
-        <Right />
-        <RightSmall />
+        <Front />
       </Stage>
     </Wrapper>
   );
@@ -101,16 +97,17 @@ const MobileBreak = styled.br`
   }
 `;
 
-const Back = styled(IllustBack)`
+const Back = styled.div`
   position: absolute;
   top: 17.99px;
   left: 50%;
   transform: translateX(-50%);
   width: 603.92px;
   height: 321.789px;
+  background: url(${illustBackUrl}) center / 100% 100% no-repeat;
 `;
 
-const BackMobile = styled(IllustBackMobile)`
+const BackMobile = styled.div`
   display: none;
 
   ${media.xs} {
@@ -120,8 +117,8 @@ const BackMobile = styled(IllustBackMobile)`
     transform: translateX(-50%);
     bottom: -11.77px;
     width: 106.13%;
-    height: auto;
     aspect-ratio: 397.993 / 212.064;
+    background: url(${illustBackMobileUrl}) center / 100% 100% no-repeat;
   }
 `;
 
@@ -134,26 +131,12 @@ const Ground = styled.div`
   background-color: ${Orange.o200};
 `;
 
-const Left = styled(IllustLeft)`
+// 왼쪽 사자와 오른쪽 동물 둘은 모두 바닥 띠 위에 붙어 있어 한 장으로 합쳤다
+const Front = styled.div`
   position: absolute;
   bottom: ${GROUND_HEIGHT}px;
   left: 78.19px;
-  width: 240.657px;
+  width: 1187.739px;
   height: 103.654px;
-`;
-
-const Right = styled(IllustRight)`
-  position: absolute;
-  bottom: ${GROUND_HEIGHT}px;
-  left: 1107.06px;
-  width: 94.739px;
-  height: 90.941px;
-`;
-
-const RightSmall = styled(IllustRightSmall)`
-  position: absolute;
-  bottom: ${GROUND_HEIGHT}px;
-  left: 1206.9px;
-  width: 59.029px;
-  height: 55.922px;
+  background: url(${illustFrontUrl}) center / 100% 100% no-repeat;
 `;
