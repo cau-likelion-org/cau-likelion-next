@@ -29,8 +29,8 @@ import {
   createProject,
   deleteProject,
   updateProject,
-  uploadProjectImage,
 } from 'src/apis/project';
+import { uploadFile } from 'src/apis/upload';
 import useImageSlots from 'src/hooks/useImageSlots';
 import useTokenStore from 'src/store/useTokenStore';
 import useInput from 'src/hooks/useInput';
@@ -182,7 +182,9 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
       filledIndices.map((index) => {
         const file = imageFiles[index];
         return file
-          ? resizeImageFile(file, 'image/webp').then((converted) => uploadProjectImage(tokenState, converted))
+          ? resizeImageFile(file, 'image/webp').then((converted) =>
+              uploadFile(tokenState, 'PROJECT', converted).then((res) => res.url),
+            )
           : Promise.resolve(images[index] as string);
       }),
     );
