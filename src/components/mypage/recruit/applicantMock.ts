@@ -10,7 +10,7 @@ import {
 import { RecruitQuestion } from './mock';
 
 export type SubmissionStatus = 'IN_PROGRESS' | 'ON_TIME' | 'LATE' | 'NOT_SUBMITTED';
-export type ScreeningResult = 'PASS' | 'FAIL' | 'HOLD';
+export type ScreeningResult = 'PASS' | 'FAIL';
 
 export const SUBMISSION_STATUS_LABEL: Record<SubmissionStatus, string> = {
   IN_PROGRESS: '작성 중',
@@ -22,7 +22,6 @@ export const SUBMISSION_STATUS_LABEL: Record<SubmissionStatus, string> = {
 export const SCREENING_RESULT_LABEL: Record<ScreeningResult, string> = {
   PASS: '합격',
   FAIL: '불합격',
-  HOLD: '보류',
 };
 
 export interface ApplicantFile {
@@ -98,7 +97,7 @@ const MAJOR_ORDER = [0, 0, 1, 0, 2, 1, 3, 0, 1, 2];
 const GRADE_ORDER = [2, 1, 2, 3, 0, 2, 1, 2, 3];
 const ENROLLMENT_ORDER = [0, 0, 0, 0, 1, 1, 2];
 const REFERRAL_ORDER = [1, 1, 0, 1, 2, 0, 1, 3, 4, 0, 1];
-const DOCUMENT_RESULTS: (ScreeningResult | undefined)[] = ['PASS', 'PASS', 'HOLD', 'FAIL', undefined];
+const DOCUMENT_RESULTS: (ScreeningResult | undefined)[] = ['PASS', 'PASS', 'FAIL', 'FAIL', undefined];
 
 const createApplicant = (index: number): ApplicantDetail => {
   const submissionStatus = STATUSES[index % STATUSES.length];

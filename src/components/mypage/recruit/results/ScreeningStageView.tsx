@@ -295,7 +295,6 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
           title={resultTitle}
           stage={stage}
           applicants={eligible}
-          isPublished={isPublished}
           interviews={data.interviews}
           pending={resultPending}
           selectedIds={selectedIds}
