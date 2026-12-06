@@ -26,6 +26,7 @@ import {
   cancelRecruitmentText,
   RecruitmentTextResponse,
 } from 'src/apis/recruitment';
+import useToast from 'src/hooks/useToast';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
@@ -101,8 +102,7 @@ const MyPageRecruitNotification = () => {
   const [isResendReviewOpen, setIsResendReviewOpen] = useState(false);
   const [editingText, setEditingText] = useState<RecruitmentTextResponse | null>(null);
   const [editRecipientIds, setEditRecipientIds] = useState<Set<number>>(new Set());
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
+  const { showToast, toastProps } = useToast();
 
   const composeMutation = useMutation({
     mutationFn: (form: RecruitmentComposeForm) =>
@@ -112,15 +112,13 @@ const MyPageRecruitNotification = () => {
       setSelectedIds(new Set());
       setIsComposeOpen(false);
       if (form.scheduledSendAt) {
-        setToastVariant('positive');
-        setToastMessage('메일이 예약 발송되었습니다.');
+        showToast('positive', '메일이 예약 발송되었습니다.');
       } else {
         setSelectedText(data);
       }
     },
     onError: () => {
-      setToastVariant('negative');
-      setToastMessage('메일 예약 발송에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '메일 예약 발송에 실패했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -130,12 +128,10 @@ const MyPageRecruitNotification = () => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setIsResendReviewOpen(false);
       setSelectedText(null);
-      setToastVariant('positive');
-      setToastMessage('발송 실패건을 재발송했습니다.');
+      showToast('positive', '발송 실패건을 재발송했습니다.');
     },
     onError: () => {
-      setToastVariant('negative');
-      setToastMessage('재발송에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '재발송에 실패했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -146,12 +142,10 @@ const MyPageRecruitNotification = () => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setEditingText(null);
       setSelectedText(data);
-      setToastVariant('positive');
-      setToastMessage('메일을 수정했습니다.');
+      showToast('positive', '메일을 수정했습니다.');
     },
     onError: () => {
-      setToastVariant('negative');
-      setToastMessage('메일 수정에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '메일 수정에 실패했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -161,19 +155,17 @@ const MyPageRecruitNotification = () => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setEditingText(null);
       setSelectedText(null);
-      setToastVariant('positive');
-      setToastMessage('발송을 취소했습니다.');
+      showToast('positive', '발송을 취소했습니다.');
     },
     onError: () => {
-      setToastVariant('negative');
-      setToastMessage('발송 취소에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '발송 취소에 실패했습니다. 다시 시도해 주세요.');
     },
   });
 
   return (
     <>
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {!isAuthorized ? (
         <PageLoadingGate isError={isUserProfileError} />

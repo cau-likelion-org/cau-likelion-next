@@ -17,6 +17,7 @@ import ImageSlotUploader from '@common/imageSlotUploader/ImageSlotUploader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useFocusTrap from 'src/hooks/useFocusTrap';
+import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useInput from 'src/hooks/useInput';
 import useTokenStore from 'src/store/useTokenStore';
@@ -124,15 +125,15 @@ const PostUploadModal = ({
   const [dateRange, setDateRange] = useState<[string, string]>(initialValues?.dateRange ?? ['', '']);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorToast, setErrorToast] = useState('');
-  // 같은 문구를 다시 setErrorToast로 넘기면 값이 동일해 리렌더가 스킵되어 토스트가
+  const { showToast, hideToast, toastProps } = useToast();
+  // 같은 문구를 다시 showToast로 넘기면 값이 동일해 리렌더가 스킵되어 토스트가
   // 다시 뜨지 않는다. key를 바꿔 Toast를 강제로 새로 마운트시켜 항상 다시 노출되게 한다.
   const [toastKey, setToastKey] = useState(0);
 
   const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   const { matchedGeneration, generationError } = useGenerationValidation(generation, generations, (message) => {
-    setErrorToast(message);
+    showToast('negative', message);
     setToastKey((prev) => prev + 1);
   });
 
@@ -188,7 +189,7 @@ const PostUploadModal = ({
       return;
     }
 
-    setErrorToast('');
+    hideToast();
     setIsSubmitting(true);
     try {
       const filledIndices = images.map((image, index) => (image ? index : -1)).filter((index) => index !== -1);
@@ -206,7 +207,7 @@ const PostUploadModal = ({
       await onSubmit({ title, content, generation, category, week, date, dateRange, imageUrls, thumbnailUrl });
       onClose();
     } catch {
-      setErrorToast('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSubmitting(false);
     }
@@ -214,13 +215,13 @@ const PostUploadModal = ({
 
   const handleConfirmDelete = async () => {
     if (!onDelete) return;
-    setErrorToast('');
+    hideToast();
     setIsSubmitting(true);
     try {
       await onDelete();
       onClose();
     } catch {
-      setErrorToast('삭제에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '삭제에 실패했어요. 잠시 후 다시 시도해 주세요.');
       setIsSubmitting(false);
     }
   };
@@ -416,13 +417,7 @@ const PostUploadModal = ({
         </Actions>
       </Modal>
       <ToastWrapper>
-        <Toast
-          key={toastKey}
-          variant="negative"
-          text={errorToast}
-          show={!!errorToast}
-          onHidden={() => setErrorToast('')}
-        />
+        <Toast key={toastKey} {...toastProps} />
       </ToastWrapper>
     </ModalOverlay>
   );

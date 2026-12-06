@@ -17,7 +17,7 @@ import {
   getPartQuestions,
 } from 'src/apis/recruitment';
 import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
-import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useEditableSetting from 'src/hooks/useEditableSetting';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
@@ -87,12 +87,13 @@ const SecondStepQuestionForm = ({
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   const hasQuestions = initialValues.parts.some((part) => part.questions.length > 0);
-  const [values, setValues] = useState(initialValues);
-  const [savedValues, setSavedValues] = useState<RecruitSecondStepSetting | null>(hasQuestions ? initialValues : null);
-  const [isEditing, setIsEditing] = useState(!initialValues.isLocked && !hasQuestions);
+  const [hasSaved, setHasSaved] = useState(hasQuestions);
+  const { values, setValues, savedValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+    initialValues,
+    { startEditing: !initialValues.isLocked && !hasQuestions, onDirtyChange },
+  );
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [activePartId, setActivePartId] = useState(initialValues.parts[0]?.partId);
-  useNotifyDirtyChange(JSON.stringify(values) !== JSON.stringify(savedValues ?? initialValues), onDirtyChange);
 
   const readOnly = !isEditing || values.isLocked;
   const activePart = values.parts.find((part) => part.partId === activePartId);
@@ -122,7 +123,7 @@ const SecondStepQuestionForm = ({
 
   // 바뀐 파트만 최종 문항 목록을 통째로 보내고, 서버 id가 붙은 문항으로 다시 받아 화면 상태를 맞춘다
   const savePart = async (part: RecruitPartQuestions) => {
-    const before = (savedValues ?? initialValues).parts.find((item) => item.partId === part.partId)?.questions ?? [];
+    const before = savedValues.parts.find((item) => item.partId === part.partId)?.questions ?? [];
     if (JSON.stringify(before) === JSON.stringify(part.questions)) return part;
     const fresh = await saveQuestions(part.partId, part.questions.map(toQuestionSaveRequest), tokenState);
     queryClient.setQueryData(partQuestionsKey(part.partId), fresh);
@@ -136,11 +137,10 @@ const SecondStepQuestionForm = ({
       return { ...nextValues, parts };
     },
     onSuccess: (nextValues) => {
-      setValues(nextValues);
-      setSavedValues(nextValues);
-      setIsEditing(false);
+      finishSave(nextValues);
+      setHasSaved(true);
       queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY });
-      onSaved(!!savedValues);
+      onSaved(hasSaved);
     },
     // 앞 파트만 저장되고 뒤 파트에서 실패했을 수 있어, 서버 상태로 다시 연다
     onError: () => {
@@ -156,8 +156,7 @@ const SecondStepQuestionForm = ({
 
   const handleCancel = () => {
     hideErrors();
-    if (savedValues) setValues(savedValues);
-    setIsEditing(false);
+    cancelEdit();
   };
 
   return (
@@ -201,17 +200,17 @@ const SecondStepQuestionForm = ({
       <Actions>
         {isEditing && !values.isLocked ? (
           <>
-            {savedValues && (
+            {hasSaved && (
               <Button color="assistive" onClick={handleCancel}>
                 취소
               </Button>
             )}
-            <Button disabled={!savedValues && !isValid} loading={saveMutation.isPending} onClick={requestSave}>
+            <Button disabled={!hasSaved && !isValid} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
         ) : (
-          <Button variant="outlined" disabled={values.isLocked} onClick={() => setIsEditing(true)}>
+          <Button variant="outlined" disabled={values.isLocked} onClick={startEdit}>
             수정
           </Button>
         )}

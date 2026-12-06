@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
-import useTokenStore from 'src/store/useTokenStore';
+import useIsLoggedIn from 'src/hooks/useIsLoggedIn';
 import ChungAngLogo from 'src/assets/svg/logo/logo-chungang-symbol.svg';
 import IcMenu from 'src/assets/svg/icon/ic-menu.svg';
 import IcClose from 'src/assets/svg/icon/ic-close.svg';
@@ -15,9 +15,7 @@ import MobileNavModal from './MobileNavModal';
 const MobileNavBar = () => {
   const router = useRouter();
   const [isModalOn, setIsModalOn] = useState(false);
-  const { access } = useTokenStore((state) => state.token);
-  const hasHydrated = useTokenStore((state) => state.hasHydrated);
-  const isLogin = hasHydrated && !!access;
+  const isLogin = useIsLoggedIn();
 
   return (
     <>

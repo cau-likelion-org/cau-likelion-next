@@ -32,6 +32,7 @@ import {
 } from 'src/apis/project';
 import { uploadFile } from 'src/apis/upload';
 import useImageSlots from 'src/hooks/useImageSlots';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import useInput from 'src/hooks/useInput';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
@@ -102,7 +103,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const [linkRows, setLinkRows] = useState<LinkRow[]>(initialValues.linkRows);
   const { showErrors, validate } = useRequiredFieldsSave(formRef);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const { showToast, hideToast, toastProps } = useToast();
 
   const formValues: ProjectFormValues = {
     title,
@@ -205,13 +206,13 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
       validate(true);
       return;
     }
-    setSubmitError('');
+    hideToast();
 
     setIsUploadingImages(true);
     try {
       payload.images = await buildImagesPayload();
     } catch {
-      setSubmitError('이미지 업로드에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '이미지 업로드에 실패했어요. 잠시 후 다시 시도해 주세요.');
       setIsUploadingImages(false);
       return;
     }
@@ -227,7 +228,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
         allowLeave();
         router.push('/project');
       },
-      onError: () => setSubmitError('저장에 실패했어요. 잠시 후 다시 시도해 주세요.'),
+      onError: () => showToast('negative', '저장에 실패했어요. 잠시 후 다시 시도해 주세요.'),
     });
   };
 
@@ -244,7 +245,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
         allowLeave();
         router.push('/project');
       },
-      onError: () => setSubmitError('삭제에 실패했어요. 잠시 후 다시 시도해 주세요.'),
+      onError: () => showToast('negative', '삭제에 실패했어요. 잠시 후 다시 시도해 주세요.'),
     });
   };
 
@@ -455,7 +456,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
       </FormContent>
 
       <ToastWrapper>
-        <Toast variant="negative" text={submitError} show={!!submitError} onHidden={() => setSubmitError('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
 
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}

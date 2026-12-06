@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import styled from 'styled-components';
 
 import { RecruitmentTextResponse, RecruitmentTextStatus } from 'src/apis/recruitment';
+import usePagedItems from 'src/hooks/usePagedItems';
 import ContentBadge from '@common/badge/ContentBadge';
 import LoadingArea from '@common/loading/LoadingArea';
 import CircularLoading from '@common/loading/CircularLoading';
@@ -35,9 +35,7 @@ const RecruitmentTextSection = ({
   isError = false,
   onSelect,
 }: RecruitmentTextSectionProps) => {
-  const [page, setPage] = useState(1);
-  const totalPage = Math.max(1, Math.ceil(texts.length / PAGE_SIZE));
-  const pageItems = texts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(texts, PAGE_SIZE);
 
   return (
     <Wrapper>
@@ -80,7 +78,12 @@ const RecruitmentTextSection = ({
                 );
               })}
             </Body>
-            <PaginationNavigation variant="compact" currentPage={page} totalPage={totalPage} onPageChange={setPage} />
+            <PaginationNavigation
+              variant="compact"
+              currentPage={currentPage}
+              totalPage={totalPage}
+              onPageChange={setPage}
+            />
           </>
         )}
       </Table>

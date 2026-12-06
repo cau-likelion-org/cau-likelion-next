@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useEffect, useState } from 'react';
+import { ReactElement, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
@@ -10,6 +10,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import LoginButton from 'src/components/login/LoginButton';
 import useAuthRedirect from 'src/hooks/useAuthRedirect';
+import useToast, { ToastContent } from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { googleLogin } from 'src/apis/account';
 import {
@@ -23,12 +24,7 @@ import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
-interface ToastConfig {
-  variant: 'positive' | 'negative';
-  message: ReactNode;
-}
-
-const TOAST_CONFIG_BY_FLAG: Record<string, ToastConfig> = {
+const TOAST_CONFIG_BY_FLAG: Record<string, ToastContent> = {
   [SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY]: {
     variant: 'negative',
     message: (
@@ -51,7 +47,7 @@ const Login = () => {
 
   const [redirectResult] = useState(() => (typeof window === 'undefined' ? null : consumeGoogleLoginRedirect()));
 
-  const [toast, setToast] = useState<ToastConfig | null>(() => {
+  const { showToast, toastProps } = useToast(() => {
     if (typeof window === 'undefined') return null;
     if (redirectResult && 'error' in redirectResult) {
       return { variant: 'negative', message: GOOGLE_LOGIN_FAILED_MESSAGE };
@@ -61,9 +57,9 @@ const Login = () => {
   });
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toastProps.show) return;
     TOAST_FLAG_KEYS.forEach((key) => sessionStorage.removeItem(key));
-  }, [toast]);
+  }, [toastProps.show]);
 
   const loginMutation = useMutation({
     mutationFn: (idToken: string) => googleLogin(idToken),
@@ -87,7 +83,8 @@ const Login = () => {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       // 4xx(EMAIL_NOT_ALLOWED)만 "미가입 이메일" 업무 오류로 간주. 5xx·네트워크 오류는 조용히 무시
       if (status !== undefined && status >= 400 && status < 500) {
-        setToast(TOAST_CONFIG_BY_FLAG[SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY]);
+        const { variant, message } = TOAST_CONFIG_BY_FLAG[SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY];
+        showToast(variant, message);
       }
     },
   });
@@ -106,13 +103,7 @@ const Login = () => {
   return (
     <Wrapper>
       <ToastWrapper>
-        <Toast
-          variant={toast?.variant ?? 'negative'}
-          text={toast?.message ?? ''}
-          show={!!toast}
-          width={348}
-          onHidden={() => setToast(null)}
-        />
+        <Toast {...toastProps} width={348} />
       </ToastWrapper>
       <TextGroup
         align="center"

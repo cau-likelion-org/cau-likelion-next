@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import styled from 'styled-components';
 
 import { RecruitmentSubscriberResponse } from 'src/apis/recruitment';
+import usePagedItems from 'src/hooks/usePagedItems';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import Checkbox from '@common/checkbox/Checkbox';
@@ -39,9 +39,7 @@ const RecruitmentSubscriberSection = ({
   onToggleSelect,
   onSelectAll,
 }: RecruitmentSubscriberSectionProps) => {
-  const [page, setPage] = useState(1);
-  const totalPage = Math.max(1, Math.ceil(subscribers.length / PAGE_SIZE));
-  const pageItems = subscribers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(subscribers, PAGE_SIZE);
   const selectedInScopeCount = subscribers.filter((subscriber) => selectedIds.has(subscriber.id)).length;
 
   return (
@@ -105,7 +103,12 @@ const RecruitmentSubscriberSection = ({
                 </Row>
               ))}
             </Body>
-            <PaginationNavigation variant="compact" currentPage={page} totalPage={totalPage} onPageChange={setPage} />
+            <PaginationNavigation
+              variant="compact"
+              currentPage={currentPage}
+              totalPage={totalPage}
+              onPageChange={setPage}
+            />
           </>
         )}
       </Table>

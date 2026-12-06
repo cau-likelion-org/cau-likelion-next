@@ -16,6 +16,7 @@ import { SCREENING_QUERY_KEY, ScreeningStage, getScreeningData } from '@mypage/r
 import { ROUND_PARTS_QUERY_KEY, getRoundParts } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { canManageRecruit } from '@utils/role';
 import { Black, Label } from '@utils/constant/color';
@@ -30,7 +31,7 @@ const MyPageRecruitResults = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
   const tokenState = useTokenStore((state) => state.token);
   const [stage, setStage] = useState<ScreeningStage>('DOCUMENT');
-  const [toastMessage, setToastMessage] = useState('');
+  const { showToast, toastProps } = useToast();
   const [isDirty, setIsDirty] = useState(false);
   const { isConfirmOpen, requestLeave, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
@@ -70,12 +71,12 @@ const MyPageRecruitResults = () => {
             key={stage}
             stage={stage}
             data={screeningQuery.data}
-            onToast={setToastMessage}
+            onToast={(message) => showToast('positive', message)}
             onDirtyChange={setIsDirty}
           />
         ))}
       <ToastWrapper>
-        <Toast variant="positive" text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
     </Root>

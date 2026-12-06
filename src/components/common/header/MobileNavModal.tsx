@@ -7,6 +7,7 @@ import LogoutButton from '@common/header/LogoutButton';
 import NotificationSetting from '@common/header/NotificationSetting';
 import useTokenStore from 'src/store/useTokenStore';
 import useScrollLock from 'src/hooks/useScrollLock';
+import useIsLoggedIn from 'src/hooks/useIsLoggedIn';
 import { canManageSitePages } from '@utils/role';
 import { track, getDeviceType, markNextAction } from 'src/lib/amplitude';
 import { BackgroundColor, Black, Line } from '@utils/constant/color';
@@ -32,9 +33,8 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
   useScrollLock(isModalOn);
 
   const router = useRouter();
-  const { access } = useTokenStore((state) => state.token);
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
-  const isLogin = hasHydrated && !!access;
+  const isLogin = useIsLoggedIn();
 
   const { data: userProfile } = useUserProfile({ enabled: hasHydrated });
 

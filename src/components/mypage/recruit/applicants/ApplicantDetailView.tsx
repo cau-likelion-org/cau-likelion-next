@@ -34,6 +34,7 @@ import {
   updateApplicantProfile,
 } from 'src/apis/recruitmentAdmin';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
 import { getFileNameFromUrl, getServerErrorCode } from '@utils/index';
@@ -107,7 +108,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
   const [showErrors, setShowErrors] = useState(false);
   const [duplicatedEmail, setDuplicatedEmail] = useState<string | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [toast, setToast] = useState<{ variant: 'positive' | 'negative'; message: string } | null>(null);
+  const { showToast, toastProps } = useToast();
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
     isEditing &&
       (contact.name !== savedContact.name ||
@@ -140,7 +141,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
       setIsEditing(false);
       setShowErrors(false);
       refreshApplicants();
-      setToast({ variant: 'positive', message: '변경사항이 저장되었습니다.' });
+      showToast('positive', '변경사항이 저장되었습니다.');
     },
     onError: (error) => {
       if (getServerErrorCode(error) === 'RECRUITMENT_DUPLICATE_APPLICANT_EMAIL') {
@@ -148,7 +149,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
         setShowErrors(true);
         return;
       }
-      setToast({ variant: 'negative', message: '변경사항을 저장하지 못했습니다. 다시 시도해 주세요.' });
+      showToast('negative', '변경사항을 저장하지 못했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -160,14 +161,14 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
     },
     onError: () => {
       setIsDeleteOpen(false);
-      setToast({ variant: 'negative', message: '지원서를 삭제하지 못했습니다. 다시 시도해 주세요.' });
+      showToast('negative', '지원서를 삭제하지 못했습니다. 다시 시도해 주세요.');
     },
   });
 
   const downloadMutation = useMutation({
     mutationFn: downloadFile,
     networkMode: 'always',
-    onError: () => setToast({ variant: 'negative', message: '파일을 불러올 수 없습니다' }),
+    onError: () => showToast('negative', '파일을 불러올 수 없습니다'),
   });
 
   const viewMutation = useMutation({
@@ -175,7 +176,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
     networkMode: 'always',
     onError: (_, { tab }) => {
       tab?.close();
-      setToast({ variant: 'negative', message: '파일을 불러올 수 없습니다' });
+      showToast('negative', '파일을 불러올 수 없습니다');
     },
   });
 
@@ -447,12 +448,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
         />
       )}
       <ToastWrapper>
-        <Toast
-          variant={toast?.variant ?? 'positive'}
-          text={toast?.message ?? ''}
-          show={!!toast}
-          onHidden={() => setToast(null)}
-        />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </Page>
   );

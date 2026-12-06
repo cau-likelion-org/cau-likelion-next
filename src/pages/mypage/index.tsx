@@ -1,5 +1,6 @@
-import { ReactElement, useState } from 'react';
+import { ReactElement } from 'react';
 import useLoginRequired from 'src/hooks/useLoginRequired';
+import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
 import { canCreateAttendance, isAdminRole, isAttendanceTarget } from '@utils/role';
 import styled from 'styled-components';
@@ -23,13 +24,13 @@ const MyPage = () => {
   useLoginRequired();
 
   // 활동 전용 메뉴에서 돌려보내진 경우에만 안내 (홈 자체 진입에는 띄우지 않는다)
-  const [toastMessage, setToastMessage] = useState('');
-  useSessionFlash(INACTIVE_MEMBER_NOTICE_KEY, () => setToastMessage('현재 활동 중인 구성원이 아닙니다.'));
+  const { showToast, toastProps } = useToast();
+  useSessionFlash(INACTIVE_MEMBER_NOTICE_KEY, () => showToast('negative', '현재 활동 중인 구성원이 아닙니다.'));
 
   return (
     <>
       <ToastWrapper>
-        <Toast variant="negative" text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {!userProfile ? (
         <PageLoadingGate isError={isUserProfileError} />

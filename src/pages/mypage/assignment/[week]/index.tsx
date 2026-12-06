@@ -31,6 +31,7 @@ import {
 } from 'src/apis/assignmentSubmit';
 import useTokenStore from 'src/store/useTokenStore';
 import useLoginRequired from 'src/hooks/useLoginRequired';
+import useToast from 'src/hooks/useToast';
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss, media } from '@utils/constant/breakpoint';
@@ -54,7 +55,7 @@ const AssignmentSubmit = () => {
   // 제출 실패 사유는 과제별로 해당 카드의 첨부 영역 아래에 표시한다
   const [submitErrors, setSubmitErrors] = useState<Record<string, string>>({});
   const [retryIds, setRetryIds] = useState<string[] | null>(null);
-  const [toastMessage, setToastMessage] = useState('');
+  const { showToast, toastProps } = useToast();
 
   useLoginRequired();
 
@@ -203,7 +204,7 @@ const AssignmentSubmit = () => {
               onValidityChange={handleValidityChange}
               onDirtyChange={handleDirtyChange}
               onValueChange={handleValueChange}
-              onFileRejected={setToastMessage}
+              onFileRejected={(message) => showToast('negative', message)}
             />
           ))}
         </Content>
@@ -219,13 +220,7 @@ const AssignmentSubmit = () => {
       </SubmitPageContent>
 
       <ToastWrapper>
-        <Toast
-          variant="negative"
-          width={WIDE_TOAST_WIDTH}
-          text={toastMessage}
-          show={!!toastMessage}
-          onHidden={() => setToastMessage('')}
-        />
+        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
       </ToastWrapper>
     </Wrapper>
   );

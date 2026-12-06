@@ -15,6 +15,7 @@ import FirstStepQuestionSection from '@mypage/recruit/settings/FirstStepQuestion
 import SecondStepQuestionSection from '@mypage/recruit/settings/SecondStepQuestionSection';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useToast from 'src/hooks/useToast';
 import { canManageRecruit } from '@utils/role';
 
 const TAB_ITEMS = [
@@ -28,20 +29,15 @@ const MyPageRecruitSettings = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
 
   const [activeTab, setActiveTab] = useState(TAB_ITEMS[0].key);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
-  const showToast = (message: string, variant: 'positive' | 'negative' = 'positive') => {
-    setToastVariant(variant);
-    setToastMessage(message);
-  };
-  const showSaveFailed = () => showToast('저장에 실패했습니다. 다시 시도해 주세요.', 'negative');
+  const { showToast, toastProps } = useToast();
+  const showSaveFailed = () => showToast('negative', '저장에 실패했습니다. 다시 시도해 주세요.');
   const [isDirty, setIsDirty] = useState(false);
   const { isConfirmOpen, requestLeave, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   return (
     <>
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {!isAuthorized ? (
         <PageLoadingGate isError={isUserProfileError} />
@@ -55,20 +51,24 @@ const MyPageRecruitSettings = () => {
           />
           {activeTab === 'generation' ? (
             <GenerationSettingSection
-              onSaved={(isUpdate) => showToast(isUpdate ? '변경사항이 저장되었습니다.' : '회차 설정이 저장되었습니다.')}
+              onSaved={(isUpdate) =>
+                showToast('positive', isUpdate ? '변경사항이 저장되었습니다.' : '회차 설정이 저장되었습니다.')
+              }
               onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}
             />
           ) : activeTab === 'notice' ? (
             <NoticeSettingSection
-              onSaved={(isUpdate) => showToast(isUpdate ? '변경사항이 저장되었습니다.' : '모집 공고가 저장되었습니다.')}
+              onSaved={(isUpdate) =>
+                showToast('positive', isUpdate ? '변경사항이 저장되었습니다.' : '모집 공고가 저장되었습니다.')
+              }
               onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}
             />
           ) : activeTab === 'first-questions' ? (
             <FirstStepQuestionSection
               onSaved={(isUpdate) =>
-                showToast(isUpdate ? '변경사항이 저장되었습니다.' : '1단계 문항이 저장되었습니다.')
+                showToast('positive', isUpdate ? '변경사항이 저장되었습니다.' : '1단계 문항이 저장되었습니다.')
               }
               onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}
@@ -76,7 +76,7 @@ const MyPageRecruitSettings = () => {
           ) : (
             <SecondStepQuestionSection
               onSaved={(isUpdate) =>
-                showToast(isUpdate ? '변경사항이 저장되었습니다.' : '2단계 문항이 저장되었습니다.')
+                showToast('positive', isUpdate ? '변경사항이 저장되었습니다.' : '2단계 문항이 저장되었습니다.')
               }
               onSaveFailed={showSaveFailed}
               onDirtyChange={setIsDirty}

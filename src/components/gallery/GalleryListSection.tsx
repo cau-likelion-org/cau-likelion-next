@@ -17,6 +17,7 @@ import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcAdd } from '@assets/svg';
 import PageHeader from '@common/pageHeader/PageHeader';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
+import useToast from 'src/hooks/useToast';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { Label } from '@utils/constant/color';
@@ -94,8 +95,7 @@ const GalleryListSection = () => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [toastText, setToastText] = useState('');
-  const [isToastOpen, setIsToastOpen] = useState(false);
+  const { showToast, toastProps } = useToast();
   const queryClient = useQueryClient();
 
   const queryTab = router.isReady && isGalleryTabKey(router.query.tab) ? router.query.tab : null;
@@ -142,11 +142,6 @@ const GalleryListSection = () => {
     enabled: activeTab === 'project' && selectedId !== null,
   });
 
-  const showToast = (text: string) => {
-    setToastText(text);
-    setIsToastOpen(true);
-  };
-
   const handleTabChange = (key: string) => {
     setActiveTab(key as GalleryTabKey);
     setSelectedId(null);
@@ -167,15 +162,15 @@ const GalleryListSection = () => {
 
   const handleUploadSuccess = () => {
     invalidateActiveTabList();
-    showToast('등록이 완료되었습니다.');
+    showToast('positive', '등록이 완료되었습니다.');
   };
   const handleEditSuccess = () => {
     invalidateActiveTabList();
-    showToast('변경사항이 저장되었습니다.');
+    showToast('positive', '변경사항이 저장되었습니다.');
   };
   const handleDeleteSuccess = () => {
     invalidateActiveTabList();
-    showToast('삭제가 완료되었습니다.');
+    showToast('positive', '삭제가 완료되었습니다.');
   };
 
   const generationOptions = useMemo(() => {
@@ -433,7 +428,7 @@ const GalleryListSection = () => {
         {selectedId !== null && !isEditModalOpen && renderDetailModal()}
         {selectedId !== null && isEditModalOpen && renderEditModal()}
         <ToastWrapper>
-          <Toast variant="positive" text={toastText} show={isToastOpen} onHidden={() => setIsToastOpen(false)} />
+          <Toast {...toastProps} />
         </ToastWrapper>
         {activeTab === 'session' &&
           (isSessionsLoading ? (

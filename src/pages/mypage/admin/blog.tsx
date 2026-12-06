@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useRef, useState } from 'react';
+import { ReactElement, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { Generation } from '@@types/request';
@@ -18,6 +18,8 @@ import BlogSection, {
 } from '@mypage/admin/blog/BlogSection';
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useServerDraft from 'src/hooks/useServerDraft';
+import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { getBlogs, createBlog, updateBlog, deleteBlog, BlogResponse, BlogRequest } from 'src/apis/blog';
@@ -69,30 +71,24 @@ const MyPageAdminBlog = () => {
   const isDataLoaded = blogs !== undefined && generations !== undefined;
   const isDataError = isBlogsError || isGenerationsError;
 
-  const [blogItems, setBlogItems] = useState<BlogItem[]>(() => (blogs ?? []).map(blogToLocal));
-  const [toastMessage, setToastMessage] = useState<ReactNode>('');
-  const [toastVariant, setToastVariant] = useState<'positive' | 'negative'>('positive');
+  const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [blogItems, setBlogItems, blogDraft] = useServerDraft<BlogItem[]>(
+    [blogs],
+    () => (blogs ?? []).map(blogToLocal),
+    isEditing,
+  );
 
   const contentRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
 
-  // 조회된 데이터가 바뀌면(최초 로드, 저장 후 재조회) 화면 편집 상태를 다시 그 값으로 맞춤
-  const [syncedBlogs, setSyncedBlogs] = useState(blogs);
-  if (blogs !== syncedBlogs) {
-    setSyncedBlogs(blogs);
-    if (!isEditing) {
-      setBlogItems((blogs ?? []).map(blogToLocal));
-    }
-  }
-
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
-    isEditing && JSON.stringify(blogItems) !== JSON.stringify((blogs ?? []).map(blogToLocal)),
+    isEditing && JSON.stringify(blogItems) !== JSON.stringify(blogDraft.getSaved()),
   );
 
   const handleCancel = () => {
-    setBlogItems((blogs ?? []).map(blogToLocal));
+    blogDraft.reset();
     hideErrors();
     setIsEditing(false);
   };
@@ -114,12 +110,10 @@ const MyPageAdminBlog = () => {
         remove: (id) => deleteBlog(tokenState, id),
       });
       await queryClient.invalidateQueries({ queryKey: ['adminBlogs'] });
-      setToastVariant('positive');
-      setToastMessage('변경사항이 저장되었습니다.');
+      showToast('positive', '변경사항이 저장되었습니다.');
       setIsEditing(false);
     } catch (error) {
-      setToastVariant('negative');
-      setToastMessage(getServerMessage(error) ?? '저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      showToast('negative', getServerMessage(error) ?? '저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -145,7 +139,7 @@ const MyPageAdminBlog = () => {
       </AdminEditLayout>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
       <ToastWrapper>
-        <Toast variant={toastVariant} text={toastMessage} show={!!toastMessage} onHidden={() => setToastMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </>
   );

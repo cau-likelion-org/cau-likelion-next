@@ -30,6 +30,7 @@ import {
 } from 'src/apis/attendance';
 import useTokenStore from 'src/store/useTokenStore';
 import useLoginRequired from 'src/hooks/useLoginRequired';
+import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
 import { excludeCommonPart } from '@utils/index';
 import { formatDate } from '@utils/date';
@@ -127,23 +128,23 @@ const MyPageAttendance = () => {
       : (attendance ?? []);
 
   const queryClient = useQueryClient();
-  const [errorMessage, setErrorMessage] = useState('');
+  const { showToast, hideToast, toastProps } = useToast();
   const saveMutation = useMutation({
     mutationFn: (updates: AttendanceStatusUpdate[]) => updateAttendanceBatch(tokenState, updates),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: attendanceQueryKey }),
-    onError: () => setErrorMessage('출결 저장에 실패했습니다. 다시 시도해 주세요.'),
+    onError: () => showToast('negative', '출결 저장에 실패했습니다. 다시 시도해 주세요.'),
   });
 
   const handleSave = (updates: AttendanceStatusUpdate[]) => {
     if (updates.length === 0) return;
-    setErrorMessage('');
+    hideToast();
     return saveMutation.mutateAsync(updates);
   };
 
   return (
     <>
       <ToastWrapper>
-        <Toast variant="negative" text={errorMessage} show={!!errorMessage} onHidden={() => setErrorMessage('')} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       {!userProfile || userProfile.role === 'ADULT_LION' ? (
         <PageLoadingGate isError={isUserProfileError} />
