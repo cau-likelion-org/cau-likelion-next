@@ -8,7 +8,7 @@ import bannerIllustUrl from '@assets/svg/illustration/illust-recruit-banner.svg?
 import bannerIllustMobileUrl from '@assets/svg/illustration/illust-recruit-banner-mobile.svg?url';
 
 const cafe24Ohsquare = localFont({
-  src: '../../assets/fonts/Cafe24Ohsquare-v2.0.woff2',
+  src: '../../../assets/fonts/Cafe24Ohsquare-v2.0.woff2',
   weight: '700',
   display: 'swap',
 });
