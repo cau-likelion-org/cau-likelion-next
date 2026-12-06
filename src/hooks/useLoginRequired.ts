@@ -8,7 +8,7 @@ const useLoginRequired = (redirectPath = '/login') => {
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
 
   useEffect(() => {
-    if (hasHydrated && !tokenState.access) router.push(redirectPath);
+    if (hasHydrated && !tokenState.access) router.replace(redirectPath);
   }, [hasHydrated, tokenState, router, redirectPath]);
 };
 

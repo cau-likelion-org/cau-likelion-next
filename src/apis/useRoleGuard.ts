@@ -23,7 +23,7 @@ const useRoleGuard = (
   useLoginRequired(loginPath);
 
   useEffect(() => {
-    if (userProfile && !canAccess(userProfile.role)) router.push(forbiddenPath);
+    if (userProfile && !canAccess(userProfile.role)) router.replace(forbiddenPath);
   }, [userProfile, canAccess, router, forbiddenPath]);
 
   const isAuthorized = !!tokenState.access && !!userProfile && canAccess(userProfile.role);
