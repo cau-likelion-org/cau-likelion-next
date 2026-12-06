@@ -85,8 +85,15 @@ const EmailVerificationField = ({
     sendCodeMutation.reset();
   };
 
+  // 비밀번호 재설정은 이번 회차에 계정이 없으면 인증번호를 보내지 않는다
+  const noAccountError =
+    getServerErrorCode(sendCodeMutation.error) === 'RECRUITMENT_APPLICANT_NOT_FOUND'
+      ? '해당 이메일로 가입된 계정이 없습니다.'
+      : undefined;
+  const emailFieldError = emailError ?? noAccountError;
+
   const codeField = (() => {
-    if (sendCodeMutation.isError) {
+    if (sendCodeMutation.isError && !noAccountError) {
       const isTooSoon = getServerErrorCode(sendCodeMutation.error) === 'RECRUITMENT_EMAIL_RESEND_TOO_SOON';
       return {
         status: 'negative' as const,
@@ -125,8 +132,8 @@ const EmailVerificationField = ({
           autoComplete="email"
           value={email}
           disabled={isVerified}
-          status={emailError ? 'negative' : 'normal'}
-          description={emailError}
+          status={emailFieldError ? 'negative' : 'normal'}
+          description={emailFieldError}
           onChange={(event) => changeEmail(event.target.value.trim())}
           onBlur={onEmailBlur}
         />

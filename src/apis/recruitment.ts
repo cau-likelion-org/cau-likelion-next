@@ -94,6 +94,15 @@ export const signupApplicant = (payload: ApplicantSignupRequest) => {
   return axios.post<{ accessToken: string }>(`${url}/api/recruitment/applicants`, payload).then((res) => res.data);
 };
 
+// NEW: 이번 회차 계정 없음, IN_PROGRESS: 계정만 있고 제출 전, APPLIED: 제출 완료
+export type ApplicantStatus = 'NEW' | 'IN_PROGRESS' | 'APPLIED';
+
+export const getApplicantStatus = (verificationToken: string) => {
+  return axios
+    .post<{ status: ApplicantStatus }>(`${url}/api/recruitment/applicants/status`, { verificationToken })
+    .then((res) => res.data.status);
+};
+
 export interface ApplicantProfile {
   name: string;
   phone: string;
