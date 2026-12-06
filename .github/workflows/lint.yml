@@ -1,0 +1,30 @@
+name: Lint
+
+# 커밋 전 검사(lint-staged)는 바뀐 파일만 보므로, PR에서 저장소 전체를 경고 없이 통과하는지 확인한다
+on:
+  pull_request:
+    branches: [main, dev]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  lint:
+    name: 린트
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint -- --max-warnings 0
