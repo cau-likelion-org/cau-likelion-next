@@ -26,6 +26,7 @@ import {
   deriveDraftKey,
   isEmptyApplyDraft,
   loadApplyDraft,
+  toApplyDraftExpiresAt,
 } from '@utils/applyDraft';
 import { media } from '@utils/constant/breakpoint';
 
@@ -111,7 +112,7 @@ const RecruitApply = () => {
   const { isSaveFailed, dismissSaveFailed, stopAndClear } = useApplyDraftAutosave({
     session,
     draft: currentDraft,
-    applyEndAt: recruit?.applyEndAt.toISOString(),
+    expiresAt: recruit ? toApplyDraftExpiresAt(recruit.applyEndAt) : undefined,
     isPaused: !!submittedAt || isDraftChoicePending,
   });
 

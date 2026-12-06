@@ -31,6 +31,7 @@ interface StoredDraft {
 }
 
 const KEY_PREFIX = 'applyDraft:';
+const LATE_SUBMIT_MS = 60 * 60 * 1000;
 const PBKDF2_ITERATIONS = 200_000;
 
 const BASE64_CHUNK_SIZE = 0x8000;
@@ -66,6 +67,10 @@ const removeStorage = (key: string) => {
     // 저장소를 쓸 수 없는 환경이면 지울 것도 없다
   }
 };
+
+// 마감 후 1시간까지 지각 제출을 받으므로, 그때까지 쓴 내용은 남겨 둔다
+export const toApplyDraftExpiresAt = (applyEndAt: Date) =>
+  new Date(applyEndAt.getTime() + LATE_SUBMIT_MS).toISOString();
 
 export const deriveDraftKey = async (email: string, password: string) => {
   const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
