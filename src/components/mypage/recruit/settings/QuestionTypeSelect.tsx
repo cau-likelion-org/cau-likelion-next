@@ -1,9 +1,9 @@
 import { FieldStatus } from '@common/fieldStatus/FieldStatus';
 import ListboxSelect from '@common/select/ListboxSelect';
 
-import { RecruitQuestionType } from '../mock';
+import { QuestionType } from 'src/apis/recruitment';
 
-export const QUESTION_TYPE_LABEL: Record<RecruitQuestionType, string> = {
+export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
   LONG_TEXT: '장문 텍스트',
   LINK: '링크',
   FILE: '파일',
@@ -11,12 +11,12 @@ export const QUESTION_TYPE_LABEL: Record<RecruitQuestionType, string> = {
   MULTIPLE_CHOICE: '객관식 복수',
 };
 
-const TYPES = Object.keys(QUESTION_TYPE_LABEL) as RecruitQuestionType[];
+const TYPES = Object.keys(QUESTION_TYPE_LABEL) as QuestionType[];
 const LABELS = TYPES.map((type) => QUESTION_TYPE_LABEL[type]);
 
 export interface QuestionTypeSelectProps {
-  value: RecruitQuestionType | null;
-  onChange: (type: RecruitQuestionType) => void;
+  value: QuestionType | null;
+  onChange: (type: QuestionType) => void;
   readOnly?: boolean;
   status?: FieldStatus;
   description?: string;

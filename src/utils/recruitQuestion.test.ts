@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RecruitQuestion } from '@mypage/recruit/mock';
+import { RecruitQuestion } from '@utils/recruitQuestion';
 
 import { toQuestionSaveRequest, toRecruitQuestions } from './recruitQuestion';
 

@@ -13,12 +13,13 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitQuestion, RecruitQuestionType } from '../mock';
+import { QuestionType } from 'src/apis/recruitment';
+import { RecruitQuestion } from '@utils/recruitQuestion';
 import QuestionTypeSelect from './QuestionTypeSelect';
 
-const CHOICE_TYPES: RecruitQuestionType[] = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'];
+const CHOICE_TYPES: QuestionType[] = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'];
 
-export const isChoiceType = (type: RecruitQuestionType | null) => !!type && CHOICE_TYPES.includes(type);
+export const isChoiceType = (type: QuestionType | null) => !!type && CHOICE_TYPES.includes(type);
 
 export const MIN_CHOICES = 2;
 
@@ -37,7 +38,7 @@ export interface QuestionCardProps {
 const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemove }: QuestionCardProps) => {
   const choiceDrag = useDragReorder(question.choices, (choices) => onChange({ choices }), readOnly);
 
-  const changeType = (type: RecruitQuestionType) => {
+  const changeType = (type: QuestionType) => {
     onChange({
       type,
       choices: isChoiceType(type) && question.choices.length === 0 ? [{ id: createId(), text: '' }] : question.choices,

@@ -14,7 +14,7 @@ import Textarea from '@common/textarea/Textarea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
-import { RecruitQuestion } from '@mypage/recruit/mock';
+import { RecruitQuestion } from '@utils/recruitQuestion';
 import {
   ApplicationAnswerRequest,
   ApplicationBasicRequest,

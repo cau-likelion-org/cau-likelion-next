@@ -27,7 +27,7 @@ import { toDateString } from '@utils/date';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RECRUIT_NOTICE_SETTING_MOCK, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from '../mock';
+import { EMPTY_NOTICE_SETTING, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './noticeSetting';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 const NOTICE_QUERY_KEY = ['recruitNotice'];
@@ -49,7 +49,7 @@ const VISIBILITY_KEYS: Record<string, RoundNoticeVisibilityKey> = {
 };
 
 const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetting => ({
-  schedules: RECRUIT_NOTICE_SETTING_MOCK.schedules.map((schedule) => {
+  schedules: EMPTY_NOTICE_SETTING.schedules.map((schedule) => {
     const visibilityKey = VISIBILITY_KEYS[schedule.key];
     return {
       ...schedule,
@@ -63,7 +63,7 @@ const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetti
   }),
   faqs: notice?.faqs.length
     ? notice.faqs.map(({ id, question, answer }) => ({ id: String(id), question, answer }))
-    : RECRUIT_NOTICE_SETTING_MOCK.faqs,
+    : EMPTY_NOTICE_SETTING.faqs,
 });
 
 const toTimeWithSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time);

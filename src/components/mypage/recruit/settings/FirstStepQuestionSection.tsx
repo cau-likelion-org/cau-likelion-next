@@ -23,8 +23,7 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { MINUTES_PER_HOUR, toInterviewPeriod } from '@utils/recruitResult';
-import { RecruitInterviewSetting } from '../mock';
+import { InterviewPeriod, MINUTES_PER_HOUR, toInterviewPeriod } from '@utils/recruitResult';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 const FIXED_QUESTIONS = [
@@ -63,7 +62,7 @@ interface FirstStepQuestionFormProps extends FirstStepQuestionSectionProps {
 const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }: FirstStepQuestionFormProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
-  const [initialValues] = useState<RecruitInterviewSetting>(() => toInterviewPeriod(setting));
+  const [initialValues] = useState<InterviewPeriod>(() => toInterviewPeriod(setting));
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
@@ -71,7 +70,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
   const [isEditing, setIsEditing] = useState(!hasSaved);
   useNotifyDirtyChange(JSON.stringify(values) !== JSON.stringify(savedValues), onDirtyChange);
 
-  const update = (patch: Partial<RecruitInterviewSetting>) => setValues((prev) => ({ ...prev, ...patch }));
+  const update = (patch: Partial<InterviewPeriod>) => setValues((prev) => ({ ...prev, ...patch }));
 
   const unitLabel = UNIT_OPTIONS.find((option) => option.minutes === values.unitMinutes)?.label ?? '';
   const unitLabels = UNIT_OPTIONS.map((option) => option.label);
@@ -89,7 +88,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(sectionRef);
 
   const saveMutation = useMutation({
-    mutationFn: (nextValues: RecruitInterviewSetting) =>
+    mutationFn: (nextValues: InterviewPeriod) =>
       saveInterviewTimeSetting(
         {
           ableStartDate: nextValues.startDate,

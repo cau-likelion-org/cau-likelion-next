@@ -29,7 +29,8 @@ const emptyField = (key: string, label: string, caption?: string): RecruitSchedu
   caption,
 });
 
-export const RECRUIT_NOTICE_SETTING_MOCK: RecruitNoticeSetting = {
+// 공고를 아직 등록하지 않았을 때의 빈 일정 카드 구성과 FAQ 한 칸
+export const EMPTY_NOTICE_SETTING: RecruitNoticeSetting = {
   schedules: [
     {
       key: 'document',
@@ -52,39 +53,3 @@ export const RECRUIT_NOTICE_SETTING_MOCK: RecruitNoticeSetting = {
   ],
   faqs: [{ id: '1', question: '', answer: '' }],
 };
-
-export interface RecruitInterviewSetting {
-  startDate: string;
-  endDate: string;
-  startTime: string;
-  endTime: string;
-  unitMinutes: number;
-}
-
-export type RecruitQuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
-
-export interface RecruitQuestionChoice {
-  id: string;
-  text: string;
-}
-
-export interface RecruitQuestion {
-  id: string;
-  type: RecruitQuestionType | null;
-  isRequired: boolean;
-  title: string;
-  description: string;
-  maxLength: string;
-  choices: RecruitQuestionChoice[];
-}
-
-export interface RecruitPartQuestions {
-  partId: number;
-  partName: string;
-  questions: RecruitQuestion[];
-}
-
-export interface RecruitSecondStepSetting {
-  parts: RecruitPartQuestions[];
-  isLocked: boolean;
-}

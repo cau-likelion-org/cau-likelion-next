@@ -17,13 +17,23 @@ import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
 import { parseKstDateTime } from '@utils/recruitNotice';
-import { toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
+import { RecruitQuestion, toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { RecruitPartQuestions, RecruitQuestion, RecruitSecondStepSetting } from '../mock';
 import QuestionCard, { MIN_CHOICES, isChoiceType } from './QuestionCard';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
+
+interface RecruitPartQuestions {
+  partId: number;
+  partName: string;
+  questions: RecruitQuestion[];
+}
+
+interface RecruitSecondStepSetting {
+  parts: RecruitPartQuestions[];
+  isLocked: boolean;
+}
 
 const LOCK_NOTICE = '접수가 시작되면 문항을 변경할 수 없습니다';
 
