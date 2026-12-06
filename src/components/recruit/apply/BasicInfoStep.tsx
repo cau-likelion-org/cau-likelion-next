@@ -282,7 +282,7 @@ const BasicInfoForm = ({
             onToggleSlot={toggleInterviewSlot}
           />
           <FieldDescription $status={toFieldStatus(errors.interviewSlots)}>
-            {errors.interviewSlots ?? `가능한 시간을 모두 선택해 주세요. (${MIN_INTERVIEW_SLOTS}개 이상)`}
+            {errors.interviewSlots ?? '가능한 시간을 모두 선택해 주세요.'}
           </FieldDescription>
         </Field>
       </Fields>
