@@ -31,10 +31,10 @@ import ApplySelect from './ApplySelect';
 import PortalExampleLink from './PortalExampleLink';
 import UploadLimitAlert, { isUploadLimitError } from './UploadLimitAlert';
 import { applyFieldHeadingCss } from './applyFieldStyle';
-import { MIN_INTERVIEW_SLOTS } from './mock';
 import { FORMAT_MESSAGE, REQUIRED_MESSAGE, toFieldStatus } from './validation';
 
 const STUDENT_ID_LENGTH = 8;
+const MIN_INTERVIEW_SLOTS = 1;
 const PORTAL_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 const PORTAL_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
