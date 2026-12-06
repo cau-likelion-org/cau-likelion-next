@@ -9,6 +9,7 @@ import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton from '@mypage/RemoveCardButton';
 import CharCount from '@common/charCount/CharCount';
 import { getFileNameFromUrl, invertRecord } from '@utils/index';
+import useListItems from 'src/hooks/useListItems';
 import { isUnfilled } from '@utils/validation';
 import { PageNavigation } from 'src/apis/activity';
 import { IcCircleCloseOutline, IcCircleExclamation, IcImage } from '@assets/svg';
@@ -73,13 +74,7 @@ const ActivitySection = ({
   uploadingIds: string[];
   onUploadImage: (id: string, file: File) => void;
 }) => {
-  const updateItem = (id: string, patch: Partial<ActivityIntroItem>) => {
-    onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
-  };
-
-  const removeItem = (id: string) => onChange(items.filter((item) => item.id !== id));
-
-  const addItem = () => onChange([...items, createEmptyItem()]);
+  const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
 
   return (
     <Section>
