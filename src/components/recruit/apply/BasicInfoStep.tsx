@@ -29,6 +29,7 @@ import ApplyFieldHeading from './ApplyFieldHeading';
 import ApplyFileField from './ApplyFileField';
 import ApplySelect from './ApplySelect';
 import PortalExampleLink from './PortalExampleLink';
+import UploadLimitAlert, { isUploadLimitError } from './UploadLimitAlert';
 import { applyFieldHeadingCss } from './applyFieldStyle';
 import { MIN_INTERVIEW_SLOTS } from './mock';
 import { FORMAT_MESSAGE, REQUIRED_MESSAGE, toFieldStatus } from './validation';
@@ -106,6 +107,7 @@ const BasicInfoForm = ({
   );
   const [portalImage, setPortalImage] = useState<{ file: File; key: string } | null>(null);
   const [portalImageError, setPortalImageError] = useState<string>();
+  const [isUploadLimitOpen, setIsUploadLimitOpen] = useState(false);
   const [referral, setReferral] = useState(() => pickOption(initialValues?.referral, options.sources));
   const [part, setPart] = useState(() => pickOption(initialValues?.part, options.parts));
   const [pendingPart, setPendingPart] = useState<string>();
@@ -187,7 +189,8 @@ const BasicInfoForm = ({
     mutationFn: (file: File) => uploadApplicantFile(accessToken, 'CAPTURE', file),
     networkMode: 'always',
     onSuccess: (key, file) => setPortalImage({ file, key }),
-    onError: () => setPortalImageError(UPLOAD_ERROR_MESSAGE),
+    onError: (error) =>
+      isUploadLimitError(error) ? setIsUploadLimitOpen(true) : setPortalImageError(UPLOAD_ERROR_MESSAGE),
   });
 
   const changePortalImage = (file: File) => {
@@ -334,6 +337,7 @@ const BasicInfoForm = ({
           다음
         </Button>
       </Actions>
+      {isUploadLimitOpen && <UploadLimitAlert onClose={() => setIsUploadLimitOpen(false)} />}
       {pendingPart && (
         <Alert
           heading="파트를 변경하면 작성한 2단계 내용이 모두 초기화됩니다."

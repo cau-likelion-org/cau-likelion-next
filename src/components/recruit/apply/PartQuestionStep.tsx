@@ -32,6 +32,7 @@ import { media } from '@utils/constant/breakpoint';
 import ApplyFieldHeading from './ApplyFieldHeading';
 import ApplyFileField from './ApplyFileField';
 import ApplySubmitModal from './ApplySubmitModal';
+import UploadLimitAlert, { isUploadLimitError } from './UploadLimitAlert';
 import { applyFieldHeadingCss } from './applyFieldStyle';
 import { REQUIRED_MESSAGE, toFieldStatus } from './validation';
 
@@ -127,6 +128,7 @@ const PartQuestionForm = ({
   // 폼 진입이 마감 전이었다면 마감 후에도 제출할 수 있지만, 지각 제출임을 한 번 더 알린다
   const [isLateSubmit, setIsLateSubmit] = useState(false);
   const [submitFailMessage, setSubmitFailMessage] = useState<string>();
+  const [isUploadLimitOpen, setIsUploadLimitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(rootRef);
 
@@ -147,7 +149,10 @@ const PartQuestionForm = ({
     mutationFn: ({ file }: { id: string; file: File }) => uploadApplicantFile(accessToken, 'PORTFOLIO', file),
     networkMode: 'always',
     onSuccess: (key, { id, file }) => setFiles((prev) => ({ ...prev, [id]: { file, key } })),
-    onError: (_, { id }) => setFileErrors((prev) => ({ ...prev, [id]: UPLOAD_ERROR_MESSAGE })),
+    onError: (error, { id }) => {
+      if (isUploadLimitError(error)) return setIsUploadLimitOpen(true);
+      setFileErrors((prev) => ({ ...prev, [id]: UPLOAD_ERROR_MESSAGE }));
+    },
   });
 
   const submitMutation = useMutation({
@@ -320,6 +325,7 @@ const PartQuestionForm = ({
         </Button>
         <Button onClick={submit}>다음</Button>
       </Actions>
+      {isUploadLimitOpen && <UploadLimitAlert onClose={() => setIsUploadLimitOpen(false)} />}
       {isSubmitConfirmOpen && (
         <ApplySubmitModal
           isLate={isLateSubmit}
