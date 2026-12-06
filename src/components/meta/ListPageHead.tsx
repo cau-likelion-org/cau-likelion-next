@@ -23,7 +23,7 @@ const ListPageHead = ({ canoUrl, category }: ListPageHeadProps) => {
       <meta property="twitter:title" content={META_TITLE} />
       <meta property="twitter:description" content={META_DESCRIPTION[category]} />
       <meta property="twitter:image" content={DEFAULT_OG_IMAGE} />
-      <meta property="twitter:url" content={canoUrl ?? 'https:/cau-likelion.org/'} />
+      <meta property="twitter:url" content={canoUrl ?? 'https://cau-likelion.org/'} />
       <meta name="twitter:creator" content="CAU LION" />
       <link rel="canonical" href={canoUrl}></link>
     </Head>
