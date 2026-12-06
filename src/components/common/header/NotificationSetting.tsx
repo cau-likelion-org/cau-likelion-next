@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
@@ -7,7 +7,6 @@ import {
   clearCachedFcmToken,
   getCachedFcmToken,
   getNotificationPermission,
-  refreshFcmTokenIfGranted,
   requestFcmToken,
 } from 'src/lib/pushNotification';
 import useTokenStore from 'src/store/useTokenStore';
@@ -64,7 +63,6 @@ const NotificationSetting = ({ guideAlign }: { guideAlign?: GuideAlign }) => {
   const [permission, setPermission] = useState<NotificationPermissionState>('unsupported');
   const [optimisticEnabled, setOptimisticEnabled] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
-  const hasRestoredToken = useRef(false);
 
   const { data: userProfile } = useUserProfile();
 
@@ -75,14 +73,6 @@ const NotificationSetting = ({ guideAlign }: { guideAlign?: GuideAlign }) => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPermission(getNotificationPermission());
   }, []);
-
-  useEffect(() => {
-    if (!userProfile?.pushEnabled || hasRestoredToken.current) return;
-    hasRestoredToken.current = true;
-    refreshFcmTokenIfGranted().then((fcmToken) => {
-      if (fcmToken) updateFcmToken(tokenState, fcmToken).catch(() => undefined);
-    });
-  }, [userProfile?.pushEnabled, tokenState]);
 
   const handleToggle = async () => {
     if (pending) return;
