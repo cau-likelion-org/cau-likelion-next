@@ -45,6 +45,7 @@ describe('toRecruitInfo', () => {
       { label: '서류 결과 발표', period: '2027.03.13(토) 12:00' },
       { label: '면접', period: '2027.03.16(화) 10:00 ~ 2027.03.19(금) 18:00' },
       { label: '최종 결과 발표', period: '2027.03.21(일) 12:00' },
+      { label: '오티', period: '2027.03.27(토) 14:00' },
     ]);
   });
 
@@ -70,7 +71,7 @@ describe('toRecruitInfo', () => {
   });
 
   it('노출을 끈 일정은 일정 목록에서 뺀다', () => {
-    const hidden = { ...source, isDocumentResultVisible: false, isInterviewVisible: false };
+    const hidden = { ...source, isDocumentResultVisible: false, isInterviewVisible: false, isOtVisible: false };
 
     expect(toRecruitInfo(hidden, kst('2027-03-01T00:00:00')).schedules.map(({ label }) => label)).toEqual([
       '서류 접수',

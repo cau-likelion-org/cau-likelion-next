@@ -85,6 +85,10 @@ export const toRecruitInfo = (source: RecruitNoticeSource, now = new Date()): Re
   if (source.isFinalResultVisible && finalResult) {
     schedules.push({ label: '최종 결과 발표', period: toDateTimeLabel(finalResult) });
   }
+  const ot = parseOptional(source.otDate);
+  if (source.isOtVisible && ot) {
+    schedules.push({ label: '오티', period: toDateTimeLabel(ot) });
+  }
 
   return {
     generation: source.generation,
