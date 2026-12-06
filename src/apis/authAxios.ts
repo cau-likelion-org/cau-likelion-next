@@ -15,6 +15,8 @@ let refreshPromise: ReturnType<typeof reissueToken> | null = null;
 const clearSessionAndRedirect = () => {
   useTokenStore.getState().setToken({ access: null, refresh: null });
   if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    // 메모리에 남은 쿼리 캐시·스토어까지 비우려고 라우터 이동 대신 페이지를 새로 연다
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = '/login';
   }
 };

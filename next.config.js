@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const path = require('path');
-const { withSentryConfig } = require('@sentry/nextjs');
+const { withSentryConfig } = require('@sentry/nextjs/config');
 
 // webpack과 Turbopack 양쪽에서 같은 설정을 써야 해서 한 곳에 둔다.
 // 한쪽만 고치면 실행 방법에 따라 SVG 렌더 결과가 달라진다.
