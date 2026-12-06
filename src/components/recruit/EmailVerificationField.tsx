@@ -88,7 +88,7 @@ const EmailVerificationField = ({
   // 비밀번호 재설정은 이번 회차에 계정이 없으면 인증번호를 보내지 않는다
   const noAccountError =
     getServerErrorCode(sendCodeMutation.error) === 'RECRUITMENT_APPLICANT_NOT_FOUND'
-      ? '해당 이메일로 가입된 계정이 없습니다.'
+      ? '지원서 작성 시 등록한 이메일이 아니에요.'
       : undefined;
   const emailFieldError = emailError ?? noAccountError;
 
