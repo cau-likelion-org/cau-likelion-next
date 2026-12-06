@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import { UserProfile } from '@@types/request';
-import { getMyScore } from 'src/apis/mypage';
+import { MY_SCORE_QUERY_KEY, getMyScore } from 'src/apis/mypage';
 import useTokenStore from 'src/store/useTokenStore';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
@@ -25,7 +25,7 @@ const MyScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['myScore'],
+    queryKey: MY_SCORE_QUERY_KEY,
     queryFn: () => getMyScore(tokenValue),
     enabled: !!tokenValue.access && isActiveGeneration,
   });

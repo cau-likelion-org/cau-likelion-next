@@ -14,7 +14,7 @@ import MyPageShell from '@mypage/MyPageShell';
 import TextSelect from '@common/select/TextSelect';
 import StaffAssignmentCard from '@mypage/assignment/StaffAssignmentCard';
 import WeeklyAssignmentCard, { WeeklyAssignmentGroup } from '@mypage/assignment/WeeklyAssignmentCard';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
   AssignmentSummary,
   AssignmentSummaryWeekGroup,
@@ -85,7 +85,7 @@ const MyPageAssignment = () => {
 
   // 회장 파트 필터: 현재 활동 기수의 파트 목록(id 포함)을 사용
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
     enabled: isPresident,
   });

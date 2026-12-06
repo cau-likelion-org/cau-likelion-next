@@ -16,8 +16,9 @@ import WeeklyAttendanceCard, {
   WeeklyAttendanceRecord,
   WeeklyAttendanceStatus,
 } from '@mypage/attendance/WeeklyAttendanceCard';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
+  MY_ATTENDANCE_QUERY_KEY,
   AttendanceStatus,
   AttendanceStatusResponse,
   AttendanceStatusUpdate,
@@ -78,7 +79,7 @@ const MyPageAttendance = () => {
   const isPresident = !!userProfile && isFullAdminRole(userProfile.role);
 
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
     enabled: isPresident,
   });
@@ -113,7 +114,7 @@ const MyPageAttendance = () => {
     isLoading: isMyAttendancesLoading,
     isError: isMyAttendancesError,
   } = useQuery<AttendanceStatusResponse[]>({
-    queryKey: ['myAttendance'],
+    queryKey: MY_ATTENDANCE_QUERY_KEY,
     queryFn: () => getMyAttendances(tokenState),
     enabled: !!userProfile && !isStaff && userProfile.role !== 'ADULT_LION',
   });

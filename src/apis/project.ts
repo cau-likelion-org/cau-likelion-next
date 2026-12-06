@@ -127,6 +127,8 @@ export const getGenerations = async (token: IToken) => {
   return response.data;
 };
 
+export const ADMIN_PROJECT_QUERY_KEY = ['adminProject'];
+
 export const getProjectById = async (token: IToken, id: number) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.get<ProjectResponseDto>(`/api/projects/${id}`);
