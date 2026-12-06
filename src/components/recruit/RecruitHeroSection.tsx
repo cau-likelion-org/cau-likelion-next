@@ -10,6 +10,8 @@ import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { RecruitInfo, RecruitPhase } from '@utils/recruitNotice';
 
+import RecruitBanner from './RecruitBanner';
+
 interface PhaseBadge {
   stage: string;
   status: string;
@@ -78,7 +80,7 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
 
   return (
     <>
-      <Banner />
+      <RecruitBanner generation={recruit.generation} />
       <Wrapper>
         <Content>
           <Summary>
@@ -110,12 +112,6 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
 };
 
 export default RecruitHeroSection;
-
-const Banner = styled.div`
-  width: 100%;
-  height: 300px;
-  background-color: ${Orange.o500};
-`;
 
 const Wrapper = styled.div`
   display: flex;
