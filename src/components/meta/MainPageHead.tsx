@@ -6,7 +6,6 @@ const MainPageHead = ({ canoUrl }: { canoUrl?: string }) => {
   return (
     <Head>
       <title>{META_TITLE}</title>
-      <meta name="viewport" content="initial-scale=1.0, width=device-width" />
       <meta name="description" content={MAIN_META_DESCRIPTION} />
       <meta name="keywords" content="IT개발, 웹개발, 중앙대학교, 멋쟁이사자처럼, 동아리" />
       <meta property="og:title" content={META_TITLE} />
