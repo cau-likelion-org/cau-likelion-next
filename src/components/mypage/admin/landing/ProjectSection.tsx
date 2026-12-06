@@ -10,6 +10,7 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
+import usePagedItems from 'src/hooks/usePagedItems';
 
 export interface FeaturedProject {
   id: string;
@@ -42,7 +43,6 @@ const ProjectSection = ({
 }) => {
   const [generationFilter, setGenerationFilter] = useState(ALL_OPTION);
   const [categoryFilter, setCategoryFilter] = useState(ALL_OPTION);
-  const [page, setPage] = useState(1);
 
   const generationOptions = useMemo(() => {
     const generations = Array.from(new Set(projects.map((project) => project.generation)));
@@ -60,8 +60,7 @@ const ProjectSection = ({
     [projects, generationFilter, categoryFilter],
   );
 
-  const totalPage = Math.max(1, Math.ceil(filteredProjects.length / PAGE_SIZE));
-  const pagedProjects = filteredProjects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { currentPage, totalPage, pageItems: pagedProjects, setPage } = usePagedItems(filteredProjects, PAGE_SIZE);
 
   const toggleProject = (id: string) => {
     onChange(projects.map((project) => (project.id === id ? { ...project, selected: !project.selected } : project)));
@@ -124,7 +123,12 @@ const ProjectSection = ({
         ))}
       </CardGrid>
       <PaginationRow>
-        <PaginationNavigation variant="extended" currentPage={page} totalPage={totalPage} onPageChange={setPage} />
+        <PaginationNavigation
+          variant="extended"
+          currentPage={currentPage}
+          totalPage={totalPage}
+          onPageChange={setPage}
+        />
       </PaginationRow>
     </Section>
   );

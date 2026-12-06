@@ -14,6 +14,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection, { Inset } from './ResultSection';
 import { InterviewInfo, ScreeningApplicant } from './screeningData';
+import usePagedItems from 'src/hooks/usePagedItems';
 
 const PAGE_SIZE = 4;
 const EMPTY_INFO: InterviewInfo = { date: '', time: '', place: '' };
@@ -35,7 +36,6 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
   { title, applicants, period, interviews, pending, saving, onPendingChange, onSave },
   ref,
 ) {
-  const [page, setPage] = useState(1);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
   const infoOf = (id: number) => pending[id] ?? interviews[id] ?? EMPTY_INFO;
@@ -47,9 +47,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
     return acc;
   }, {});
 
-  const totalPage = Math.max(1, Math.ceil(applicants.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPage);
-  const pageItems = applicants.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(applicants, PAGE_SIZE);
 
   const changeInfo = (id: number, patch: Partial<InterviewInfo>) =>
     onPendingChange({ ...pending, [id]: { ...infoOf(id), ...patch } });

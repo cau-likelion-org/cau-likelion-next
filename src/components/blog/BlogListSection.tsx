@@ -11,6 +11,7 @@ import TextField from '@common/textField/TextField';
 import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcSearch } from '@assets/svg';
 import { getBlogs, BlogCategory } from 'src/apis/blog';
+import usePagedItems from 'src/hooks/usePagedItems';
 import { toDateString } from '@utils/date';
 import { Label } from '@utils/constant/color';
 import { track } from 'src/lib/amplitude';
@@ -41,7 +42,6 @@ const BlogListSection = () => {
   const [category, setCategory] = useState(ALL_OPTION);
   const [keyword, setKeyword] = useState('');
   const [debouncedKeyword, setDebouncedKeyword] = useState('');
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedKeyword(keyword), SEARCH_DEBOUNCE_DELAY);
@@ -83,8 +83,7 @@ const BlogListSection = () => {
       }),
     [blogs, generation, category, debouncedKeyword],
   );
-  const totalPage = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-  const pagePosts = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { currentPage, totalPage, pageItems: pagePosts, setPage } = usePagedItems(posts, PAGE_SIZE);
 
   return (
     <>
@@ -151,7 +150,7 @@ const BlogListSection = () => {
             <PaginationRow>
               <PaginationNavigation
                 variant="extended"
-                currentPage={page}
+                currentPage={currentPage}
                 totalPage={totalPage}
                 onPageChange={setPage}
               />
