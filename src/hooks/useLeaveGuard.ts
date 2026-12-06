@@ -28,6 +28,19 @@ const useLeaveGuard = (isDirty: boolean) => {
     return () => router.events.off('routeChangeStart', handleRouteChangeStart);
   }, [isDirty, router]);
 
+  // 뒤로·앞으로 가기는 주소가 이미 바뀐 뒤에 알려오므로, 막을 때 현재 페이지 기록을 다시 쌓고 이탈을 확인하면 한 칸 돌아간다
+  useEffect(() => {
+    const currentState: unknown = window.history.state;
+    router.beforePopState(() => {
+      if (bypassRef.current || !isDirty) return true;
+      window.history.pushState(currentState, '', router.asPath);
+      pendingLeaveRef.current = () => window.history.back();
+      setIsConfirmOpen(true);
+      return false;
+    });
+    return () => router.beforePopState(() => true);
+  }, [isDirty, router, router.asPath]);
+
   // 새로고침/탭 닫기
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
