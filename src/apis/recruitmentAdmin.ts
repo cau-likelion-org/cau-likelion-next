@@ -256,3 +256,80 @@ export const getDashboard = (roundId: number, token: IToken) => {
     .get<DashboardResponse>('/api/recruitment/dashboard', { params: { roundId } })
     .then((res) => res.data);
 };
+
+export type ResultStage = 'DOCUMENT' | 'FINAL';
+export type ResultPublishStatus = 'INPUTTING' | 'RESERVED' | 'PUBLISHED';
+export type ResultTemplateType = 'DOCUMENT_PASS' | 'DOCUMENT_FAIL' | 'FINAL_PASS' | 'FINAL_FAIL';
+
+const RESULT_STAGE_PATH: Record<ResultStage, string> = { DOCUMENT: 'document', FINAL: 'final' };
+
+// 면접 결과는 서류 합격자만 입력할 수 있다
+export const saveScreeningResults = (
+  stage: ResultStage,
+  request: { applicationIds: number[]; result: ApplicationResult },
+  token: IToken,
+) => {
+  return getAuthAxios(token).patch(`/api/recruitment/results/${RESULT_STAGE_PATH[stage]}`, request);
+};
+
+export interface InterviewScheduleWarning {
+  type: 'OUT_OF_AVAILABLE_TIME' | 'DUPLICATE_SCHEDULE';
+  message: string;
+}
+
+// 저장은 경고가 있어도 끝난 상태로 오고, 경고는 안내용이다
+export const saveInterviewSchedule = (
+  applicationId: number,
+  request: { fixedInterviewDate: string; fixedInterviewSpot?: string },
+  token: IToken,
+) => {
+  return getAuthAxios(token)
+    .put<{ warnings: InterviewScheduleWarning[] }>(`/api/recruitment/results/${applicationId}/interview`, request)
+    .then((res) => res.data);
+};
+
+export interface ResultPublishResponse {
+  status: ResultPublishStatus;
+  publishAt: string | null;
+  resultCheckDeadLine: string | null;
+  reservable: boolean;
+  cancellable: boolean;
+  conditions: { type: string; label: string; satisfied: boolean; achieved: number; total: number }[];
+}
+
+export const getResultPublish = (stage: ResultStage, token: IToken) => {
+  return getAuthAxios(token)
+    .get<ResultPublishResponse>(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`)
+    .then((res) => res.data);
+};
+
+// 최종 결과는 결과 확인 종료일을 함께 정한다
+export const reserveResultPublish = (
+  stage: ResultStage,
+  request: { publishAt: string; resultCheckDeadLine?: string },
+  token: IToken,
+) => {
+  return getAuthAxios(token).put(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`, request);
+};
+
+export const cancelResultPublish = (stage: ResultStage, token: IToken) => {
+  return getAuthAxios(token).delete(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`);
+};
+
+// 한 번도 저장하지 않았으면 기본 문구가 usingDefault=true로 온다
+export interface ResultTemplateResponse {
+  type: ResultTemplateType;
+  label: string;
+  text: string;
+  usingDefault: boolean;
+}
+
+export const getResultTemplate = (type: ResultTemplateType, token: IToken) => {
+  return getAuthAxios(token)
+    .get<ResultTemplateResponse>(`/api/recruitment/result-templates/${type}`)
+    .then((res) => res.data);
+};
+
+export const saveResultTemplate = (type: ResultTemplateType, text: string, token: IToken) => {
+  return getAuthAxios(token).put(`/api/recruitment/result-templates/${type}`, { text });
+};

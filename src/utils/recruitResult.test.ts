@@ -55,6 +55,13 @@ describe('getInterviewWarnings', () => {
   it('날짜나 시간이 비어 있으면 검사하지 않는다', () => {
     expect(getInterviewWarnings({ date: '', time: '12:00', selectedSlots, period, sameTimeCount: 3 })).toEqual([]);
   });
+
+  it('지원자 가능 시간을 모르면 선택 시간 경고를 건너뛰고, 면접 기간도 모르면 기간 경고도 건너뛴다', () => {
+    expect(getInterviewWarnings({ date: '2027-03-16', time: '10:00', period, sameTimeCount: 1 })).toEqual([]);
+    expect(getInterviewWarnings({ date: '2027-03-19', time: '12:00', period: null, sameTimeCount: 2 })).toEqual([
+      INTERVIEW_WARNING.duplicated(2),
+    ]);
+  });
 });
 
 describe('isWithinMonths', () => {

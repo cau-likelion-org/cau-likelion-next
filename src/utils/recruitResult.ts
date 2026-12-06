@@ -1,3 +1,5 @@
+import type { InterviewTimeSettingResponse } from 'src/apis/recruitmentAdmin';
+
 export const TEMPLATE_VARIABLES = {
   name: '{이름}',
   interviewAt: '{면접 일시}',
@@ -19,6 +21,8 @@ export const fillResultTemplate = (template: string, values: TemplateValues) =>
     .split(TEMPLATE_VARIABLES.interviewPlace)
     .join(values.interviewPlace ?? '');
 
+export const MINUTES_PER_HOUR = 60;
+
 export interface InterviewPeriod {
   startDate: string;
   endDate: string;
@@ -26,6 +30,15 @@ export interface InterviewPeriod {
   endTime: string;
   unitMinutes: number;
 }
+
+// 면접 가능 시간 설정 API 값을 화면 단위(HH:mm, 분)로 바꾼다. 설정 전이면 빈 값이다
+export const toInterviewPeriod = (setting: InterviewTimeSettingResponse): InterviewPeriod => ({
+  startDate: setting.ableStartDate ?? '',
+  endDate: setting.ableEndDate ?? '',
+  startTime: setting.ableStartTime?.slice(0, 5) ?? '',
+  endTime: setting.ableEndTime?.slice(0, 5) ?? '',
+  unitMinutes: (setting.timeUnit ?? 1) * MINUTES_PER_HOUR,
+});
 
 const toMinutes = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);
@@ -47,27 +60,32 @@ export const getInterviewWarnings = ({
 }: {
   date: string;
   time: string;
-  selectedSlots: string[];
-  period: InterviewPeriod;
+  selectedSlots?: string[];
+  period: InterviewPeriod | null;
   sameTimeCount: number;
 }) => {
   if (!date || !time) return [];
   const minutes = toMinutes(time);
   const warnings: string[] = [];
 
-  const isSelected = selectedSlots.some((slot) => {
-    const [slotDate, slotTime] = slot.split('T');
-    const start = toMinutes(slotTime);
-    return slotDate === date && minutes >= start && minutes < start + period.unitMinutes;
-  });
-  if (!isSelected) warnings.push(INTERVIEW_WARNING.notSelected);
+  // 지원자 가능 시간이나 면접 기간을 모르면 그 경고는 건너뛴다
+  if (selectedSlots && period) {
+    const isSelected = selectedSlots.some((slot) => {
+      const [slotDate, slotTime] = slot.split('T');
+      const start = toMinutes(slotTime);
+      return slotDate === date && minutes >= start && minutes < start + period.unitMinutes;
+    });
+    if (!isSelected) warnings.push(INTERVIEW_WARNING.notSelected);
+  }
 
-  const isInPeriod =
-    date >= period.startDate &&
-    date <= period.endDate &&
-    minutes >= toMinutes(period.startTime) &&
-    minutes < toMinutes(period.endTime) + period.unitMinutes;
-  if (!isInPeriod) warnings.push(INTERVIEW_WARNING.outOfPeriod);
+  if (period) {
+    const isInPeriod =
+      date >= period.startDate &&
+      date <= period.endDate &&
+      minutes >= toMinutes(period.startTime) &&
+      minutes < toMinutes(period.endTime) + period.unitMinutes;
+    if (!isInPeriod) warnings.push(INTERVIEW_WARNING.outOfPeriod);
+  }
 
   if (sameTimeCount > 1) warnings.push(INTERVIEW_WARNING.duplicated(sameTimeCount));
   return warnings;

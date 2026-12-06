@@ -10,13 +10,7 @@ import { BackgroundWhite, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection from './ResultSection';
-import { RECRUIT_END_DATE, StagePublish } from './resultMock';
-
-export interface ReservationCondition {
-  label: string;
-  done: number;
-  total: number;
-}
+import { ReservationCondition, StagePublish } from './screeningData';
 
 export interface ReservationInput {
   publishAt: string;
@@ -28,6 +22,8 @@ export interface ResultReservationSectionProps {
   stageLabel: string;
   conditions: ReservationCondition[];
   publish: StagePublish;
+  // 결과 확인 종료일 제한(서류 접수 마감일로부터 3개월)의 기준일
+  recruitEndDate: string;
   needsResultEndDate: boolean;
   saving: boolean;
   onReserve: (input: ReservationInput) => void;
@@ -37,7 +33,7 @@ const RESULT_PERIOD_MONTHS = 3;
 
 const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectionProps>(
   function ResultReservationSection(
-    { title, stageLabel, conditions, publish, needsResultEndDate, saving, onReserve },
+    { title, stageLabel, conditions, publish, recruitEndDate, needsResultEndDate, saving, onReserve },
     ref,
   ) {
     const [date, setDate] = useState('');
@@ -45,7 +41,6 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
     const [resultEndDate, setResultEndDate] = useState('');
     const [errors, setErrors] = useState<{ publishAt?: string; resultEndDate?: string }>({});
 
-    const isConditionMet = conditions.every(({ done, total }) => done >= total);
     const isFilled = !!date && !!time && (!needsResultEndDate || !!resultEndDate);
 
     const reserve = () => {
@@ -54,7 +49,7 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
         publishAt:
           new Date(`${publishAt}:00+09:00`).getTime() <= Date.now() ? '현재 이후의 일시를 선택해 주세요.' : undefined,
         resultEndDate:
-          needsResultEndDate && !isWithinMonths(resultEndDate, RECRUIT_END_DATE, RESULT_PERIOD_MONTHS)
+          needsResultEndDate && !isWithinMonths(resultEndDate, recruitEndDate, RESULT_PERIOD_MONTHS)
             ? '결과 확인 종료일은 모집 종료일로부터 3개월을 넘을 수 없습니다.'
             : needsResultEndDate && resultEndDate < date
               ? '결과 확인 종료일은 공개 일시 이후여야 합니다.'
@@ -84,7 +79,7 @@ const ResultReservationSection = forwardRef<HTMLElement, ResultReservationSectio
         ref={ref}
         title={title}
         saveLabel="결과 공개 예약"
-        saveDisabled={!isConditionMet || !isFilled}
+        saveDisabled={!publish.reservable || !isFilled}
         saving={saving}
         onSave={reserve}
       >
