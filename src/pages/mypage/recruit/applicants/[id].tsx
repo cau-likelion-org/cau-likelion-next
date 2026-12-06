@@ -17,21 +17,23 @@ import { canDeleteApplication, canManageRecruit } from '@utils/role';
 const MyPageRecruitApplicantDetail = () => {
   const router = useRouter();
   const applicantId = Number(router.query.id);
+  // 지난 회차 지원자는 목록에서 roundId를 붙여 들어온다
+  const roundId = Number(router.query.roundId) || undefined;
 
   const tokenState = useTokenStore((state) => state.token);
   const { userProfile, isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
 
   const detailQuery = useQuery({
-    queryKey: ['recruitApplicant', applicantId],
-    queryFn: () => getApplicantDetail(applicantId, tokenState),
+    queryKey: ['recruitApplicant', applicantId, roundId],
+    queryFn: () => getApplicantDetail(applicantId, tokenState, roundId),
     enabled: isAuthorized && router.isReady,
     retry: false,
   });
   // 지원서를 내기 전인 지원자는 상세가 없어 목록 항목으로 연락처만 보여준다
   const isNotSubmitted = getServerErrorCode(detailQuery.error) === 'RECRUITMENT_APPLICATION_NOT_FOUND';
   const applicantsQuery = useQuery({
-    queryKey: ['recruitApplicants'],
-    queryFn: () => getApplicants(tokenState),
+    queryKey: ['recruitApplicants', roundId],
+    queryFn: () => getApplicants(tokenState, roundId),
     enabled: isNotSubmitted,
   });
 
@@ -44,6 +46,7 @@ const MyPageRecruitApplicantDetail = () => {
     <ApplicantDetailView
       key={applicant.applicantId}
       applicant={applicant}
+      roundId={roundId}
       canDelete={!!userProfile && canDeleteApplication(userProfile.role)}
     />
   );
