@@ -6,7 +6,7 @@ import { ContainerMaxWidth, ContainerPaddingXl, media } from '@utils/constant/br
 import { Typography, typographyCss } from '@utils/constant/typography';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import useTokenStore from 'src/store/useTokenStore';
+import useIsLoggedIn from 'src/hooks/useIsLoggedIn';
 import LikelionCAULogo from 'src/assets/svg/logo/logo-likelion-chungang.svg';
 import { track, getDeviceType, markNextAction } from 'src/lib/amplitude';
 
@@ -28,9 +28,7 @@ const MENU_ITEMS: IMenu[] = [
 
 const NavBar = () => {
   const router = useRouter();
-  const { access: tokenState } = useTokenStore((state) => state.token);
-  const hasHydrated = useTokenStore((state) => state.hasHydrated);
-  const isLogin = hasHydrated && !!tokenState;
+  const isLogin = useIsLoggedIn();
   const [isScrolled, setIsScrolled] = useState(false);
 
   const trackTabClick = (tabName: string, isExternal: boolean) => {
