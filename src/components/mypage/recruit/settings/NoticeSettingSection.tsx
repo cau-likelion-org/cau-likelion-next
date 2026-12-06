@@ -14,6 +14,7 @@ import { RoundNoticeResponse, getCurrentRoundNotice } from 'src/apis/recruitment
 import {
   RoundNoticeDateKey,
   RoundNoticeRequest,
+  RoundNoticeVisibilityKey,
   createRoundNotice,
   updateRoundNotice,
 } from 'src/apis/recruitmentAdmin';
@@ -30,23 +31,36 @@ import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 const NOTICE_QUERY_KEY = ['recruitNotice'];
 
-// 화면의 일정 칸과 모집공고 API 필드의 대응. 최종 결과 발표는 API에 아직 필드가 없다
+// 화면의 일정 칸과 모집공고 API 필드의 대응
 const DATE_KEYS: Record<string, Record<string, RoundNoticeDateKey>> = {
   document: { start: 'startDate', end: 'deadLine' },
   documentResult: { at: 'documentResultDate' },
   interview: { start: 'interviewStartDate', end: 'interviewDeadLine' },
+  finalResult: { at: 'finalResultAnnounceDate' },
   orientation: { at: 'otDate' },
 };
 
+// 서류 접수는 API에 노출 여부가 없어 항상 노출·필수다
+const VISIBILITY_KEYS: Record<string, RoundNoticeVisibilityKey> = {
+  documentResult: 'isDocumentResultVisible',
+  interview: 'isInterviewVisible',
+  finalResult: 'isFinalResultVisible',
+  orientation: 'isOtVisible',
+};
+
 const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetting => ({
-  schedules: RECRUIT_NOTICE_SETTING_MOCK.schedules.map((schedule) => ({
-    ...schedule,
-    fields: schedule.fields.map((field) => {
-      const dateKey = DATE_KEYS[schedule.key]?.[field.key];
-      const value = dateKey && notice?.[dateKey];
-      return value ? { ...field, date: value.slice(0, 10), time: value.slice(11, 19) } : field;
-    }),
-  })),
+  schedules: RECRUIT_NOTICE_SETTING_MOCK.schedules.map((schedule) => {
+    const visibilityKey = VISIBILITY_KEYS[schedule.key];
+    return {
+      ...schedule,
+      isVisible: notice?.startDate && visibilityKey ? notice[visibilityKey] : schedule.isVisible,
+      fields: schedule.fields.map((field) => {
+        const dateKey = DATE_KEYS[schedule.key]?.[field.key];
+        const value = dateKey && notice?.[dateKey];
+        return value ? { ...field, date: value.slice(0, 10), time: value.slice(11, 19) } : field;
+      }),
+    };
+  }),
   faqs: notice?.faqs.length
     ? notice.faqs.map(({ id, question, answer }) => ({ id: String(id), question, answer }))
     : RECRUIT_NOTICE_SETTING_MOCK.faqs,
@@ -54,18 +68,22 @@ const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetti
 
 const toTimeWithSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time);
 
-const toNoticeRequest = (values: RecruitNoticeSetting) => {
+const toNoticeRequest = (values: RecruitNoticeSetting): RoundNoticeRequest => {
   const dates: Partial<Record<RoundNoticeDateKey, string>> = {};
-  values.schedules.forEach((schedule) =>
+  const visibility = {} as Record<RoundNoticeVisibilityKey, boolean>;
+  values.schedules.forEach((schedule) => {
+    const visibilityKey = VISIBILITY_KEYS[schedule.key];
+    if (visibilityKey) visibility[visibilityKey] = schedule.isVisible;
     schedule.fields.forEach((field) => {
       const dateKey = DATE_KEYS[schedule.key]?.[field.key];
       if (dateKey && field.date && field.time) dates[dateKey] = `${field.date}T${toTimeWithSeconds(field.time)}`;
-    }),
-  );
+    });
+  });
   return {
     ...dates,
+    ...visibility,
     faqs: values.faqs.map(({ question, answer }) => ({ question, answer })),
-  } as RoundNoticeRequest;
+  };
 };
 
 export interface NoticeSettingSectionProps {
@@ -93,7 +111,7 @@ const isEndBeforeStart = (schedule: RecruitScheduleItem, field: RecruitScheduleF
 };
 
 const isScheduleFilled = (schedule: RecruitScheduleItem) =>
-  !schedule.isVisible ||
+  (!!VISIBILITY_KEYS[schedule.key] && !schedule.isVisible) ||
   schedule.fields.every(
     (field) => field.date !== '' && field.time !== '' && !isPastField(field) && !isEndBeforeStart(schedule, field),
   );
@@ -214,15 +232,17 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
                 );
               })}
             </FieldGroup>
-            <VisibilityRow>
-              <FieldLabel>항목 노출 여부</FieldLabel>
-              <Switch
-                aria-label={`${schedule.title} 항목 노출 여부`}
-                checked={schedule.isVisible}
-                disabled={!isEditing}
-                onChange={(isVisible) => updateSchedule(schedule.key, { isVisible })}
-              />
-            </VisibilityRow>
+            {VISIBILITY_KEYS[schedule.key] && (
+              <VisibilityRow>
+                <FieldLabel>항목 노출 여부</FieldLabel>
+                <Switch
+                  aria-label={`${schedule.title} 항목 노출 여부`}
+                  checked={schedule.isVisible}
+                  disabled={!isEditing}
+                  onChange={(isVisible) => updateSchedule(schedule.key, { isVisible })}
+                />
+              </VisibilityRow>
+            )}
           </Card>
         ))}
       </Group>
