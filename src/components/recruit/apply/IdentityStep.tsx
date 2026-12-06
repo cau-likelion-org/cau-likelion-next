@@ -11,7 +11,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import EmailVerificationField from '@recruit/EmailVerificationField';
 import PasswordFields, { isPasswordFieldsValid } from '@recruit/PasswordFields';
-import { ApplicantProfile, signupApplicant } from 'src/apis/recruitment';
+import { ApplicantProfile, getApplicantStatus, signupApplicant } from 'src/apis/recruitment';
 import { getServerErrorCode } from '@utils/index';
 import { formatPhoneNumber, isEmailFormatInvalid, isPhoneFormatInvalid, isUnfilled } from '@utils/validation';
 import { Label } from '@utils/constant/color';
@@ -62,11 +62,28 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
       if (errorCode === 'RECRUITMENT_NOT_IN_APPLY_PERIOD') return setDialog('closed');
       setDialog(null);
       // 인증 후 30분이 지나 토큰이 만료되면 이메일 인증부터 다시 받는다
-      if (errorCode === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') {
-        setVerificationToken(null);
-        return setFailMessage('이메일 인증이 만료되었습니다. 다시 인증해 주세요.');
-      }
+      if (errorCode === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') return expireVerification();
       setFailMessage('계정을 생성하지 못했습니다. 다시 시도해 주세요.');
+    },
+  });
+
+  const expireVerification = () => {
+    setVerificationToken(null);
+    setFailMessage('이메일 인증이 만료되었습니다. 다시 인증해 주세요.');
+  };
+
+  // 계정을 만들기 전에 이미 작성 중이거나 제출한 지원자인지 먼저 확인한다
+  const statusMutation = useMutation({
+    mutationFn: getApplicantStatus,
+    networkMode: 'always',
+    onSuccess: (status) => {
+      if (status === 'IN_PROGRESS') return setDialog('inProgress');
+      if (status === 'APPLIED') return setDialog('submitted');
+      setDialog('confirm');
+    },
+    onError: (error) => {
+      if (getServerErrorCode(error) === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') return expireVerification();
+      setFailMessage('지원 상태를 확인하지 못했습니다. 다시 시도해 주세요.');
     },
   });
 
@@ -132,7 +149,11 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           <DetailButton type="button">내용 확인</DetailButton>
         </AgreementRow>
       </Fields>
-      <Button disabled={!canProceed} onClick={() => setDialog('confirm')}>
+      <Button
+        disabled={!canProceed}
+        loading={statusMutation.isPending}
+        onClick={() => verificationToken && statusMutation.mutate(verificationToken)}
+      >
         다음
       </Button>
       {dialog === 'confirm' && (
