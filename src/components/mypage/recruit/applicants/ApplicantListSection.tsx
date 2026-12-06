@@ -153,14 +153,17 @@ const ApplicantListSection = () => {
         <SummaryRow>
           <SummaryTitle>
             <SummaryHeading>전체 지원자</SummaryHeading>
-            {selectedRound && (
-              <TextSelect
-                ariaLabel="모집 기수"
-                options={roundOptions.map((round) => toRoundLabel(round.name))}
-                value={toRoundLabel(selectedRound.name)}
-                onChange={changeRound}
-              />
-            )}
+            {selectedRound &&
+              (roundOptions.length > 1 ? (
+                <TextSelect
+                  ariaLabel="모집 기수"
+                  options={roundOptions.map((round) => toRoundLabel(round.name))}
+                  value={toRoundLabel(selectedRound.name)}
+                  onChange={changeRound}
+                />
+              ) : (
+                <RoundLabel>{toRoundLabel(selectedRound.name)}</RoundLabel>
+              ))}
           </SummaryTitle>
           <StatCounts
             items={[
@@ -310,6 +313,13 @@ const SummaryHeading = styled.h3`
   margin: 0;
   color: ${Black.b900};
   ${typographyCss(Typography.title3.bold)}
+`;
+
+const RoundLabel = styled.span`
+  padding: 4px 0;
+  color: ${Label.strong};
+  white-space: nowrap;
+  ${typographyCss(Typography.headline2.medium)}
 `;
 
 const Content = styled.div`
