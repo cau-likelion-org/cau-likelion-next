@@ -23,7 +23,8 @@ import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
-import { parseKstDateTime, toKstDateString } from '@utils/recruitNotice';
+import { toKstDateString } from '@utils/date';
+import { parseKstDateTime } from '@utils/recruitNotice';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 

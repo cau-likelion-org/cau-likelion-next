@@ -110,7 +110,6 @@ describe('useLeaveGuard', () => {
   });
 
   it('뒤로가기 이탈을 확인하면 새 기록을 쌓지 않고 한 칸 돌아간다', () => {
-    vi.spyOn(window.history, 'pushState');
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
     const { result } = renderHook(() => useLeaveGuard(true));
     act(() => {
