@@ -14,7 +14,7 @@ import EditButton from '@mypage/admin/EditButton';
 import Alert from '@common/alert/Alert';
 import { IcSearch } from '@assets/svg';
 import { NUMERIC_ONLY_REGEX, ROLE_LABEL } from '@utils/constant';
-import { excludeCommonPart } from '@utils/index';
+import { excludeCommonPart, invertRecord } from '@utils/index';
 import { isEmailFormatInvalid } from '@utils/validation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -22,6 +22,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 export const ALL_FILTER = '전체';
 const NO_PART_LABEL = '소속 없음';
 const ROLE_OPTIONS: MemberRole[] = ['BABY_LION', 'ADULT_LION', 'STAFF', 'PRESIDENT', 'ADMIN'];
+const ROLE_BY_LABEL: Partial<Record<string, MemberRole>> = invertRecord(ROLE_LABEL);
 
 export interface MemberEditUpdate {
   id: number;
@@ -191,7 +192,7 @@ const MemberSection = ({
   };
 
   const changeRole = (member: MemberResponse, label: string) => {
-    const role = (Object.keys(ROLE_LABEL) as MemberRole[]).find((key) => ROLE_LABEL[key] === label);
+    const role = ROLE_BY_LABEL[label];
     if (!role) return;
     setEdits((prev) => {
       const next = new Map(prev);
