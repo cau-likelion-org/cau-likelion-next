@@ -235,7 +235,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
                         <TextSelect
                           tone="cell"
                           ariaLabel={`${applicant.name} 결과`}
-                          placeholder={UNSET}
+                          placeholder="선택"
                           options={options}
                           value={result ? SCREENING_RESULT_LABEL[result] : ''}
                           onChange={(label) => {
