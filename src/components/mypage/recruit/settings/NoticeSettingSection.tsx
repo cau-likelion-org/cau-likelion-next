@@ -23,8 +23,7 @@ import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
-import { toDateString } from '@utils/date';
-import { parseKstDateTime } from '@utils/recruitNotice';
+import { parseKstDateTime, toKstDateString } from '@utils/recruitNotice';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -138,7 +137,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
 
   useNotifyDirtyChange(isDirty, onDirtyChange);
-  const today = toDateString(new Date());
+  const today = toKstDateString(new Date());
 
   const isFilled = isNoticeFilled(values);
 

@@ -37,6 +37,8 @@ const TIME_ZONE_SUFFIX = /([zZ]|[+-]\d{2}:?\d{2})$/;
 // 서버는 시간대 없이 한국 시간(LocalDateTime)으로 내려주므로, 접속한 기기의 시간대와 관계없이 KST로 읽는다
 export const parseKstDateTime = (value: string) => new Date(TIME_ZONE_SUFFIX.test(value) ? value : `${value}+09:00`);
 
+export const toKstDateString = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
+
 const toOpenLabel = (date: Date) => {
   const kst = new Date(date.getTime() + KST_OFFSET_MS);
   const time = `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`;
