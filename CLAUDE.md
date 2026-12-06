@@ -128,6 +128,7 @@ src/
 - 한 페이지가 여러 섹션으로 나뉘면 섹션별 폴더에 섹션과 그 부품을 함께 둔다 (예: `home/main/`, `about/curriculum/`)
 - `component/` 같은 중간 층은 만들지 않는다
 - 다른 기능 폴더의 파일을 가져다 써야 하면, 그 파일을 `common`으로 옮기는 것부터 검토한다
+  - 예외: 다른 페이지의 섹션을 그대로 다시 보여줄 때는 원래 페이지 폴더에서 가져다 쓴다 (예: `/recruit`가 `about/talent`, `about/curriculum`, `about/roadmap` 섹션을 그대로 사용)
 
 **`src/pages` 파일 규칙**: 하위 경로가 없으면 파일 하나(`about.tsx`), 하위 경로가 있으면 폴더 + `index.tsx`(`signup/index.tsx`, `signup/success.tsx`)로 둔다.
 

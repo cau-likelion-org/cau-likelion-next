@@ -2,7 +2,7 @@ import { ReactElement } from 'react';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
-import PasswordResetForm from '@recruit/history/PasswordResetForm';
+import PasswordResetForm from '@recruit/reset-password/PasswordResetForm';
 
 const RecruitResetPassword = () => (
   <Wrapper>

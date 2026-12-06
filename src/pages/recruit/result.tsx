@@ -7,7 +7,7 @@ import Alert from '@common/alert/Alert';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import ApplicantLoginForm from '@recruit/history/ApplicantLoginForm';
+import ApplicantLoginForm from '@recruit/ApplicantLoginForm';
 import RecruitResultLayout from '@recruit/RecruitResultLayout';
 import RecruitResultMessage from '@recruit/result/RecruitResultMessage';
 import { getLatestApplicantResult } from 'src/apis/recruitment';

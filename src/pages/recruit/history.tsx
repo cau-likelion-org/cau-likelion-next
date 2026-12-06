@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import ApplicantLoginForm, { SubmittedHistory } from '@recruit/history/ApplicantLoginForm';
+import ApplicantLoginForm, { SubmittedHistory } from '@recruit/ApplicantLoginForm';
 import RecruitSummary from '@recruit/RecruitSummary';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { toDateTimeLabel } from '@utils/date';
