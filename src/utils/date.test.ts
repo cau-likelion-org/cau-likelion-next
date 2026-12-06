@@ -6,6 +6,7 @@ import {
   formatInterviewSlots,
   toDateString,
   toDateTimeLabel,
+  getKstHours,
   toKstDateString,
 } from './date';
 
@@ -73,5 +74,12 @@ describe('toKstDateString', () => {
   it('기기 시간대와 관계없이 한국 날짜를 돌려준다', () => {
     expect(toKstDateString(new Date('2027-03-08T14:59:00Z'))).toBe('2027-03-08');
     expect(toKstDateString(new Date('2027-03-08T15:00:00Z'))).toBe('2027-03-09');
+  });
+});
+
+describe('getKstHours', () => {
+  it('기기 시간대와 관계없이 한국 시각의 시를 돌려준다', () => {
+    expect(getKstHours(new Date('2027-03-08T14:59:00Z'))).toBe(23);
+    expect(getKstHours(new Date('2027-03-08T15:00:00Z'))).toBe(0);
   });
 });

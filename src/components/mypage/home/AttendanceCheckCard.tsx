@@ -7,7 +7,7 @@ import TextField from '@common/textField/TextField';
 import { AttendanceStatusResponse, checkAttendance, getMyAttendances } from 'src/apis/attendance';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerMessage } from '@utils/index';
-import { toDateString } from '@utils/date';
+import { toKstDateString } from '@utils/date';
 import { track, getDeviceType, newAttemptId } from 'src/lib/amplitude';
 import { BackgroundWhite, Black, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -58,7 +58,7 @@ const AttendanceCheckCard = ({ isTarget = true }: { isTarget?: boolean }) => {
   });
 
   // 오늘 날짜의 세션만 출석체크 대상이다. 세션이 없으면 체크할 것도 없다.
-  const todayRecord = (records ?? []).find((record) => record.date === toDateString(new Date()));
+  const todayRecord = (records ?? []).find((record) => record.date === toKstDateString(new Date()));
 
   const checkIn = useMutation({
     mutationFn: (password: string) => checkAttendance(tokenState, password),
