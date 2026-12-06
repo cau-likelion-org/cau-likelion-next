@@ -56,7 +56,8 @@ export type RoundNoticeVisibilityKey =
   'isDocumentResultVisible' | 'isInterviewVisible' | 'isFinalResultVisible' | 'isOtVisible';
 
 // 서류 접수 시작·마감만 항상 필수이고, 나머지 일정은 노출을 켰을 때만 필수다
-export type RoundNoticeRequest = Partial<Record<RoundNoticeDateKey, string>> &
+export type RoundNoticeRequest = Record<'startDate' | 'deadLine', string> &
+  Partial<Record<RoundNoticeDateKey, string>> &
   Record<RoundNoticeVisibilityKey, boolean> & {
     faqs: { question: string; answer: string }[];
   };

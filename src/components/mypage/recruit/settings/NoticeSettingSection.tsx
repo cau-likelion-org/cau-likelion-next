@@ -79,8 +79,12 @@ const toNoticeRequest = (values: RecruitNoticeSetting): RoundNoticeRequest => {
       if (dateKey && field.date && field.time) dates[dateKey] = `${field.date}T${toTimeWithSeconds(field.time)}`;
     });
   });
+  // 서류 접수는 항상 노출·필수라 저장 전 검증에서 비어 있지 않음이 보장된다
+  const { startDate = '', deadLine = '', ...optionalDates } = dates;
   return {
-    ...dates,
+    startDate,
+    deadLine,
+    ...optionalDates,
     ...visibility,
     faqs: values.faqs.map(({ question, answer }) => ({ question, answer })),
   };
@@ -111,7 +115,7 @@ const isEndBeforeStart = (schedule: RecruitScheduleItem, field: RecruitScheduleF
 };
 
 const isScheduleFilled = (schedule: RecruitScheduleItem) =>
-  !schedule.isVisible ||
+  (!!VISIBILITY_KEYS[schedule.key] && !schedule.isVisible) ||
   schedule.fields.every(
     (field) => field.date !== '' && field.time !== '' && !isPastField(field) && !isEndBeforeStart(schedule, field),
   );
@@ -233,15 +237,17 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
                 );
               })}
             </FieldGroup>
-            <VisibilityRow>
-              <FieldLabel>항목 노출 여부</FieldLabel>
-              <Switch
-                aria-label={`${schedule.title} 항목 노출 여부`}
-                checked={schedule.isVisible}
-                disabled={!isEditing}
-                onChange={(isVisible) => updateSchedule(schedule.key, { isVisible })}
-              />
-            </VisibilityRow>
+            {VISIBILITY_KEYS[schedule.key] && (
+              <VisibilityRow>
+                <FieldLabel>항목 노출 여부</FieldLabel>
+                <Switch
+                  aria-label={`${schedule.title} 항목 노출 여부`}
+                  checked={schedule.isVisible}
+                  disabled={!isEditing}
+                  onChange={(isVisible) => updateSchedule(schedule.key, { isVisible })}
+                />
+              </VisibilityRow>
+            )}
           </Card>
         ))}
       </Group>
