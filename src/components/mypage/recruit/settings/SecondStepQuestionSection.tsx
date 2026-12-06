@@ -11,20 +11,13 @@ import LoadingArea from '@common/loading/LoadingArea';
 import { createId } from '@utils/listSync';
 import { IcPlus } from '@assets/svg';
 import { getCurrentRoundNotice, getPartQuestions } from 'src/apis/recruitment';
-import {
-  ROUND_PARTS_QUERY_KEY,
-  createQuestion,
-  deleteQuestion,
-  getRoundParts,
-  reorderQuestions,
-  updateQuestion as saveQuestion,
-} from 'src/apis/recruitmentAdmin';
+import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
 import { parseKstDateTime } from '@utils/recruitNotice';
-import { diffQuestions, toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
+import { toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -112,26 +105,11 @@ const SecondStepQuestionForm = ({
     if (invalidPart) setActivePartId(invalidPart.partId);
   };
 
-  // 파트마다 삭제 → 수정 → 등록 → 순서 변경 순으로 보내고, 서버 id가 붙은 문항으로 다시 받아 화면 상태를 맞춘다
+  // 바뀐 파트만 최종 문항 목록을 통째로 보내고, 서버 id가 붙은 문항으로 다시 받아 화면 상태를 맞춘다
   const savePart = async (part: RecruitPartQuestions) => {
     const before = (savedValues ?? initialValues).parts.find((item) => item.partId === part.partId)?.questions ?? [];
-    const { deletedIds, updated, created } = diffQuestions(before, part.questions);
-    for (const id of deletedIds) await deleteQuestion(id, tokenState);
-    for (const question of updated)
-      await saveQuestion(Number(question.id), toQuestionSaveRequest(question), tokenState);
-    const createdIds = new Map<string, number>();
-    for (const question of created) {
-      const { id } = await createQuestion(part.partId, toQuestionSaveRequest(question), tokenState);
-      createdIds.set(question.id, id);
-    }
-    const toServerId = (question: RecruitQuestion) => createdIds.get(question.id) ?? Number(question.id);
-    const order = part.questions.map(toServerId);
-    const serverOrder = [
-      ...before.filter((question) => !deletedIds.includes(Number(question.id))).map(toServerId),
-      ...created.map(toServerId),
-    ];
-    if (order.join() !== serverOrder.join()) await reorderQuestions(part.partId, order, tokenState);
-    const fresh = await getPartQuestions(part.partId);
+    if (JSON.stringify(before) === JSON.stringify(part.questions)) return part;
+    const fresh = await saveQuestions(part.partId, part.questions.map(toQuestionSaveRequest), tokenState);
     queryClient.setQueryData(partQuestionsKey(part.partId), fresh);
     return { ...part, questions: toRecruitQuestions(fresh) };
   };
@@ -149,7 +127,7 @@ const SecondStepQuestionForm = ({
       queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY });
       onSaved(!!savedValues);
     },
-    // 일부 요청만 반영됐을 수 있어, 다시 저장할 때 같은 문항이 중복 등록되지 않도록 서버 상태로 다시 연다
+    // 앞 파트만 저장되고 뒤 파트에서 실패했을 수 있어, 서버 상태로 다시 연다
     onError: () => {
       onSaveFailed();
       onSaveInterrupted();
