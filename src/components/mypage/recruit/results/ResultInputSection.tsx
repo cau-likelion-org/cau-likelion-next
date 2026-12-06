@@ -21,14 +21,13 @@ import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
 const PAGE_SIZE = 6;
 const UNSET = '미입력';
-const RESULTS: ScreeningResult[] = ['PASS', 'FAIL', 'HOLD'];
+const RESULTS: ScreeningResult[] = ['PASS', 'FAIL'];
 const toResult = (label: string) => RESULTS.find((result) => SCREENING_RESULT_LABEL[result] === label);
 
 export interface ResultInputSectionProps {
   title: string;
   stage: ScreeningStage;
   applicants: ApplicantDetail[];
-  isPublished: boolean;
   interviews: Record<number, InterviewInfo>;
   pending: Record<number, ScreeningResult>;
   selectedIds: number[];
@@ -42,27 +41,10 @@ export const getSavedResult = (stage: ScreeningStage, applicant: ApplicantDetail
   stage === 'DOCUMENT' ? applicant.documentResult : applicant.interviewResult;
 
 const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(function ResultInputSection(
-  {
-    title,
-    stage,
-    applicants,
-    isPublished,
-    interviews,
-    pending,
-    selectedIds,
-    saving,
-    onPendingChange,
-    onSelectedIdsChange,
-    onSave,
-  },
+  { title, stage, applicants, interviews, pending, selectedIds, saving, onPendingChange, onSelectedIdsChange, onSave },
   ref,
 ) {
   const currentResult = (applicant: ApplicantDetail) => pending[applicant.id] ?? getSavedResult(stage, applicant);
-  // 공개 후에는 합격·불합격을 보류로 되돌릴 수 없다
-  const canHold = (applicant: ApplicantDetail) => {
-    const savedResult = getSavedResult(stage, applicant);
-    return !isPublished || (savedResult !== 'PASS' && savedResult !== 'FAIL');
-  };
 
   const {
     statusFilter,
@@ -102,7 +84,6 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
   const toggleSelected = (id: number, checked: boolean) =>
     onSelectedIdsChange(checked ? [...selectedIds, id] : selectedIds.filter((selectedId) => selectedId !== id));
 
-  const selectedApplicants = applicants.filter((applicant) => selectedIds.includes(applicant.id));
   const counts = RESULTS.map((result) => ({
     label: SCREENING_RESULT_LABEL[result],
     count: applicants.filter((applicant) => currentResult(applicant) === result).length,
@@ -168,14 +149,6 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
           <Button size="small" color="assistive" disabled={selectedIds.length === 0} onClick={() => applyBulk('FAIL')}>
             불합격
           </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            disabled={selectedIds.length === 0 || !selectedApplicants.every(canHold)}
-            onClick={() => applyBulk('HOLD')}
-          >
-            보류
-          </Button>
         </GrayBox>
         {filtered.length === 0 ? (
           <Empty message={applicants.length === 0 ? '결과를 입력할 지원자가 없습니다' : '검색 결과가 없습니다'} />
@@ -212,9 +185,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
                 {pageItems.map((applicant) => {
                   const result = currentResult(applicant);
                   const interview = interviews[applicant.id];
-                  const options = RESULTS.filter((item) => item !== 'HOLD' || canHold(applicant)).map(
-                    (item) => SCREENING_RESULT_LABEL[item],
-                  );
+                  const options = RESULTS.map((item) => SCREENING_RESULT_LABEL[item]);
                   return (
                     <BodyRow key={applicant.id} role="row">
                       <CheckCell role="cell">
