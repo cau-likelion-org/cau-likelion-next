@@ -19,7 +19,7 @@ import {
   updateRoundNotice,
 } from 'src/apis/recruitmentAdmin';
 import { RECRUIT_NOTICE_QUERY_KEY } from 'src/apis/useRecruitInfo';
-import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useEditableSetting from 'src/hooks/useEditableSetting';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
@@ -126,15 +126,12 @@ const isNoticeFilled = (notice: RecruitNoticeSetting) =>
 const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: NoticeSettingFormProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
-  const [initialValues] = useState(() => toNoticeSetting(notice));
-  const [values, setValues] = useState(initialValues);
-  const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
   const [hasSaved, setHasSaved] = useState(!!notice?.startDate);
-  const [isEditing, setIsEditing] = useState(!hasSaved);
-  const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
-
-  useNotifyDirtyChange(isDirty, onDirtyChange);
+  const { values, setValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+    toNoticeSetting(notice),
+    { startEditing: !hasSaved, onDirtyChange },
+  );
   const today = toKstDateString(new Date());
 
   const isFilled = isNoticeFilled(values);
@@ -150,9 +147,8 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
     onSuccess: (_, nextValues) => {
       queryClient.invalidateQueries({ queryKey: CURRENT_ROUND_NOTICE_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: RECRUIT_NOTICE_QUERY_KEY });
-      setSavedValues(nextValues);
+      finishSave(nextValues);
       setHasSaved(true);
-      setIsEditing(false);
       onSaved(hasSaved);
     },
     onError: onSaveFailed,
@@ -165,8 +161,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
 
   const handleCancel = () => {
     hideErrors();
-    setValues(savedValues);
-    setIsEditing(false);
+    cancelEdit();
   };
 
   const updateSchedule = (key: string, patch: Partial<RecruitScheduleItem>) => {
@@ -275,7 +270,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
             </Button>
           </>
         ) : (
-          <Button variant="outlined" onClick={() => setIsEditing(true)}>
+          <Button variant="outlined" onClick={startEdit}>
             수정
           </Button>
         )}

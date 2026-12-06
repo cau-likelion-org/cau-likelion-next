@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
@@ -14,7 +14,7 @@ import {
   getRoundParts,
   updateRoundParts,
 } from 'src/apis/recruitmentAdmin';
-import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useEditableSetting from 'src/hooks/useEditableSetting';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
@@ -42,15 +42,20 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
   const parts = excludeCommonPart(
     (roundParts?.parts ?? []).map((part) => ({ ...part, id: part.partId, name: part.partName })),
   );
-  const [savedQuotas, setSavedQuotas] = useState<Quotas>(() =>
+  const hasSaved = parts.some((part) => part.roundPartId !== null);
+  const {
+    values: quotas,
+    setValues: setQuotas,
+    isEditing,
+    startEdit,
+    finishSave,
+    cancelEdit,
+  } = useEditableSetting<Quotas>(
     Object.fromEntries(
       parts.filter((part) => part.headCount !== null).map((part) => [part.id, String(part.headCount)]),
     ),
+    { startEditing: !hasSaved, onDirtyChange },
   );
-  const [quotas, setQuotas] = useState(savedQuotas);
-  const hasSaved = parts.some((part) => part.roundPartId !== null);
-  const [isEditing, setIsEditing] = useState(!hasSaved);
-  useNotifyDirtyChange(JSON.stringify(quotas) !== JSON.stringify(savedQuotas), onDirtyChange);
 
   const generationNumber = roundParts ? String(roundParts.generation) : '';
   const isFilled = parts.length > 0 && parts.every((part) => !!quotas[part.id]);
@@ -69,8 +74,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
     },
     onSuccess: (_, nextQuotas) => {
       queryClient.invalidateQueries({ queryKey: ROUND_PARTS_QUERY_KEY });
-      setSavedQuotas(nextQuotas);
-      setIsEditing(false);
+      finishSave(nextQuotas);
       onSaved(hasSaved);
     },
     onError: onSaveFailed,
@@ -83,8 +87,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
 
   const handleCancel = () => {
     hideErrors();
-    setQuotas(savedQuotas);
-    setIsEditing(false);
+    cancelEdit();
   };
 
   const updateQuota = (partId: number, quota: string) => {
@@ -143,7 +146,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
             </Button>
           </>
         ) : (
-          <Button variant="outlined" onClick={() => setIsEditing(true)}>
+          <Button variant="outlined" onClick={startEdit}>
             수정
           </Button>
         )}

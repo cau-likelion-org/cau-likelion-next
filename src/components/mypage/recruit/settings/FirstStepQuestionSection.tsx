@@ -16,7 +16,7 @@ import {
   getInterviewTimeSetting,
   saveInterviewTimeSetting,
 } from 'src/apis/recruitmentAdmin';
-import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useEditableSetting from 'src/hooks/useEditableSetting';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { toSlotGridEndTime } from '@utils/interviewTimes';
@@ -63,13 +63,12 @@ interface FirstStepQuestionFormProps extends FirstStepQuestionSectionProps {
 const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }: FirstStepQuestionFormProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
-  const [initialValues] = useState<InterviewPeriod>(() => toInterviewPeriod(setting));
-  const [values, setValues] = useState(initialValues);
-  const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
-  const [hasSaved, setHasSaved] = useState(initialValues.startDate !== '');
-  const [isEditing, setIsEditing] = useState(!hasSaved);
-  useNotifyDirtyChange(JSON.stringify(values) !== JSON.stringify(savedValues), onDirtyChange);
+  const [hasSaved, setHasSaved] = useState(!!setting.ableStartDate);
+  const { values, setValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting<InterviewPeriod>(
+    toInterviewPeriod(setting),
+    { startEditing: !hasSaved, onDirtyChange },
+  );
 
   const update = (patch: Partial<InterviewPeriod>) => setValues((prev) => ({ ...prev, ...patch }));
 
@@ -103,9 +102,8 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
     onSuccess: (_, nextValues) => {
       queryClient.invalidateQueries({ queryKey: SETTING_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: INTERVIEW_TIMES_QUERY_KEY });
-      setSavedValues(nextValues);
+      finishSave(nextValues);
       setHasSaved(true);
-      setIsEditing(false);
       onSaved(hasSaved);
     },
     onError: onSaveFailed,
@@ -125,8 +123,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
 
   const handleCancel = () => {
     hideErrors();
-    setValues(savedValues);
-    setIsEditing(false);
+    cancelEdit();
   };
 
   return (
@@ -234,7 +231,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
             </Button>
           </>
         ) : (
-          <Button variant="outlined" disabled={!setting.editable} onClick={() => setIsEditing(true)}>
+          <Button variant="outlined" disabled={!setting.editable} onClick={startEdit}>
             수정
           </Button>
         )}
