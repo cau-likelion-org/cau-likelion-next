@@ -6,12 +6,12 @@ import { AccentTint, Label, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useId, useRef } from 'react';
 import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
 import { PROJECT_CATEGORY_LABEL, ProjectResponseDto, getProjectDetail, getSortedProjectImages } from 'src/apis/project';
-import useScrollLock from 'src/hooks/useScrollLock';
+import useFocusTrap from 'src/hooks/useFocusTrap';
 import { isAdminRole } from '@utils/role';
 import styled from 'styled-components';
 import ImageCarousel from '@common/carousel/ImageCarousel';
@@ -35,21 +35,15 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
     initialData: staticData && String(staticData.id) === projectId ? staticData : undefined,
   });
 
-  useScrollLock();
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  const titleId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(modalRef, onClose);
 
   const project = data ?? staticData ?? undefined;
 
   return (
     <Overlay onDimmerClick={onClose}>
-      <ModalOuter>
+      <ModalOuter ref={modalRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <ModalScrollArea deps={[project]}>
           {/* 모바일은 모달이 화면을 덮어 배경 클릭으로 닫을 수 없으므로, 로딩 중에도 닫기 버튼을 노출한다 */}
           <MobileHeader>
@@ -65,7 +59,7 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
             <Contents>
               <ImageCarousel images={getSortedProjectImages(project.images)} />
               <TextBlock>
-                <Title>{project.title}</Title>
+                <Title id={titleId}>{project.title}</Title>
                 {project.tagline && <Description>{project.tagline}</Description>}
                 <BadgeRow>
                   <Badge>{project.generationNumber}기</Badge>
@@ -123,6 +117,7 @@ const ModalOuter = styled.div`
   overflow: hidden;
   border-radius: 16px;
   background-color: #fff;
+  outline: none;
 
   ${media.md} {
     width: 711px;
