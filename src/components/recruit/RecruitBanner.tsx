@@ -4,8 +4,8 @@ import styled from 'styled-components';
 import { BackgroundWhite, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { FontFamily, Typography, typographyCss } from '@utils/constant/typography';
-import IllustBanner from '@assets/svg/illustration/illust-recruit-banner.svg';
-import IllustBannerMobile from '@assets/svg/illustration/illust-recruit-banner-mobile.svg';
+import bannerIllustUrl from '@assets/svg/illustration/illust-recruit-banner.svg?url';
+import bannerIllustMobileUrl from '@assets/svg/illustration/illust-recruit-banner-mobile.svg?url';
 
 const cafe24Ohsquare = localFont({
   src: '../../assets/fonts/Cafe24Ohsquare-v2.0.woff2',
@@ -13,8 +13,9 @@ const cafe24Ohsquare = localFont({
   display: 'swap',
 });
 
-const STAGE_WIDTH = 1440;
-const MOBILE_STAGE_WIDTH = 375;
+// 그래픽이 1440·375 무대 밖까지 뻗어 있어 넓힌 SVG를 쓰고, 무대 가운데에 맞도록 중심을 옮긴다
+const ILLUST = { width: 1680.128, centerOffset: -98.034 };
+const MOBILE_ILLUST = { width: 768.406, centerOffset: -79.04 };
 
 export interface RecruitBannerProps {
   generation: number;
@@ -23,7 +24,6 @@ export interface RecruitBannerProps {
 const RecruitBanner = ({ generation }: RecruitBannerProps) => (
   <Wrapper>
     <Illust aria-hidden />
-    <IllustMobile aria-hidden />
     <TextGroup>
       <Title>
         중앙대 멋쟁이사자처럼의
@@ -49,32 +49,19 @@ const Wrapper = styled.div`
   background-color: ${Orange.o500};
 `;
 
-const Illust = styled(IllustBanner)`
+const Illust = styled.div`
   position: absolute;
   top: 0;
-  left: 50%;
+  left: calc(50% + ${ILLUST.centerOffset}px);
   transform: translateX(-50%);
-  width: ${STAGE_WIDTH}px;
+  width: ${ILLUST.width}px;
   height: 100%;
-  overflow: visible;
+  background: url(${bannerIllustUrl}) center / 100% 100% no-repeat;
 
   ${media.xs} {
-    display: none;
-  }
-`;
-
-const IllustMobile = styled(IllustBannerMobile)`
-  display: none;
-
-  ${media.xs} {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: ${MOBILE_STAGE_WIDTH}px;
-    height: 100%;
-    overflow: visible;
+    left: calc(50% + ${MOBILE_ILLUST.centerOffset}px);
+    width: ${MOBILE_ILLUST.width}px;
+    background-image: url(${bannerIllustMobileUrl});
   }
 `;
 
