@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import useTokenStore from 'src/store/useTokenStore';
-import { GENERATIONS_QUERY_KEY } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { createGalleryProject, GALLERY_PROJECT_CATEGORY_LABEL } from 'src/apis/gallery';
-import { getGenerations } from 'src/apis/project';
 import PostUploadModal, { PostUploadModalSubmitValues } from '../PostUploadModal';
 import { invertRecord } from '@utils/index';
 
@@ -18,7 +17,7 @@ const ProjectUploadModal = ({ onClose, onSuccess }: ProjectUploadModalProps) => 
   const tokenState = useTokenStore((state) => state.token);
   const { data: generations } = useQuery({
     queryKey: GENERATIONS_QUERY_KEY,
-    queryFn: () => getGenerations(tokenState),
+    queryFn: getGenerations,
     enabled: !!tokenState.access,
   });
   const createMutation = useMutation({

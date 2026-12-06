@@ -17,7 +17,7 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import ListboxSelect from '@common/select/ListboxSelect';
 import ChipInput from '@common/chipInput/ChipInput';
 import { Generation } from '@@types/request';
-import { GENERATIONS_QUERY_KEY } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
   ADMIN_PROJECT_QUERY_KEY,
   PROJECT_CREATED_FLAG_KEY,
@@ -28,7 +28,6 @@ import {
   ProjectResponseDto,
   createProject,
   deleteProject,
-  getGenerations,
   updateProject,
   uploadProjectImage,
 } from 'src/apis/project';
@@ -125,7 +124,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
 
   const { data: generations, isError: isGenerationsError } = useQuery<Generation[]>({
     queryKey: GENERATIONS_QUERY_KEY,
-    queryFn: () => getGenerations(tokenState),
+    queryFn: getGenerations,
     enabled: !!tokenState.access,
   });
   const matchedGeneration = generations?.find((item) => item.number === Number(generation));
