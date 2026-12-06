@@ -18,6 +18,7 @@ import {
   createRoundNotice,
   updateRoundNotice,
 } from 'src/apis/recruitmentAdmin';
+import { RECRUIT_NOTICE_QUERY_KEY } from 'src/apis/useRecruitInfo';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
@@ -144,6 +145,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
         : createRoundNotice(toNoticeRequest(nextValues), tokenState),
     onSuccess: (_, nextValues) => {
       queryClient.invalidateQueries({ queryKey: NOTICE_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: RECRUIT_NOTICE_QUERY_KEY });
       setSavedValues(nextValues);
       setHasSaved(true);
       setIsEditing(false);

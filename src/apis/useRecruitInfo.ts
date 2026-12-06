@@ -5,7 +5,7 @@ import { toRecruitInfo } from '@utils/recruitNotice';
 import { RoundNoticeResponse, getLatestRoundNotice } from './recruitment';
 
 // 백오피스는 같은 공고를 rounds/current로 받으므로 캐시가 섞이지 않게 키를 따로 쓴다
-const RECRUIT_NOTICE_QUERY_KEY = ['recruitLatestNotice'];
+export const RECRUIT_NOTICE_QUERY_KEY = ['recruitLatestNotice'];
 
 export const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
   if (!notice?.startDate || !notice.deadLine || notice.generation === null) return null;
