@@ -11,11 +11,16 @@ import { NextPage } from 'next';
 import LayoutDefault from '@common/layout/LayoutDefault';
 import Loading from '@common/loading/Loading';
 import RecruitModalRoot from '@home/main/RecruitModalRoot';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import NextRouter, { Router } from 'next/router';
 import ErrorBoundary from '@common/errorBoundary/ErrorBoundary';
 import useTokenStore from 'src/store/useTokenStore';
-import { registerMessagingServiceWorker, subscribeForegroundNotification } from 'src/lib/pushNotification';
+import {
+  refreshFcmTokenIfGranted,
+  registerMessagingServiceWorker,
+  subscribeForegroundNotification,
+} from 'src/lib/pushNotification';
+import { updateFcmToken } from 'src/apis/account';
 import { track, identifyUser, resetUser } from 'src/lib/amplitude';
 import { env } from 'src/lib/env';
 import useUserProfile, { USER_PROFILE_QUERY_KEY } from 'src/apis/useUserProfile';
@@ -46,6 +51,28 @@ function AmplitudeIdentitySync() {
   useEffect(() => {
     if (hasHydrated && !tokenAccess) resetUser();
   }, [hasHydrated, tokenAccess]);
+
+  return null;
+}
+
+// 알림을 켠 계정이면 이 기기의 FCM 토큰이 바뀌었을 수 있어, 로그인한 동안 한 번 서버에 다시 등록한다
+function PushTokenRestore() {
+  const tokenState = useTokenStore((state) => state.token);
+  const hasRestoredToken = useRef(false);
+
+  const { data: userProfile } = useUserProfile();
+
+  useEffect(() => {
+    if (!tokenState.access) hasRestoredToken.current = false;
+  }, [tokenState.access]);
+
+  useEffect(() => {
+    if (!userProfile?.pushEnabled || hasRestoredToken.current) return;
+    hasRestoredToken.current = true;
+    refreshFcmTokenIfGranted().then((fcmToken) => {
+      if (fcmToken) updateFcmToken(tokenState, fcmToken).catch(() => undefined);
+    });
+  }, [userProfile?.pushEnabled, tokenState]);
 
   return null;
 }
@@ -163,6 +190,7 @@ function AppContent({ Component, pageProps }: AppPropsWithLayout) {
   return (
     <QueryClientProvider client={queryClient}>
       <AmplitudeIdentitySync />
+      <PushTokenRestore />
       <WebVitalsReporter />
       <Head>
         <title>LikeLionCAU</title>
