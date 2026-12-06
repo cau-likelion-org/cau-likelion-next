@@ -3,15 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { RecruitNoticeSource, parseKstDateTime, toRecruitInfo } from './recruitNotice';
 
 const source: RecruitNoticeSource = {
+  roundId: 1,
+  roundName: '14기',
+  current: true,
   generation: 14,
   startDate: '2027-03-02T10:00:00',
   deadLine: '2027-03-09T23:59:00',
+  isDocumentResultVisible: true,
   documentResultDate: '2027-03-13T12:00:00',
+  isInterviewVisible: true,
   interviewStartDate: '2027-03-16T10:00:00',
-  interviewEndDate: '2027-03-19T18:00:00',
-  finalResultDate: '2027-03-21T12:00:00',
+  interviewDeadLine: '2027-03-19T18:00:00',
+  isFinalResultVisible: true,
+  finalResultAnnounceDate: '2027-03-21T12:00:00',
+  resultCheckDeadLine: null,
+  isOtVisible: true,
   otDate: '2027-03-27T14:00:00',
-  faqs: [{ id: 1, question: '질문', answer: '답변' }],
+  faqs: [{ id: 1, question: '질문', answer: '답변', displayOrder: 1 }],
 };
 
 const kst = (value: string) => new Date(`${value}+09:00`);
@@ -37,6 +45,7 @@ describe('toRecruitInfo', () => {
       { label: '서류 결과 발표', period: '2027.03.13(토) 12:00' },
       { label: '면접', period: '2027.03.16(화) 10:00 ~ 2027.03.19(금) 18:00' },
       { label: '최종 결과 발표', period: '2027.03.21(일) 12:00' },
+      { label: '오티', period: '2027.03.27(토) 14:00' },
     ]);
   });
 
@@ -59,6 +68,23 @@ describe('toRecruitInfo', () => {
     expect(toRecruitInfo(withDeadline, kst('2027-03-25T00:00:00')).phase).toBe('RESULT_CLOSED');
     expect(toRecruitInfo(source, kst('2027-03-25T00:00:00')).phase).toBe('FINAL_ANNOUNCED');
     expect(toRecruitInfo(source, kst('2027-03-27T14:00:00')).phase).toBe('RESULT_CLOSED');
+  });
+
+  it('노출을 끈 일정은 일정 목록에서 뺀다', () => {
+    const hidden = { ...source, isDocumentResultVisible: false, isInterviewVisible: false, isOtVisible: false };
+
+    expect(toRecruitInfo(hidden, kst('2027-03-01T00:00:00')).schedules.map(({ label }) => label)).toEqual([
+      '서류 접수',
+      '최종 결과 발표',
+    ]);
+  });
+
+  it('날짜가 비어 있는 일정은 단계 계산에서 건너뛴다', () => {
+    const withoutDates = { ...source, isDocumentResultVisible: false, documentResultDate: null, otDate: null };
+
+    expect(toRecruitInfo(withoutDates, kst('2027-03-15T00:00:00')).phase).toBe('APPLY_CLOSED');
+    expect(toRecruitInfo(withoutDates, kst('2027-03-21T12:00:00')).phase).toBe('FINAL_ANNOUNCED');
+    expect(toRecruitInfo(withoutDates, kst('2027-12-31T00:00:00')).phase).toBe('FINAL_ANNOUNCED');
   });
 
   it('접수 기간에만 지원할 수 있다', () => {

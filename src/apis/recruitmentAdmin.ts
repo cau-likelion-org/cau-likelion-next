@@ -44,11 +44,22 @@ export const updateRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
 };
 
 export type RoundNoticeDateKey =
-  'startDate' | 'deadLine' | 'documentResultDate' | 'interviewStartDate' | 'interviewDeadLine' | 'otDate';
+  | 'startDate'
+  | 'deadLine'
+  | 'documentResultDate'
+  | 'interviewStartDate'
+  | 'interviewDeadLine'
+  | 'finalResultAnnounceDate'
+  | 'otDate';
 
-export type RoundNoticeRequest = Record<RoundNoticeDateKey, string> & {
-  faqs: { question: string; answer: string }[];
-};
+export type RoundNoticeVisibilityKey =
+  'isDocumentResultVisible' | 'isInterviewVisible' | 'isFinalResultVisible' | 'isOtVisible';
+
+// 서류 접수 시작·마감만 항상 필수이고, 나머지 일정은 노출을 켰을 때만 필수다
+export type RoundNoticeRequest = Partial<Record<RoundNoticeDateKey, string>> &
+  Record<RoundNoticeVisibilityKey, boolean> & {
+    faqs: { question: string; answer: string }[];
+  };
 
 export const createRoundNotice = (notice: RoundNoticeRequest, token: IToken) => {
   return getAuthAxios(token).post<RoundNoticeResponse>('/api/recruitment/rounds', notice);

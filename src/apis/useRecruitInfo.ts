@@ -1,36 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { RECRUIT_NOTICE_PENDING_MOCK } from '@recruit/mock';
 import { toRecruitInfo } from '@utils/recruitNotice';
 
-import { RoundNoticeResponse, getCurrentRoundNotice } from './recruitment';
+import { RoundNoticeResponse, getLatestRoundNotice } from './recruitment';
 
-const RECRUIT_NOTICE_QUERY_KEY = ['recruitNotice'];
+// 백오피스는 같은 공고를 rounds/current로 받으므로 캐시가 섞이지 않게 키를 따로 쓴다
+export const RECRUIT_NOTICE_QUERY_KEY = ['recruitLatestNotice'];
 
 export const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
-  if (
-    !notice?.startDate ||
-    !notice.deadLine ||
-    !notice.documentResultDate ||
-    !notice.interviewStartDate ||
-    !notice.interviewDeadLine ||
-    !notice.otDate
-  )
-    return null;
+  if (!notice?.startDate || !notice.deadLine || notice.generation === null) return null;
   return toRecruitInfo({
-    ...RECRUIT_NOTICE_PENDING_MOCK,
+    ...notice,
     startDate: notice.startDate,
     deadLine: notice.deadLine,
-    documentResultDate: notice.documentResultDate,
-    interviewStartDate: notice.interviewStartDate,
-    interviewEndDate: notice.interviewDeadLine,
-    otDate: notice.otDate,
-    resultCheckDeadLine: notice.resultCheckDeadLine,
-    faqs: notice.faqs,
+    generation: notice.generation,
   });
 };
 
 const useRecruitInfo = () =>
-  useQuery({ queryKey: RECRUIT_NOTICE_QUERY_KEY, queryFn: getCurrentRoundNotice, select: selectRecruitInfo });
+  useQuery({ queryKey: RECRUIT_NOTICE_QUERY_KEY, queryFn: getLatestRoundNotice, select: selectRecruitInfo });
 
 export default useRecruitInfo;

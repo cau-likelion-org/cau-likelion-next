@@ -1,3 +1,5 @@
+import type { RoundNoticeResponse } from 'src/apis/recruitment';
+
 import { toDateTimeLabel } from './date';
 
 export type RecruitPhase =
@@ -26,19 +28,8 @@ export interface RecruitInfo {
   faqs: RecruitFaq[];
 }
 
-export interface RecruitNoticeSource {
-  generation: number;
-  startDate: string;
-  deadLine: string;
-  documentResultDate: string;
-  interviewStartDate: string;
-  interviewEndDate: string;
-  finalResultDate: string;
-  otDate: string;
-  // 최종 결과를 예약하기 전에는 비어 있어 OT 일시를 대신 쓴다
-  resultCheckDeadLine?: string | null;
-  faqs: RecruitFaq[];
-}
+// 서류 접수 시작·마감과 기수는 공고가 있으면 항상 있다
+export type RecruitNoticeSource = RoundNoticeResponse & { generation: number; startDate: string; deadLine: string };
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const TIME_ZONE_SUFFIX = /([zZ]|[+-]\d{2}:?\d{2})$/;
@@ -52,26 +43,52 @@ const toOpenLabel = (date: Date) => {
   return `${kst.getUTCMonth() + 1}/${kst.getUTCDate()} ${time}`;
 };
 
-const getPhase = (
-  now: Date,
-  dates: Record<'start' | 'end' | 'documentResult' | 'finalResult' | 'resultClosed', Date>,
-) => {
-  if (now < dates.start) return 'BEFORE_APPLY';
-  if (now <= dates.end) return 'APPLYING';
-  if (now < dates.documentResult) return 'APPLY_CLOSED';
-  if (now < dates.finalResult) return 'DOCUMENT_ANNOUNCED';
-  if (now < dates.resultClosed) return 'FINAL_ANNOUNCED';
-  return 'RESULT_CLOSED';
+const parseOptional = (value: string | null) => (value ? parseKstDateTime(value) : undefined);
+
+interface PhaseDates {
+  start: Date;
+  end: Date;
+  documentResult?: Date;
+  finalResult?: Date;
+  resultClosed?: Date;
+}
+
+// 노출을 꺼서 날짜가 비어 있는 일정은 건너뛴다
+const getPhase = (now: Date, { start, end, documentResult, finalResult, resultClosed }: PhaseDates): RecruitPhase => {
+  if (now < start) return 'BEFORE_APPLY';
+  if (now <= end) return 'APPLYING';
+  if (resultClosed && now >= resultClosed) return 'RESULT_CLOSED';
+  if (finalResult && now >= finalResult) return 'FINAL_ANNOUNCED';
+  if (documentResult && now >= documentResult) return 'DOCUMENT_ANNOUNCED';
+  return 'APPLY_CLOSED';
 };
 
 export const toRecruitInfo = (source: RecruitNoticeSource, now = new Date()): RecruitInfo => {
   const start = parseKstDateTime(source.startDate);
   const end = parseKstDateTime(source.deadLine);
-  const documentResult = parseKstDateTime(source.documentResultDate);
-  const finalResult = parseKstDateTime(source.finalResultDate);
-  const resultClosed = parseKstDateTime(source.resultCheckDeadLine ?? source.otDate);
+  const documentResult = parseOptional(source.documentResultDate);
+  const interviewStart = parseOptional(source.interviewStartDate);
+  const interviewEnd = parseOptional(source.interviewDeadLine);
+  const finalResult = parseOptional(source.finalResultAnnounceDate);
+  // 최종 결과를 예약하기 전에는 결과 확인 종료일이 비어 있어 OT 일시를 대신 쓴다
+  const resultClosed = parseOptional(source.resultCheckDeadLine ?? source.otDate);
   const phase = getPhase(now, { start, end, documentResult, finalResult, resultClosed });
   const applyPeriod = `${toDateTimeLabel(start)} ~ ${toDateTimeLabel(end)}`;
+
+  const schedules: RecruitSchedule[] = [{ label: '서류 접수', period: applyPeriod }];
+  if (source.isDocumentResultVisible && documentResult) {
+    schedules.push({ label: '서류 결과 발표', period: toDateTimeLabel(documentResult) });
+  }
+  if (source.isInterviewVisible && interviewStart && interviewEnd) {
+    schedules.push({ label: '면접', period: `${toDateTimeLabel(interviewStart)} ~ ${toDateTimeLabel(interviewEnd)}` });
+  }
+  if (source.isFinalResultVisible && finalResult) {
+    schedules.push({ label: '최종 결과 발표', period: toDateTimeLabel(finalResult) });
+  }
+  const ot = parseOptional(source.otDate);
+  if (source.isOtVisible && ot) {
+    schedules.push({ label: '오티', period: toDateTimeLabel(ot) });
+  }
 
   return {
     generation: source.generation,
@@ -81,17 +98,7 @@ export const toRecruitInfo = (source: RecruitNoticeSource, now = new Date()): Re
     applyButtonLabel: `지원하기 (${toOpenLabel(start)} 오픈)`,
     isApplyOpen: phase === 'APPLYING',
     applyEndAt: end,
-    schedules: [
-      { label: '서류 접수', period: applyPeriod },
-      { label: '서류 결과 발표', period: toDateTimeLabel(documentResult) },
-      {
-        label: '면접',
-        period: `${toDateTimeLabel(parseKstDateTime(source.interviewStartDate))} ~ ${toDateTimeLabel(
-          parseKstDateTime(source.interviewEndDate),
-        )}`,
-      },
-      { label: '최종 결과 발표', period: toDateTimeLabel(finalResult) },
-    ],
+    schedules,
     faqs: source.faqs,
   };
 };
