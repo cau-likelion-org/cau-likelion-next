@@ -29,6 +29,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
 import { getFileNameFromUrl, getServerErrorCode } from '@utils/index';
+import { downloadBlob } from '@utils/csv';
 import { toDateTimeLabel } from '@utils/date';
 import { formatInterviewTimes } from '@utils/interviewTimes';
 import { parseKstDateTime } from '@utils/recruitNotice';
@@ -71,14 +72,7 @@ const fetchFileBlob = async (file: ApplicantFile) => {
   return response.blob();
 };
 
-const downloadFile = async (file: ApplicantFile) => {
-  const url = URL.createObjectURL(await fetchFileBlob(file));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  URL.revokeObjectURL(url);
-};
+const downloadFile = async (file: ApplicantFile) => downloadBlob(file.name, await fetchFileBlob(file));
 
 // 파일을 받은 뒤에 새 탭을 열면 팝업 차단에 걸리므로, 누른 순간 빈 탭을 열어 두고 열 수 있는지 확인한 뒤 원본 주소로 보낸다
 // (받은 파일을 Blob URL로 띄우면 관리자 페이지 origin에서 열려, 파일 속 스크립트가 실행될 수 있다)
