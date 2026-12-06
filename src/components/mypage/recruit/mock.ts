@@ -61,14 +61,6 @@ export interface RecruitInterviewSetting {
   unitMinutes: number;
 }
 
-export const RECRUIT_INTERVIEW_SETTING_MOCK: RecruitInterviewSetting = {
-  startDate: '2027-03-16',
-  endDate: '2027-03-18',
-  startTime: '10:00',
-  endTime: '18:00',
-  unitMinutes: 120,
-};
-
 export type RecruitQuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
 
 export interface RecruitQuestionChoice {

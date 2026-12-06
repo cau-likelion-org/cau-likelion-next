@@ -6,28 +6,33 @@ import Alert from '@common/alert/Alert';
 import Button from '@common/button/Button';
 import Category from '@common/category/Category';
 import EmptyState from '@common/emptyState/EmptyState';
+import {
+  cancelResultPublish,
+  reserveResultPublish,
+  saveInterviewSchedule,
+  saveResultTemplate,
+  saveScreeningResults,
+} from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useTokenStore from 'src/store/useTokenStore';
+import { getServerMessage } from '@utils/index';
 import { toDateTimeLabel } from '@utils/date';
 import { Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { ScreeningResult } from '../applicantMock';
 import InterviewInfoSection, { isInterviewInfoFilled } from './InterviewInfoSection';
-import ResultInputSection, { getSavedResult } from './ResultInputSection';
+import ResultInputSection from './ResultInputSection';
 import ResultReservationSection, { ReservationInput } from './ResultReservationSection';
 import { BorderBox } from './ResultSection';
 import ResultTemplateSection from './ResultTemplateSection';
 import {
   InterviewInfo,
+  SCREENING_QUERY_KEY,
   ScreeningData,
+  ScreeningResult,
   ScreeningStage,
   TemplateKey,
-  cancelReservation,
-  reservePublish,
-  saveInterviewInfos,
-  saveScreeningResults,
-  saveTemplates,
-} from './resultMock';
+} from './screeningData';
 
 type StepKey = 'result' | 'interview' | 'template' | 'reservation';
 
@@ -69,10 +74,12 @@ const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 // 공개 시각이 지나면 이미 공개 처리 중이므로 취소할 수 없다. 화면을 켜 둔 채 그 시각이 되어도 바로 막는다
 const CancelReservationButton = ({
   publishAt,
+  disabled,
   loading,
   onCancel,
 }: {
   publishAt: string;
+  disabled: boolean;
   loading: boolean;
   onCancel: () => void;
 }) => {
@@ -92,24 +99,33 @@ const CancelReservationButton = ({
   }, [publishAt, isPublishTimePassed, recheckCount]);
 
   return (
-    <Button size="small" disabled={isPublishTimePassed} loading={loading} onClick={onCancel}>
+    <Button size="small" disabled={disabled || isPublishTimePassed} loading={loading} onClick={onCancel}>
       예약 취소
     </Button>
   );
 };
 
+const SAVE_FAILED_MESSAGE = '저장하지 못했습니다. 다시 시도해 주세요.';
+
+// 같은 결과끼리 묶어 결과마다 한 번씩 저장한다
+const groupByResult = (results: Record<number, ScreeningResult>) =>
+  Object.entries(results).reduce<Partial<Record<ScreeningResult, number[]>>>((acc, [id, result]) => {
+    acc[result] = [...(acc[result] ?? []), Number(id)];
+    return acc;
+  }, {});
+
 const PUBLISHED_CONFIRM = '이미 공개된 결과입니다.\n저장하면 지원자에게 즉시 반영됩니다.';
 
 export interface ScreeningStageViewProps {
   stage: ScreeningStage;
-  generation: number;
   data: ScreeningData;
   onToast: (message: string) => void;
   onDirtyChange: (isDirty: boolean) => void;
 }
 
-const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }: ScreeningStageViewProps) => {
+const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningStageViewProps) => {
   const queryClient = useQueryClient();
+  const tokenState = useTokenStore((state) => state.token);
   const config = STAGE_CONFIG[stage];
   const publish = data.publish[stage];
   const isLocked = publish.status === 'RESERVED';
@@ -122,6 +138,9 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
   const [templatePending, setTemplatePending] = useState<Partial<Record<TemplateKey, string>>>({});
   const [confirm, setConfirm] = useState<{ heading: string; onConfirm: () => void } | null>(null);
   const [notice, setNotice] = useState('');
+  // 저장한 면접 정보를 다시 받아 올 API가 없어, 이번 화면에서 저장한 값을 기억해 둔다
+  const [savedInterviews, setSavedInterviews] = useState<Record<number, InterviewInfo>>({});
+  const interviews = { ...data.interviews, ...savedInterviews };
 
   const resultRef = useRef<HTMLElement>(null);
   const interviewRef = useRef<HTMLElement>(null);
@@ -141,15 +160,22 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
     stepsRef.current?.toggleAttribute('inert', isLocked);
   }, [isLocked]);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['recruitScreening', generation] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: SCREENING_QUERY_KEY });
   const afterSave = (message: string) => {
     refresh();
     onToast(message);
   };
 
+  const showError = (error: unknown) => setNotice(getServerMessage(error) ?? SAVE_FAILED_MESSAGE);
+
   const resultMutation = useMutation({
-    mutationFn: saveScreeningResults,
-    onSuccess: (_, { results }) => {
+    mutationFn: async (results: Record<number, ScreeningResult>) => {
+      for (const [result, applicationIds] of Object.entries(groupByResult(results))) {
+        await saveScreeningResults(stage, { applicationIds, result: result as ScreeningResult }, tokenState);
+      }
+    },
+    onError: showError,
+    onSuccess: (_, results) => {
       setResultPending((prev) => omitSaved(prev, results));
       if (stage === 'DOCUMENT') {
         setInterviewPending((prev) =>
@@ -160,25 +186,50 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
     },
   });
   const interviewMutation = useMutation({
-    mutationFn: saveInterviewInfos,
-    onSuccess: (_, { infos }) => {
+    mutationFn: async (infos: Record<number, InterviewInfo>) => {
+      const warnings = new Set<string>();
+      for (const [id, { date, time, place }] of Object.entries(infos)) {
+        const saved = await saveInterviewSchedule(
+          Number(id),
+          { fixedInterviewDate: `${date}T${time}:00`, fixedInterviewSpot: place.trim() || undefined },
+          tokenState,
+        );
+        saved.warnings.forEach(({ message }) => warnings.add(message));
+      }
+      return [...warnings];
+    },
+    onError: showError,
+    onSuccess: (warnings, infos) => {
+      setSavedInterviews((prev) => ({ ...prev, ...infos }));
       setInterviewPending((prev) => omitSaved(prev, infos));
       afterSave('변경사항이 저장되었습니다.');
+      if (warnings.length > 0) setNotice(warnings.join('\n'));
     },
   });
   const templateMutation = useMutation({
-    mutationFn: saveTemplates,
-    onSuccess: (_, { templates }) => {
+    mutationFn: (templates: Partial<Record<TemplateKey, string>>) =>
+      Promise.all(
+        Object.entries(templates).map(([key, text]) => saveResultTemplate(key as TemplateKey, text, tokenState)),
+      ),
+    onError: showError,
+    onSuccess: (_, templates) => {
       setTemplatePending((prev) => omitSaved(prev, templates));
       afterSave('결과 안내문이 저장되었습니다.');
     },
   });
   const reserveMutation = useMutation({
-    mutationFn: reservePublish,
+    mutationFn: ({ publishAt, resultEndDate }: ReservationInput) =>
+      reserveResultPublish(
+        stage,
+        { publishAt: `${publishAt}:00`, resultCheckDeadLine: resultEndDate && `${resultEndDate}T23:59:00` },
+        tokenState,
+      ),
+    onError: showError,
     onSuccess: () => afterSave('결과 공개가 예약되었습니다.'),
   });
   const cancelMutation = useMutation({
-    mutationFn: cancelReservation,
+    mutationFn: () => cancelResultPublish(stage, tokenState),
+    onError: showError,
     onSuccess: () => afterSave('결과 공개 예약이 취소되었습니다.'),
   });
 
@@ -192,7 +243,6 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
   const documentPassed = data.applicants.filter(
     (applicant) => (resultPending[applicant.id] ?? applicant.documentResult) === 'PASS',
   );
-  const savedDocumentPassed = data.applicants.filter((applicant) => applicant.documentResult === 'PASS');
   const selectedApplicant = eligible.find((applicant) => applicant.id === selectedIds[0]);
 
   const confirmOrRun = (run: () => void, heading = '변경사항을 저장하시겠습니까?') =>
@@ -202,55 +252,22 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
     if (isLocked) return;
     if (stage === 'DOCUMENT' && isPublished) {
       const missingInterview = Object.entries(resultPending).some(
-        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(data.interviews[Number(id)]),
+        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(interviews[Number(id)]),
       );
       if (missingInterview) {
         setNotice('합격으로 바꾼 지원자의 면접 정보를 먼저 저장해 주세요.');
         return;
       }
     }
-    confirmOrRun(() => resultMutation.mutate({ generation, stage, results: resultPending }));
+    confirmOrRun(() => resultMutation.mutate(resultPending));
   };
 
   const saveInterviews = () => {
     if (isLocked) return;
-    const run = () => interviewMutation.mutate({ generation, infos: interviewPending });
+    const run = () => interviewMutation.mutate(interviewPending);
     if (isPublished) confirmOrRun(run);
     else run();
   };
-
-  const conditions =
-    stage === 'DOCUMENT'
-      ? [
-          {
-            label: '지원자 전원 서류 결과 입력 (보류 포함)',
-            done: eligible.filter((applicant) => applicant.documentResult).length,
-            total: eligible.length,
-          },
-          {
-            label: '서류 합격자 전원 면접 일시·대기 장소 입력',
-            done: savedDocumentPassed.filter((applicant) => isInterviewInfoFilled(data.interviews[applicant.id]))
-              .length,
-            total: savedDocumentPassed.length,
-          },
-          {
-            label: '서류 합격·불합격 안내문 작성',
-            done: config.templateKeys.filter((key) => data.savedTemplates.includes(key)).length,
-            total: config.templateKeys.length,
-          },
-        ]
-      : [
-          {
-            label: '서류 합격자 전원 면접 결과 입력 (보류 포함)',
-            done: eligible.filter((applicant) => getSavedResult(stage, applicant)).length,
-            total: eligible.length,
-          },
-          {
-            label: '최종 합격·불합격 안내문 작성',
-            done: config.templateKeys.filter((key) => data.savedTemplates.includes(key)).length,
-            total: config.templateKeys.length,
-          },
-        ];
 
   const stepTitle = (step: StepKey) => `${config.steps.indexOf(step) + 1}. ${STEP_TITLE[step]}`;
   const resultTitle = `${config.steps.indexOf('result') + 1}. ${config.resultTitle}`;
@@ -277,8 +294,9 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
           <CancelReservationButton
             key={publish.publishAt}
             publishAt={publish.publishAt}
+            disabled={!publish.cancellable}
             loading={cancelMutation.isPending}
-            onCancel={() => cancelMutation.mutate({ generation, stage })}
+            onCancel={() => cancelMutation.mutate()}
           />
         </Banner>
       )}
@@ -295,7 +313,8 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
           title={resultTitle}
           stage={stage}
           applicants={eligible}
-          interviews={data.interviews}
+          partNames={[...new Set(eligible.map((applicant) => applicant.part))]}
+          interviews={interviews}
           pending={resultPending}
           selectedIds={selectedIds}
           saving={resultMutation.isPending}
@@ -308,7 +327,8 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
             ref={interviewRef}
             title={stepTitle('interview')}
             applicants={documentPassed}
-            interviews={data.interviews}
+            period={data.interviewPeriod}
+            interviews={interviews}
             pending={interviewPending}
             saving={interviewMutation.isPending}
             onPendingChange={setInterviewPending}
@@ -323,21 +343,22 @@ const ScreeningStageView = ({ stage, generation, data, onToast, onDirtyChange }:
           savedTemplates={data.savedTemplates}
           pending={templatePending}
           previewApplicant={
-            selectedApplicant && { name: selectedApplicant.name, interview: data.interviews[selectedApplicant.id] }
+            selectedApplicant && { name: selectedApplicant.name, interview: interviews[selectedApplicant.id] }
           }
           saving={templateMutation.isPending}
           onPendingChange={setTemplatePending}
-          onSave={() => !isLocked && templateMutation.mutate({ generation, templates: templatePending })}
+          onSave={() => !isLocked && templateMutation.mutate(templatePending)}
         />
         <ResultReservationSection
           ref={reservationRef}
           title={stepTitle('reservation')}
           stageLabel={config.label}
-          conditions={conditions}
+          conditions={publish.conditions}
           publish={publish}
+          recruitEndDate={data.recruitEndDate}
           needsResultEndDate={stage === 'FINAL'}
           saving={reserveMutation.isPending}
-          onReserve={(input: ReservationInput) => reserveMutation.mutate({ generation, stage, ...input })}
+          onReserve={(input: ReservationInput) => reserveMutation.mutate(input)}
         />
       </Steps>
       {confirm && (

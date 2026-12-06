@@ -11,7 +11,7 @@ import { Inverse, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection, { BorderBox } from './ResultSection';
-import { InterviewInfo, TemplateKey } from './resultMock';
+import { InterviewInfo, TemplateKey } from './screeningData';
 
 const TEMPLATE_LABEL: Record<TemplateKey, string> = {
   DOCUMENT_PASS: '서류 합격',

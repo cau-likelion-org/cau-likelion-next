@@ -8,14 +8,19 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import TextSelect from '@common/select/TextSelect';
 import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
-import { PART_OPTIONS_MOCK } from '@recruit/apply/mock';
 import { IcSearch } from '@assets/svg';
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { ApplicantDetail, SCREENING_RESULT_LABEL, SUBMISSION_STATUS_LABEL, ScreeningResult } from '../applicantMock';
+import { SUBMIT_STATUS_LABEL } from '../applicantStatus';
 import ResultSection, { BorderBox, GrayBox, Inset } from './ResultSection';
-import { InterviewInfo, ScreeningStage } from './resultMock';
+import {
+  InterviewInfo,
+  SCREENING_RESULT_LABEL,
+  ScreeningApplicant,
+  ScreeningResult,
+  ScreeningStage,
+} from './screeningData';
 import { formatDate } from '@utils/date';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
@@ -27,7 +32,8 @@ const toResult = (label: string) => RESULTS.find((result) => SCREENING_RESULT_LA
 export interface ResultInputSectionProps {
   title: string;
   stage: ScreeningStage;
-  applicants: ApplicantDetail[];
+  applicants: ScreeningApplicant[];
+  partNames: string[];
   interviews: Record<number, InterviewInfo>;
   pending: Record<number, ScreeningResult>;
   selectedIds: number[];
@@ -37,14 +43,26 @@ export interface ResultInputSectionProps {
   onSave: () => void;
 }
 
-export const getSavedResult = (stage: ScreeningStage, applicant: ApplicantDetail) =>
+export const getSavedResult = (stage: ScreeningStage, applicant: ScreeningApplicant) =>
   stage === 'DOCUMENT' ? applicant.documentResult : applicant.interviewResult;
 
 const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(function ResultInputSection(
-  { title, stage, applicants, interviews, pending, selectedIds, saving, onPendingChange, onSelectedIdsChange, onSave },
+  {
+    title,
+    stage,
+    applicants,
+    partNames,
+    interviews,
+    pending,
+    selectedIds,
+    saving,
+    onPendingChange,
+    onSelectedIdsChange,
+    onSave,
+  },
   ref,
 ) {
-  const currentResult = (applicant: ApplicantDetail) => pending[applicant.id] ?? getSavedResult(stage, applicant);
+  const currentResult = (applicant: ScreeningApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
 
   const {
     statusFilter,
@@ -62,7 +80,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
     setPage,
   } = useApplicantFilter(applicants, {
     pageSize: PAGE_SIZE,
-    getStatusLabel: (applicant) => SUBMISSION_STATUS_LABEL[applicant.submissionStatus],
+    getStatusLabel: (applicant) => SUBMIT_STATUS_LABEL[applicant.submitStatus],
     getStudentNumber: (applicant) => applicant.studentId,
     getResultLabels: (applicant) => {
       const result = currentResult(applicant);
@@ -115,14 +133,14 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
           {stage === 'DOCUMENT' && (
             <FilterSelect
               heading="제출 상태"
-              options={[ALL, SUBMISSION_STATUS_LABEL.ON_TIME, SUBMISSION_STATUS_LABEL.LATE]}
+              options={[ALL, SUBMIT_STATUS_LABEL.SUBMITTED, SUBMIT_STATUS_LABEL.LATE_SUBMITTED]}
               value={statusFilter}
               onChange={changeStatusFilter}
             />
           )}
           <FilterSelect
             heading="파트 구분"
-            options={[ALL, ...PART_OPTIONS_MOCK]}
+            options={[ALL, ...partNames]}
             value={partFilter}
             onChange={changePartFilter}
           />
@@ -206,7 +224,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
                       </BodyCell>
                       {stage === 'DOCUMENT' ? (
                         <BodyCell role="cell" $width={80}>
-                          {SUBMISSION_STATUS_LABEL[applicant.submissionStatus]}
+                          {SUBMIT_STATUS_LABEL[applicant.submitStatus]}
                         </BodyCell>
                       ) : (
                         <BodyCell role="cell" $width={186}>

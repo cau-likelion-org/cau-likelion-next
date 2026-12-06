@@ -7,18 +7,18 @@ import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
-import TextSelect from '@common/select/TextSelect';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
-import { APPLICANT_GENERATIONS } from '@mypage/recruit/applicantMock';
 import ScreeningStageView from '@mypage/recruit/results/ScreeningStageView';
-import { ScreeningStage, getScreeningData } from '@mypage/recruit/results/resultMock';
+import { SCREENING_QUERY_KEY, ScreeningStage, getScreeningData } from '@mypage/recruit/results/screeningData';
+import { ROUND_PARTS_QUERY_KEY, getRoundParts } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
+import useTokenStore from 'src/store/useTokenStore';
 import { canManageRecruit } from '@utils/role';
-import { Black } from '@utils/constant/color';
+import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 const STAGE_TABS: { key: ScreeningStage; label: string }[] = [
@@ -26,19 +26,24 @@ const STAGE_TABS: { key: ScreeningStage; label: string }[] = [
   { key: 'FINAL', label: '면접 전형' },
 ];
 
-const toGenerationLabel = (generation: number) => `${generation}기 모집`;
-
 const MyPageRecruitResults = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
-  const [generation, setGeneration] = useState(APPLICANT_GENERATIONS[0]);
+  const tokenState = useTokenStore((state) => state.token);
   const [stage, setStage] = useState<ScreeningStage>('DOCUMENT');
   const [toastMessage, setToastMessage] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const { isConfirmOpen, requestLeave, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
+  // 결과 입력·안내문 API가 현재 회차만 받아 지금은 현재 회차만 보여준다
+  const roundPartsQuery = useQuery({
+    queryKey: ROUND_PARTS_QUERY_KEY,
+    queryFn: () => getRoundParts(tokenState),
+    enabled: isAuthorized,
+  });
+  const generation = roundPartsQuery.data?.generation;
   const screeningQuery = useQuery({
-    queryKey: ['recruitScreening', generation],
-    queryFn: () => getScreeningData(generation),
+    queryKey: SCREENING_QUERY_KEY,
+    queryFn: () => getScreeningData(tokenState),
     enabled: isAuthorized,
   });
 
@@ -48,12 +53,7 @@ const MyPageRecruitResults = () => {
     <Root>
       <TitleRow>
         <Title>전형 결과 관리</Title>
-        <TextSelect
-          ariaLabel="모집 기수"
-          options={APPLICANT_GENERATIONS.map(toGenerationLabel)}
-          value={toGenerationLabel(generation)}
-          onChange={(label) => requestLeave(() => setGeneration(Number.parseInt(label, 10)))}
-        />
+        {generation !== undefined && <RoundLabel>{generation}기 모집</RoundLabel>}
       </TitleRow>
       <Tab
         items={STAGE_TABS}
@@ -61,14 +61,14 @@ const MyPageRecruitResults = () => {
         onChange={(key) => requestLeave(() => setStage(key as ScreeningStage))}
         size="large"
       />
+      {screeningQuery.isError && <Empty variant="error" />}
       {screeningQuery.data &&
         (screeningQuery.data.applicants.length === 0 ? (
           <Empty message="아직 지원자가 없습니다" />
         ) : (
           <ScreeningStageView
-            key={`${generation}-${stage}`}
+            key={stage}
             stage={stage}
-            generation={generation}
             data={screeningQuery.data}
             onToast={setToastMessage}
             onDirtyChange={setIsDirty}
@@ -111,6 +111,13 @@ const Title = styled.h2`
   margin: 0;
   color: ${Black.b900};
   ${typographyCss(Typography.title2.bold)}
+`;
+
+const RoundLabel = styled.span`
+  padding: 4px 0;
+  color: ${Label.strong};
+  white-space: nowrap;
+  ${typographyCss(Typography.headline2.medium)}
 `;
 
 const Empty = styled(EmptyState)`

@@ -8,14 +8,12 @@ import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
 import Tooltip from '@common/tooltip/Tooltip';
 import { formatInterviewSlots } from '@utils/date';
-import { INTERVIEW_WARNING, getInterviewWarnings } from '@utils/recruitResult';
+import { INTERVIEW_WARNING, InterviewPeriod, getInterviewWarnings } from '@utils/recruitResult';
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { ApplicantDetail } from '../applicantMock';
-import { RECRUIT_INTERVIEW_SETTING_MOCK } from '../mock';
 import ResultSection, { Inset } from './ResultSection';
-import { InterviewInfo } from './resultMock';
+import { InterviewInfo, ScreeningApplicant } from './screeningData';
 
 const PAGE_SIZE = 4;
 const EMPTY_INFO: InterviewInfo = { date: '', time: '', place: '' };
@@ -24,7 +22,8 @@ export const isInterviewInfoFilled = (info?: InterviewInfo) => !!info?.date && !
 
 export interface InterviewInfoSectionProps {
   title: string;
-  applicants: ApplicantDetail[];
+  applicants: ScreeningApplicant[];
+  period: InterviewPeriod | null;
   interviews: Record<number, InterviewInfo>;
   pending: Record<number, InterviewInfo>;
   saving: boolean;
@@ -33,7 +32,7 @@ export interface InterviewInfoSectionProps {
 }
 
 const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(function InterviewInfoSection(
-  { title, applicants, interviews, pending, saving, onPendingChange, onSave },
+  { title, applicants, period, interviews, pending, saving, onPendingChange, onSave },
   ref,
 ) {
   const [page, setPage] = useState(1);
@@ -103,7 +102,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
                       date: info.date,
                       time: info.time,
                       selectedSlots: applicant.interviewSlots,
-                      period: RECRUIT_INTERVIEW_SETTING_MOCK,
+                      period,
                       sameTimeCount: sameTimeCounts[`${info.date}T${info.time}`] ?? 0,
                     });
                     const dateWarnings = warnings.filter(
@@ -125,7 +124,9 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
                           {applicant.part}
                         </BodyCell>
                         <SlotCell role="cell" tabIndex={0}>
-                          {formatInterviewSlots(applicant.interviewSlots, RECRUIT_INTERVIEW_SETTING_MOCK.unitMinutes)}
+                          {applicant.interviewSlots && period
+                            ? formatInterviewSlots(applicant.interviewSlots, period.unitMinutes)
+                            : '-'}
                         </SlotCell>
                         <DateTimeCell role="cell">
                           <InputAnchor {...anchorProps(`${applicant.id}-date`)}>

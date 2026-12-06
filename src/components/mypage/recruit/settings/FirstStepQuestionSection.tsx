@@ -23,6 +23,7 @@ import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
+import { MINUTES_PER_HOUR, toInterviewPeriod } from '@utils/recruitResult';
 import { RecruitInterviewSetting } from '../mock';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
@@ -48,15 +49,6 @@ const UNIT_OPTIONS = [
 ];
 
 const SETTING_QUERY_KEY = ['interviewTimeSetting'];
-const MINUTES_PER_HOUR = 60;
-
-const toInterviewSetting = (setting: InterviewTimeSettingResponse): RecruitInterviewSetting => ({
-  startDate: setting.ableStartDate ?? '',
-  endDate: setting.ableEndDate ?? '',
-  startTime: setting.ableStartTime?.slice(0, 5) ?? '',
-  endTime: setting.ableEndTime?.slice(0, 5) ?? '',
-  unitMinutes: (setting.timeUnit ?? 1) * MINUTES_PER_HOUR,
-});
 
 export interface FirstStepQuestionSectionProps {
   onSaved: (isUpdate: boolean) => void;
@@ -71,7 +63,7 @@ interface FirstStepQuestionFormProps extends FirstStepQuestionSectionProps {
 const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }: FirstStepQuestionFormProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
-  const [initialValues] = useState(() => toInterviewSetting(setting));
+  const [initialValues] = useState<RecruitInterviewSetting>(() => toInterviewPeriod(setting));
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
