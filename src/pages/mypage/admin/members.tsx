@@ -42,7 +42,7 @@ const MyPageAdminMembers = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageMemberRoles);
 
   const { data: generations } = useQuery({
-    queryKey: ['adminGenerations'],
+    queryKey: ['generations'],
     queryFn: getGenerations,
     enabled: isAuthorized,
   });
@@ -104,7 +104,7 @@ const MyPageAdminMembers = () => {
   const createGenerationMutation = useMutation({
     mutationFn: (form: GenerationCreateRequestDto) => createGeneration(form, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminGenerations'] });
+      queryClient.invalidateQueries({ queryKey: ['generations'] });
       setIsCreateModalOpen(false);
       showToast('positive', '기수/파트가 생성되었습니다.');
     },
@@ -114,7 +114,7 @@ const MyPageAdminMembers = () => {
   const setCurrentGenerationMutation = useMutation({
     mutationFn: (id: number) => setCurrentGeneration(id, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminGenerations'] });
+      queryClient.invalidateQueries({ queryKey: ['generations'] });
     },
     onError: () => showToast('negative', '현재 활동 기수 전환에 실패했습니다. 다시 시도해 주세요.'),
   });

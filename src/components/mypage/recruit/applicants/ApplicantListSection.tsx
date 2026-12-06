@@ -25,7 +25,7 @@ import {
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
 import { downloadBlob } from '@utils/csv';
-import { toDateString } from '@utils/date';
+import { toKstDateString } from '@utils/date';
 import { formatPhoneNumber } from '@utils/validation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -130,7 +130,8 @@ const ApplicantListSection = () => {
         },
         tokenState,
       ),
-    onSuccess: (blob) => downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toDateString(new Date(), '')}.csv`, blob),
+    onSuccess: (blob) =>
+      downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toKstDateString(new Date()).replace(/-/g, '')}.csv`, blob),
     onError: () => setIsExportFailed(true),
   });
 

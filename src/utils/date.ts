@@ -26,6 +26,8 @@ export const toDateTimeLabel = (date: Date) => {
 
 export const toKstDateString = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 
+export const getKstHours = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS).getUTCHours();
+
 export const toMinutesOfDay = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);
   return hours * 60 + minutes;

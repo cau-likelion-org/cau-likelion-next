@@ -14,7 +14,7 @@ import {
   getWeeklyAttendanceByDate,
 } from 'src/apis/attendance';
 import useTokenStore from 'src/store/useTokenStore';
-import { toDateString } from '@utils/date';
+import { getKstHours, toKstDateString } from '@utils/date';
 import { BackgroundWhite, Black, Label, Line, State } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -27,7 +27,7 @@ const MakeAttendanceCard = () => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
 
-  const today = toDateString(new Date());
+  const today = toKstDateString(new Date());
   const [date, setDate] = useState('');
   const [weekNumber, setWeekNumber] = useState('');
   const [password, setPassword] = useState('');
@@ -64,7 +64,7 @@ const MakeAttendanceCard = () => {
   });
 
   const isLockedByExisting =
-    !!existingAttendance?.password && (targetDate !== today || new Date().getHours() < CREATE_LOCK_UNTIL_HOUR);
+    !!existingAttendance?.password && (targetDate !== today || getKstHours(new Date()) < CREATE_LOCK_UNTIL_HOUR);
   const isCreated = createMutation.isSuccess || isLockedByExisting;
   const hasPassword = !!password;
   const canSave = !!date && !!weekNumber && hasPassword && !createMutation.isPending && !isCreated;
