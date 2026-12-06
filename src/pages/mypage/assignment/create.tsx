@@ -23,6 +23,7 @@ const AssignmentCreatePage = () => {
     mutationFn: (payload: AssignmentCreateRequest) => createAssignments(tokenState, payload),
     onSuccess: (_data, payload) => {
       queryClient.invalidateQueries({ queryKey: ['staffAssignments'] });
+      queryClient.invalidateQueries({ queryKey: ['presidentAssignments'] });
       // 목록 페이지에서 토스트로 안내 (N주차 과제가 생성되었습니다.)
       sessionStorage.setItem('assignmentCreatedWeek', String(payload.week));
       router.push('/mypage/assignment');
