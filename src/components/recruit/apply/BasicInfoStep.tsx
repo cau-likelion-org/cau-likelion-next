@@ -12,7 +12,14 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
-import { ApplicantProfile, checkStudentNumber, getApplyFormOptions, getInterviewTimes } from 'src/apis/recruitment';
+import {
+  ApplicantProfile,
+  ApplicationBasicRequest,
+  checkStudentNumber,
+  getApplyFormOptions,
+  getInterviewTimes,
+  uploadApplicantFile,
+} from 'src/apis/recruitment';
 import { ApplyBasicDraft } from '@utils/applyDraft';
 import { toInterviewSchedule } from '@utils/interviewTimes';
 import { isUnfilled } from '@utils/validation';
@@ -36,6 +43,8 @@ const getPortalImageError = (file: File) => {
   return undefined;
 };
 
+const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해주세요';
+
 const toDigits = (value: string, maxLength: number) => value.replace(/\D/g, '').slice(0, maxLength);
 
 // 저장 후 선택지가 바뀌었을 수 있어, 지금 선택지에 없는 값은 버린다
@@ -49,11 +58,24 @@ export interface BasicInfoStepProps {
   initialValues?: ApplyBasicDraft;
   onPartReset: () => void;
   onValuesChange: (values: ApplyBasicDraft, hasPortalImage: boolean) => void;
-  onNext: (part: string, roundPartId: number) => void;
+  onNext: (part: string, request: ApplicationBasicRequest) => void;
+}
+
+// 선택지는 화면에 보이는 문구로 들고 있다가, 제출 직전에 서버 값으로 바꾼다
+export interface BasicInfoValues {
+  part: string;
+  studentNumber: string;
+  department: string;
+  grade: string;
+  semester: number;
+  enrollment: string;
+  capInfo: string;
+  source: string;
+  interviewTimeIds: number[];
 }
 
 interface BasicInfoFormProps extends Omit<BasicInfoStepProps, 'onNext'> {
-  onNext: (part: string) => void;
+  onNext: (values: BasicInfoValues) => void;
   options: Record<'grades' | 'enrollments' | 'sources' | 'parts', string[]>;
   interviewSchedule: InterviewSchedule;
   // 서버에 등록된 면접 칸만 고를 수 있다
@@ -82,7 +104,7 @@ const BasicInfoForm = ({
   const [enrollmentStatus, setEnrollmentStatus] = useState(() =>
     pickOption(initialValues?.enrollmentStatus, options.enrollments),
   );
-  const [portalImage, setPortalImage] = useState<File | null>(null);
+  const [portalImage, setPortalImage] = useState<{ file: File; key: string } | null>(null);
   const [portalImageError, setPortalImageError] = useState<string>();
   const [referral, setReferral] = useState(() => pickOption(initialValues?.referral, options.sources));
   const [part, setPart] = useState(() => pickOption(initialValues?.part, options.parts));
@@ -138,7 +160,19 @@ const BasicInfoForm = ({
     networkMode: 'always',
     onSuccess: ({ exists }, checkedStudentId) => {
       setCheckFailedStudentId(undefined);
-      if (!exists) return onNext(part);
+      if (!exists && portalImage) {
+        return onNext({
+          part,
+          studentNumber: checkedStudentId,
+          department: major.trim(),
+          grade,
+          semester: Number(semester),
+          enrollment: enrollmentStatus,
+          capInfo: portalImage.key,
+          source: referral,
+          interviewTimeIds: interviewSlots.map((slot) => interviewSlotIds[slot]),
+        });
+      }
       setDuplicateStudentId(checkedStudentId);
       // 중복 오류는 학번 칸에 표시되므로 그 위치로 스크롤한다
       validate(true);
@@ -149,10 +183,18 @@ const BasicInfoForm = ({
     },
   });
 
+  const portalUploadMutation = useMutation({
+    mutationFn: (file: File) => uploadApplicantFile(accessToken, 'CAPTURE', file),
+    networkMode: 'always',
+    onSuccess: (key, file) => setPortalImage({ file, key }),
+    onError: () => setPortalImageError(UPLOAD_ERROR_MESSAGE),
+  });
+
   const changePortalImage = (file: File) => {
     const error = getPortalImageError(file);
     setPortalImageError(error);
-    setPortalImage(error ? null : file);
+    setPortalImage(null);
+    if (!error) portalUploadMutation.mutate(file);
   };
 
   const changePart = (nextPart: string) => {
@@ -252,7 +294,8 @@ const BasicInfoForm = ({
           headingTrailing={<PortalExampleLink />}
           placeholder="파일을 선택해 주세요. (JPG·JPEG·PNG, 5MB 이하)"
           accept=".jpg,.jpeg,.png"
-          file={portalImage ?? undefined}
+          file={portalImage?.file}
+          loading={portalUploadMutation.isPending}
           description="필요한 영역 외 개인정보는 가려주세요."
           error={errors.portalImage}
           onSelect={changePortalImage}
@@ -328,9 +371,18 @@ const BasicInfoStep = (props: BasicInfoStepProps) => {
   return (
     <BasicInfoForm
       {...props}
-      onNext={(part) => {
+      onNext={({ part, grade, enrollment, source, ...values }) => {
         const roundPart = parts.find((item) => item.part === part);
-        if (roundPart) props.onNext(part, roundPart.id);
+        const toValue = (items: { value: string; label: string }[], label: string) =>
+          items.find((item) => item.label === label)?.value ?? label;
+        if (!roundPart) return;
+        props.onNext(part, {
+          ...values,
+          roundPartId: roundPart.id,
+          grade: toValue(grades, grade),
+          enrollment: toValue(enrollments, enrollment),
+          source: toValue(sources, source),
+        });
       }}
       options={{
         grades: toLabels(grades),
