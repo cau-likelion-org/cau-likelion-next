@@ -59,6 +59,8 @@ export interface AssignmentSummaryWeekGroup {
 }
 
 // 아기사자: 본인 파트 과제 목록을 주차별로 조회
+export const MY_ASSIGNMENTS_QUERY_KEY = ['myAssignments'];
+
 export function getMyAssignments(token: IToken) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AssignmentSummaryWeekGroup[]>('/api/assignments/me').then((res) => res.data);
@@ -80,6 +82,8 @@ export interface MyAssignmentHistoryWeekGroup {
 }
 
 // 아기사자: 주차별 과제 상세 + 본인 제출 이력 조회 (week 미지정 시 전체 주차)
+export const MY_ASSIGNMENT_HISTORY_QUERY_KEY = ['myAssignmentHistory'];
+
 export function getMyAssignmentHistory(token: IToken, week?: number) {
   const authAxios = getAuthAxios(token);
   return authAxios
@@ -100,6 +104,17 @@ export function getPresidentAssignments(token: IToken, partId: number) {
     .get<AssignmentWeekGroup[]>('/api/assignments/president', { params: { partId } })
     .then((res) => res.data);
 }
+
+export const MANAGED_ASSIGNMENTS_QUERY_KEY = ['managedAssignments'];
+
+// 회장·관리자는 파트를 골라 조회하고, 운영진은 본인 파트 과제를 조회한다
+export const managedAssignmentsQuery = (token: IToken, partId?: number | null) => ({
+  queryKey:
+    partId != null
+      ? [...MANAGED_ASSIGNMENTS_QUERY_KEY, 'president', partId]
+      : [...MANAGED_ASSIGNMENTS_QUERY_KEY, 'staff'],
+  queryFn: () => (partId != null ? getPresidentAssignments(token, partId) : getStaffAssignments(token)),
+});
 
 export type AssignmentSubmitType = 'FILE' | 'URL';
 
@@ -247,6 +262,8 @@ export interface AssignmentSubmissionHistory {
 }
 
 // 운영진: 특정 과제의 파트원 전체 제출 이력 (재제출 이력 모두 포함)
+export const ASSIGNMENT_SUBMISSIONS_QUERY_KEY = ['assignmentSubmissions'];
+
 export function getAssignmentSubmissions(token: IToken, assignmentId: number) {
   const authAxios = getAuthAxios(token);
   return authAxios

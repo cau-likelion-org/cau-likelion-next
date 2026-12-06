@@ -7,7 +7,7 @@ import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
 import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
 import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
-import { AssignmentCreateRequest, createAssignments } from 'src/apis/assignment';
+import { AssignmentCreateRequest, MANAGED_ASSIGNMENTS_QUERY_KEY, createAssignments } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
 import useTokenStore from 'src/store/useTokenStore';
 
@@ -22,8 +22,7 @@ const AssignmentCreatePage = () => {
   const createMutation = useMutation({
     mutationFn: (payload: AssignmentCreateRequest) => createAssignments(tokenState, payload),
     onSuccess: (_data, payload) => {
-      queryClient.invalidateQueries({ queryKey: ['staffAssignments'] });
-      queryClient.invalidateQueries({ queryKey: ['presidentAssignments'] });
+      queryClient.invalidateQueries({ queryKey: MANAGED_ASSIGNMENTS_QUERY_KEY });
       // 목록 페이지에서 토스트로 안내 (N주차 과제가 생성되었습니다.)
       sessionStorage.setItem('assignmentCreatedWeek', String(payload.week));
       router.push('/mypage/assignment');

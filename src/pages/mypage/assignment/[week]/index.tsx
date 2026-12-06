@@ -13,6 +13,8 @@ import AssignmentSubmitCard, {
   AssignmentSubmitValue,
 } from '@mypage/assignment/week/AssignmentSubmitCard';
 import {
+  MY_ASSIGNMENTS_QUERY_KEY,
+  MY_ASSIGNMENT_HISTORY_QUERY_KEY,
   MyAssignmentHistoryWeekGroup,
   canSubmitAssignment,
   formatDueDate,
@@ -57,7 +59,7 @@ const AssignmentSubmit = () => {
   useLoginRequired();
 
   const { data: weekGroups } = useQuery<MyAssignmentHistoryWeekGroup[]>({
-    queryKey: ['myAssignmentHistory', week],
+    queryKey: [...MY_ASSIGNMENT_HISTORY_QUERY_KEY, week],
     queryFn: () => getMyAssignmentHistory(tokenState, week),
     enabled: !!tokenState.access && Number.isFinite(week),
   });
@@ -118,7 +120,7 @@ const AssignmentSubmit = () => {
   const fetchLatestFingerprints = async () => {
     try {
       const groups = await queryClient.fetchQuery({
-        queryKey: ['myAssignmentHistory', week],
+        queryKey: [...MY_ASSIGNMENT_HISTORY_QUERY_KEY, week],
         queryFn: () => getMyAssignmentHistory(tokenState, week),
         staleTime: 0,
       });
@@ -164,8 +166,8 @@ const AssignmentSubmit = () => {
 
     submittingRef.current = false;
     setIsSubmitting(false);
-    queryClient.invalidateQueries({ queryKey: ['myAssignments'] });
-    queryClient.invalidateQueries({ queryKey: ['myAssignmentHistory'] });
+    queryClient.invalidateQueries({ queryKey: MY_ASSIGNMENTS_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: MY_ASSIGNMENT_HISTORY_QUERY_KEY });
 
     const failedIds = Object.keys(failed);
     if (failedIds.length > 0) {

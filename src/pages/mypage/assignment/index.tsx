@@ -23,8 +23,8 @@ import {
   formatDueDate,
   formatSubmittedAt,
   getMyAssignments,
-  getPresidentAssignments,
-  getStaffAssignments,
+  MY_ASSIGNMENTS_QUERY_KEY,
+  managedAssignmentsQuery,
   resolveAssignmentActionLabel,
 } from 'src/apis/assignment';
 import useTokenStore from 'src/store/useTokenStore';
@@ -125,9 +125,7 @@ const MyPageAssignment = () => {
     isLoading: isWeekGroupsLoading,
     isError: isWeekGroupsError,
   } = useQuery<AssignmentWeekGroup[]>({
-    queryKey: isPresident ? ['presidentAssignments', presidentPartId] : ['staffAssignments'],
-    queryFn: () =>
-      presidentPartId != null ? getPresidentAssignments(tokenState, presidentPartId) : getStaffAssignments(tokenState),
+    ...managedAssignmentsQuery(tokenState, presidentPartId),
     enabled: isStaffOrAdmin && (!isPresident || presidentPartId != null),
   });
 
@@ -141,7 +139,7 @@ const MyPageAssignment = () => {
     isLoading: isMyWeekGroupsLoading,
     isError: isMyWeekGroupsError,
   } = useQuery<AssignmentSummaryWeekGroup[]>({
-    queryKey: ['myAssignments'],
+    queryKey: MY_ASSIGNMENTS_QUERY_KEY,
     queryFn: () => getMyAssignments(tokenState),
     enabled: !!userProfile && !isStaffOrAdmin && userProfile.role !== 'ADULT_LION',
   });
