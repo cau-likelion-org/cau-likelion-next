@@ -92,26 +92,11 @@ export interface QuestionSaveRequest {
   options?: string[];
 }
 
-export const createQuestion = (roundPartId: number, question: QuestionSaveRequest, token: IToken) => {
+// 파트의 문항을 보낸 목록으로 통째로 바꾼다 (배열 순서 = 노출 순서, 한 트랜잭션)
+export const saveQuestions = (roundPartId: number, questions: QuestionSaveRequest[], token: IToken) => {
   return getAuthAxios(token)
-    .post<QuestionResponse>('/api/recruitment/questions', question, { params: { roundPartId } })
+    .put<QuestionResponse[]>('/api/recruitment/questions', { questions }, { params: { roundPartId } })
     .then((res) => res.data);
-};
-
-export const updateQuestion = (questionId: number, question: QuestionSaveRequest, token: IToken) => {
-  return getAuthAxios(token).put<QuestionResponse>(`/api/recruitment/questions/${questionId}`, question);
-};
-
-export const deleteQuestion = (questionId: number, token: IToken) => {
-  return getAuthAxios(token).delete(`/api/recruitment/questions/${questionId}`);
-};
-
-export const reorderQuestions = (roundPartId: number, questionIds: number[], token: IToken) => {
-  return getAuthAxios(token).patch<QuestionResponse[]>(
-    '/api/recruitment/questions/order',
-    { questionIds },
-    { params: { roundPartId } },
-  );
 };
 
 export type ApplicantSubmitStatus = 'IN_PROGRESS' | 'NOT_SUBMITTED' | 'SUBMITTED' | 'LATE_SUBMITTED';

@@ -25,17 +25,3 @@ export const toQuestionSaveRequest = (question: RecruitQuestion): QuestionSaveRe
   options:
     question.type && CHOICE_TYPES.includes(question.type) ? question.choices.map((choice) => choice.text) : undefined,
 });
-
-// 마지막 저장본과 비교해 삭제·수정·등록할 문항을 나눈다. 서버에 없는 문항은 화면에서 만든 임시 id를 갖는다
-export const diffQuestions = (saved: RecruitQuestion[], current: RecruitQuestion[]) => {
-  const savedById = new Map(saved.map((question) => [question.id, question]));
-  const currentIds = new Set(current.map((question) => question.id));
-  return {
-    deletedIds: saved.filter((question) => !currentIds.has(question.id)).map((question) => Number(question.id)),
-    updated: current.filter((question) => {
-      const before = savedById.get(question.id);
-      return !!before && JSON.stringify(before) !== JSON.stringify(question);
-    }),
-    created: current.filter((question) => !savedById.has(question.id)),
-  };
-};

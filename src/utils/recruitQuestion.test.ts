@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RecruitQuestion } from '@mypage/recruit/mock';
 
-import { diffQuestions, toQuestionSaveRequest, toRecruitQuestions } from './recruitQuestion';
+import { toQuestionSaveRequest, toRecruitQuestions } from './recruitQuestion';
 
 const question = (id: string, patch: Partial<RecruitQuestion> = {}): RecruitQuestion => ({
   id,
@@ -67,24 +67,5 @@ describe('toQuestionSaveRequest', () => {
     );
     expect(request.options).toEqual(['웹', '앱']);
     expect(request.charLimit).toBeUndefined();
-  });
-});
-
-describe('diffQuestions', () => {
-  it('저장본과 비교해 삭제·수정·등록할 문항을 나눈다', () => {
-    const saved = [question('1'), question('2'), question('3')];
-    const current = [question('3'), question('1', { title: '바뀐 문항' }), question('new-1')];
-    const { deletedIds, updated, created } = diffQuestions(saved, current);
-    expect(deletedIds).toEqual([2]);
-    expect(updated.map(({ id }) => id)).toEqual(['1']);
-    expect(created.map(({ id }) => id)).toEqual(['new-1']);
-  });
-
-  it('순서만 바뀐 문항은 수정 대상이 아니다', () => {
-    const { deletedIds, updated, created } = diffQuestions(
-      [question('1'), question('2')],
-      [question('2'), question('1')],
-    );
-    expect({ deletedIds, updated, created }).toEqual({ deletedIds: [], updated: [], created: [] });
   });
 });
