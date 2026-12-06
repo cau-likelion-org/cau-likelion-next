@@ -63,6 +63,8 @@ export const deleteMember = (id: number, token: IToken) => {
   return authAxios.delete(`/api/members/${id}`);
 };
 
+export const GENERATIONS_QUERY_KEY = ['generations'];
+
 export const getGenerations = () => {
   return axios.get<Generation[]>(`${url}/api/generations`).then((res) => res.data);
 };

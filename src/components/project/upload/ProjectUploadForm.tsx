@@ -17,7 +17,9 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import ListboxSelect from '@common/select/ListboxSelect';
 import ChipInput from '@common/chipInput/ChipInput';
 import { Generation } from '@@types/request';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
+  ADMIN_PROJECT_QUERY_KEY,
   PROJECT_CREATED_FLAG_KEY,
   PROJECT_DELETED_FLAG_KEY,
   PROJECT_UPDATED_FLAG_KEY,
@@ -26,7 +28,6 @@ import {
   ProjectResponseDto,
   createProject,
   deleteProject,
-  getGenerations,
   updateProject,
   uploadProjectImage,
 } from 'src/apis/project';
@@ -122,8 +123,8 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(formSnapshot !== initialSnapshot);
 
   const { data: generations, isError: isGenerationsError } = useQuery<Generation[]>({
-    queryKey: ['generations'],
-    queryFn: () => getGenerations(tokenState),
+    queryKey: GENERATIONS_QUERY_KEY,
+    queryFn: getGenerations,
     enabled: !!tokenState.access,
   });
   const matchedGeneration = generations?.find((item) => item.number === Number(generation));
@@ -219,7 +220,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
       onSuccess: () => {
         // 폼은 initialData로 state를 최초 1회만 초기화하므로,
         // 캐시가 남아 있으면 다시 수정에 들어왔을 때 저장 전 데이터로 초기화된다
-        if (isEditMode) queryClient.removeQueries({ queryKey: ['adminProject', initialData!.id] });
+        if (isEditMode) queryClient.removeQueries({ queryKey: [...ADMIN_PROJECT_QUERY_KEY, initialData!.id] });
         sessionStorage.setItem(isEditMode ? PROJECT_UPDATED_FLAG_KEY : PROJECT_CREATED_FLAG_KEY, 'true');
         allowLeave();
         router.push('/project');
@@ -236,7 +237,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
     setIsDeleteAlertOpen(false);
     deleteMutation.mutate(undefined, {
       onSuccess: () => {
-        queryClient.removeQueries({ queryKey: ['adminProject', initialData!.id] });
+        queryClient.removeQueries({ queryKey: [...ADMIN_PROJECT_QUERY_KEY, initialData!.id] });
         sessionStorage.setItem(PROJECT_DELETED_FLAG_KEY, 'true');
         allowLeave();
         router.push('/project');

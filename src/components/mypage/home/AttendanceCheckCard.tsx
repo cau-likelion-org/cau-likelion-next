@@ -4,7 +4,13 @@ import axios from 'axios';
 import styled from 'styled-components';
 
 import TextField from '@common/textField/TextField';
-import { AttendanceStatusResponse, checkAttendance, getMyAttendances } from 'src/apis/attendance';
+import {
+  MY_ATTENDANCE_QUERY_KEY,
+  AttendanceStatusResponse,
+  checkAttendance,
+  getMyAttendances,
+} from 'src/apis/attendance';
+import { MY_SCORE_QUERY_KEY } from 'src/apis/mypage';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerMessage } from '@utils/index';
 import { toKstDateString } from '@utils/date';
@@ -51,7 +57,7 @@ const AttendanceCheckCard = ({ isTarget = true }: { isTarget?: boolean }) => {
     isLoading,
     isError,
   } = useQuery<AttendanceStatusResponse[]>({
-    queryKey: ['myAttendance'],
+    queryKey: MY_ATTENDANCE_QUERY_KEY,
     queryFn: () => getMyAttendances(tokenState),
     retry: false,
     enabled: !!tokenState.access && isTarget,
@@ -72,8 +78,8 @@ const AttendanceCheckCard = ({ isTarget = true }: { isTarget?: boolean }) => {
       });
       setPassword('');
       setErrorMessage('');
-      queryClient.invalidateQueries({ queryKey: ['myAttendance'] });
-      queryClient.invalidateQueries({ queryKey: ['myScore'] });
+      queryClient.invalidateQueries({ queryKey: MY_ATTENDANCE_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: MY_SCORE_QUERY_KEY });
     },
     onError: (error) => {
       retryCountRef.current += 1;

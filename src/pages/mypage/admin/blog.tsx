@@ -19,7 +19,7 @@ import BlogSection, {
 import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { getBlogs, createBlog, updateBlog, deleteBlog, BlogResponse, BlogRequest } from 'src/apis/blog';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
@@ -62,7 +62,7 @@ const MyPageAdminBlog = () => {
     refetchOnWindowFocus: false,
   });
   const { data: generations, isError: isGenerationsError } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
     refetchOnWindowFocus: false,
   });

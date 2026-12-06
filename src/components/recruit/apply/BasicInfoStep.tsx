@@ -13,8 +13,10 @@ import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import {
+  APPLY_FORM_OPTIONS_QUERY_KEY,
   ApplicantProfile,
   ApplicationBasicRequest,
+  INTERVIEW_TIMES_QUERY_KEY,
   checkStudentNumber,
   getApplyFormOptions,
   getInterviewTimes,
@@ -355,9 +357,9 @@ const BasicInfoForm = ({
 const toLabels = (items: { label: string }[]) => items.map(({ label }) => label);
 
 const BasicInfoStep = (props: BasicInfoStepProps) => {
-  const formOptionsQuery = useQuery({ queryKey: ['applyFormOptions'], queryFn: getApplyFormOptions });
+  const formOptionsQuery = useQuery({ queryKey: APPLY_FORM_OPTIONS_QUERY_KEY, queryFn: getApplyFormOptions });
   const interviewQuery = useQuery({
-    queryKey: ['interviewTimes'],
+    queryKey: INTERVIEW_TIMES_QUERY_KEY,
     queryFn: getInterviewTimes,
     select: toInterviewSchedule,
   });

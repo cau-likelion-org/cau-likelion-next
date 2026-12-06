@@ -72,6 +72,8 @@ const getRoundNotice = async (path: 'current' | 'latest-notice') => {
   }
 };
 
+export const CURRENT_ROUND_NOTICE_QUERY_KEY = ['recruitNotice'];
+
 export const getCurrentRoundNotice = () => getRoundNotice('current');
 
 // 새 기수 회차만 만들고 공고를 아직 올리지 않았으면 이전 기수 공고를 current=false로 준다
@@ -162,11 +164,15 @@ export interface ApplyFormOptionsResponse {
   parts: { id: number; part: string }[];
 }
 
+export const APPLY_FORM_OPTIONS_QUERY_KEY = ['applyFormOptions'];
+
 export const getApplyFormOptions = () => {
   return axios
     .get<ApplyFormOptionsResponse>(`${url}/api/recruitment/applications/form-options`)
     .then((res) => res.data);
 };
+
+export const INTERVIEW_TIMES_QUERY_KEY = ['interviewTimes'];
 
 export const getInterviewTimes = () => {
   return axios.get<InterviewTimesByDate[]>(`${url}/api/recruitment/interview-times`).then((res) => res.data);
@@ -244,6 +250,8 @@ export interface QuestionResponse {
   charLimit: number | null;
   options: { id: number; label: string }[] | null;
 }
+
+export const PART_QUESTIONS_QUERY_KEY = ['partQuestions'];
 
 export const getPartQuestions = (roundPartId: number) => {
   return axios
@@ -323,6 +331,8 @@ export const getSubscriberInterestParts = (token: IToken) => {
   const authAxios = getAuthAxios(token);
   return authAxios.get<string[]>('/api/recruitment/subscribers/interest-parts').then((res) => res.data);
 };
+
+export const RECRUITMENT_TEXTS_QUERY_KEY = ['recruitmentTexts'];
 
 export const getRecruitmentTexts = (token: IToken) => {
   const authAxios = getAuthAxios(token);

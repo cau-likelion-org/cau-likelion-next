@@ -6,7 +6,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ProjectUploadForm from '@project/upload/ProjectUploadForm';
-import { ProjectResponseDto, getProjectById } from 'src/apis/project';
+import { ADMIN_PROJECT_QUERY_KEY, ProjectResponseDto, getProjectById } from 'src/apis/project';
 import useTokenStore from 'src/store/useTokenStore';
 import { isAdminRole } from '@utils/role';
 import useRoleGuard from 'src/apis/useRoleGuard';
@@ -26,7 +26,7 @@ const ProjectEdit = () => {
   });
 
   const { data: project, isError: isProjectError } = useQuery<ProjectResponseDto>({
-    queryKey: ['adminProject', numericProjectId],
+    queryKey: [...ADMIN_PROJECT_QUERY_KEY, numericProjectId],
     queryFn: () => getProjectById(tokenState, numericProjectId),
     enabled: isProjectIdValid && !!tokenState.access,
   });

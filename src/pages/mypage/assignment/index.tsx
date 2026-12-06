@@ -14,7 +14,7 @@ import MyPageShell from '@mypage/MyPageShell';
 import TextSelect from '@common/select/TextSelect';
 import StaffAssignmentCard from '@mypage/assignment/StaffAssignmentCard';
 import WeeklyAssignmentCard, { WeeklyAssignmentGroup } from '@mypage/assignment/WeeklyAssignmentCard';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
   AssignmentSummary,
   AssignmentSummaryWeekGroup,
@@ -23,8 +23,8 @@ import {
   formatDueDate,
   formatSubmittedAt,
   getMyAssignments,
-  getPresidentAssignments,
-  getStaffAssignments,
+  MY_ASSIGNMENTS_QUERY_KEY,
+  managedAssignmentsQuery,
   resolveAssignmentActionLabel,
 } from 'src/apis/assignment';
 import useTokenStore from 'src/store/useTokenStore';
@@ -85,7 +85,7 @@ const MyPageAssignment = () => {
 
   // 회장 파트 필터: 현재 활동 기수의 파트 목록(id 포함)을 사용
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
     enabled: isPresident,
   });
@@ -125,9 +125,7 @@ const MyPageAssignment = () => {
     isLoading: isWeekGroupsLoading,
     isError: isWeekGroupsError,
   } = useQuery<AssignmentWeekGroup[]>({
-    queryKey: isPresident ? ['presidentAssignments', presidentPartId] : ['staffAssignments'],
-    queryFn: () =>
-      presidentPartId != null ? getPresidentAssignments(tokenState, presidentPartId) : getStaffAssignments(tokenState),
+    ...managedAssignmentsQuery(tokenState, presidentPartId),
     enabled: isStaffOrAdmin && (!isPresident || presidentPartId != null),
   });
 
@@ -141,7 +139,7 @@ const MyPageAssignment = () => {
     isLoading: isMyWeekGroupsLoading,
     isError: isMyWeekGroupsError,
   } = useQuery<AssignmentSummaryWeekGroup[]>({
-    queryKey: ['myAssignments'],
+    queryKey: MY_ASSIGNMENTS_QUERY_KEY,
     queryFn: () => getMyAssignments(tokenState),
     enabled: !!userProfile && !isStaffOrAdmin && userProfile.role !== 'ADULT_LION',
   });

@@ -16,6 +16,7 @@ import AllowedMemberSection from '@mypage/admin/members/AllowedMemberSection';
 import PartManageSection from '@mypage/admin/members/PartManageSection';
 import Alert from '@common/alert/Alert';
 import {
+  GENERATIONS_QUERY_KEY,
   createGeneration,
   deleteMember,
   getAllowedEmails,
@@ -42,7 +43,7 @@ const MyPageAdminMembers = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageMemberRoles);
 
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
     enabled: isAuthorized,
   });
@@ -104,7 +105,7 @@ const MyPageAdminMembers = () => {
   const createGenerationMutation = useMutation({
     mutationFn: (form: GenerationCreateRequestDto) => createGeneration(form, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['generations'] });
+      queryClient.invalidateQueries({ queryKey: GENERATIONS_QUERY_KEY });
       setIsCreateModalOpen(false);
       showToast('positive', '기수/파트가 생성되었습니다.');
     },
@@ -114,7 +115,7 @@ const MyPageAdminMembers = () => {
   const setCurrentGenerationMutation = useMutation({
     mutationFn: (id: number) => setCurrentGeneration(id, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['generations'] });
+      queryClient.invalidateQueries({ queryKey: GENERATIONS_QUERY_KEY });
     },
     onError: () => showToast('negative', '현재 활동 기수 전환에 실패했습니다. 다시 시도해 주세요.'),
   });

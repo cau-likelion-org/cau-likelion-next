@@ -55,6 +55,8 @@ export interface MemberAttendanceResponse {
 }
 
 // 아기사자: 본인 주차별 출결 현황
+export const MY_ATTENDANCE_QUERY_KEY = ['myAttendance'];
+
 export function getMyAttendances(token: IToken) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AttendanceStatusResponse[]>('/api/attendances/me').then((res) => res.data);

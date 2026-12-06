@@ -13,8 +13,7 @@ import {
   createAssignments,
   deleteAssignment,
   getAssignment,
-  getPresidentAssignments,
-  getStaffAssignments,
+  managedAssignmentsQuery,
   updateAssignment,
 } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
@@ -36,10 +35,9 @@ const AssignmentEditPage = () => {
     router.replace({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined });
   }, [isOtherPart, partId, week, router]);
 
-  const assignmentsQueryKey = partId != null ? ['presidentAssignments', partId] : ['staffAssignments'];
+  const assignmentsQuery = managedAssignmentsQuery(tokenState, partId);
   const { data: weekGroups } = useQuery<AssignmentWeekGroup[]>({
-    queryKey: assignmentsQueryKey,
-    queryFn: () => (partId != null ? getPresidentAssignments(tokenState, partId) : getStaffAssignments(tokenState)),
+    ...assignmentsQuery,
     enabled: isStaff,
   });
   const assignments = weekGroups?.find((group) => group.week === week)?.assignments ?? [];
@@ -72,7 +70,7 @@ const AssignmentEditPage = () => {
   const deleteMutation = useMutation({
     mutationFn: (assignmentId: number) => deleteAssignment(tokenState, assignmentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: assignmentsQueryKey });
+      queryClient.invalidateQueries({ queryKey: assignmentsQuery.queryKey });
       showToast('positive', '과제가 삭제되었습니다.');
     },
     onError: () => showToast('negative', failureText('과제 삭제')),
@@ -102,7 +100,7 @@ const AssignmentEditPage = () => {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: assignmentsQueryKey });
+      queryClient.invalidateQueries({ queryKey: assignmentsQuery.queryKey });
       // 제출 현황 페이지에서 토스트로 안내
       sessionStorage.setItem('assignmentEdited', '1');
       router.push({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined });

@@ -9,7 +9,7 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import PageHeader from '@common/pageHeader/PageHeader';
 import TextField from '@common/textField/TextField';
 import useTokenStore from 'src/store/useTokenStore';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import {
   signUp,
   clearPendingSignupToken,
@@ -45,7 +45,7 @@ const SignUpFormSection = () => {
   const router = useRouter();
 
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
+    queryKey: GENERATIONS_QUERY_KEY,
     queryFn: getGenerations,
   });
 

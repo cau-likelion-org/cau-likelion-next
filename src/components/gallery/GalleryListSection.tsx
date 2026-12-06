@@ -17,7 +17,7 @@ import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcAdd } from '@assets/svg';
 import PageHeader from '@common/pageHeader/PageHeader';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -124,7 +124,7 @@ const GalleryListSection = () => {
     isLoading: isHistoriesLoading,
     isError: isHistoriesError,
   } = useQuery({ queryKey: ['galleryHistories'], queryFn: getHistoryList });
-  const { data: generations } = useQuery({ queryKey: ['generations'], queryFn: getGenerations });
+  const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   const { data: sessionDetail } = useQuery({
     queryKey: ['gallerySessionDetail', selectedId],

@@ -16,6 +16,7 @@ import RecruitmentSubscriberSection, {
 import RecruitmentTextSection from '@mypage/recruit/notification/RecruitmentTextSection';
 import type { RecruitmentComposeForm } from '@mypage/recruit/notification/RecruitmentComposeModal';
 import {
+  RECRUITMENT_TEXTS_QUERY_KEY,
   createRecruitmentText,
   getSubscriberInterestParts,
   getSubscribers,
@@ -75,7 +76,7 @@ const MyPageRecruitNotification = () => {
     isLoading: isTextsLoading,
     isError: isTextsError,
   } = useQuery({
-    queryKey: ['recruitmentTexts'],
+    queryKey: RECRUITMENT_TEXTS_QUERY_KEY,
     queryFn: () => getRecruitmentTexts(tokenState),
     enabled: isAuthorized,
   });
@@ -107,7 +108,7 @@ const MyPageRecruitNotification = () => {
     mutationFn: (form: RecruitmentComposeForm) =>
       createRecruitmentText({ ...form, subscriberIds: Array.from(selectedIds) }, tokenState),
     onSuccess: (data, form) => {
-      queryClient.invalidateQueries({ queryKey: ['recruitmentTexts'] });
+      queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setSelectedIds(new Set());
       setIsComposeOpen(false);
       if (form.scheduledSendAt) {
@@ -126,7 +127,7 @@ const MyPageRecruitNotification = () => {
   const resendMutation = useMutation({
     mutationFn: (id: number) => resendRecruitmentText(id, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recruitmentTexts'] });
+      queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setIsResendReviewOpen(false);
       setSelectedText(null);
       setToastVariant('positive');
@@ -142,7 +143,7 @@ const MyPageRecruitNotification = () => {
     mutationFn: (form: RecruitmentComposeForm) =>
       updateRecruitmentText(editingText!.id, { ...form, subscriberIds: Array.from(editRecipientIds) }, tokenState),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['recruitmentTexts'] });
+      queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setEditingText(null);
       setSelectedText(data);
       setToastVariant('positive');
@@ -157,7 +158,7 @@ const MyPageRecruitNotification = () => {
   const cancelSendMutation = useMutation({
     mutationFn: (id: number) => cancelRecruitmentText(id, tokenState),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recruitmentTexts'] });
+      queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setEditingText(null);
       setSelectedText(null);
       setToastVariant('positive');

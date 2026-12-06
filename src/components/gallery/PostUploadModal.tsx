@@ -21,7 +21,7 @@ import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useInput from 'src/hooks/useInput';
 import useTokenStore from 'src/store/useTokenStore';
 import { UploadDomain, uploadFile } from 'src/apis/upload';
-import { getGenerations } from 'src/apis/account';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
 import { BackgroundColor, Label, Line, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
@@ -129,7 +129,7 @@ const PostUploadModal = ({
   // 다시 뜨지 않는다. key를 바꿔 Toast를 강제로 새로 마운트시켜 항상 다시 노출되게 한다.
   const [toastKey, setToastKey] = useState(0);
 
-  const { data: generations } = useQuery({ queryKey: ['generations'], queryFn: getGenerations });
+  const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   const { matchedGeneration, generationError } = useGenerationValidation(generation, generations, (message) => {
     setErrorToast(message);

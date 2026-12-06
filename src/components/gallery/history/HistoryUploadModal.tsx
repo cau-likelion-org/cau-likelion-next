@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import useTokenStore from 'src/store/useTokenStore';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { createHistory } from 'src/apis/history';
-import { getGenerations } from 'src/apis/project';
 import PostUploadModal, { PostUploadModalSubmitValues } from '../PostUploadModal';
 
 interface HistoryUploadModalProps {
@@ -12,8 +12,8 @@ interface HistoryUploadModalProps {
 const HistoryUploadModal = ({ onClose, onSuccess }: HistoryUploadModalProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const { data: generations } = useQuery({
-    queryKey: ['generations'],
-    queryFn: () => getGenerations(tokenState),
+    queryKey: GENERATIONS_QUERY_KEY,
+    queryFn: getGenerations,
     enabled: !!tokenState.access,
   });
   const createMutation = useMutation({

@@ -10,7 +10,12 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import { createId } from '@utils/listSync';
 import { IcPlus } from '@assets/svg';
-import { getCurrentRoundNotice, getPartQuestions } from 'src/apis/recruitment';
+import {
+  CURRENT_ROUND_NOTICE_QUERY_KEY,
+  PART_QUESTIONS_QUERY_KEY,
+  getCurrentRoundNotice,
+  getPartQuestions,
+} from 'src/apis/recruitment';
 import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
@@ -56,8 +61,8 @@ const createEmptyQuestion = (): RecruitQuestion => ({
   choices: [],
 });
 
-const partQuestionsKey = (roundPartId: number) => ['partQuestions', roundPartId];
-const ALL_PART_QUESTIONS_KEY = ['partQuestions', 'all'];
+const partQuestionsKey = (roundPartId: number) => [...PART_QUESTIONS_QUERY_KEY, roundPartId];
+const ALL_PART_QUESTIONS_KEY = [...PART_QUESTIONS_QUERY_KEY, 'all'];
 
 export interface SecondStepQuestionSectionProps {
   onSaved: (isUpdate: boolean) => void;
@@ -231,7 +236,7 @@ const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuest
   const queryClient = useQueryClient();
   const [formKey, setFormKey] = useState(0);
   const roundPartsQuery = useQuery({ queryKey: ROUND_PARTS_QUERY_KEY, queryFn: () => getRoundParts(tokenState) });
-  const noticeQuery = useQuery({ queryKey: ['recruitNotice'], queryFn: getCurrentRoundNotice });
+  const noticeQuery = useQuery({ queryKey: CURRENT_ROUND_NOTICE_QUERY_KEY, queryFn: getCurrentRoundNotice });
   // 정원을 등록한 파트만 문항을 둘 수 있다
   const parts = excludeCommonPart(
     (roundPartsQuery.data?.parts ?? []).flatMap(({ partName, roundPartId }) =>
@@ -281,7 +286,7 @@ const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuest
       key={formKey}
       initialValues={initialValues}
       onSaveInterrupted={async () => {
-        await queryClient.refetchQueries({ queryKey: ['partQuestions'] });
+        await queryClient.refetchQueries({ queryKey: PART_QUESTIONS_QUERY_KEY });
         setFormKey((prev) => prev + 1);
       }}
       {...props}

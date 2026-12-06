@@ -16,13 +16,13 @@ import AssignmentSubmissionTable from '@mypage/assignment/week/status/Assignment
 import {
   AssignmentSubmissionHistory,
   AssignmentSubmission,
+  ASSIGNMENT_SUBMISSIONS_QUERY_KEY,
   AssignmentWeekGroup,
   IndividualDeadlinePayload,
   SubmissionEvaluatePayload,
   evaluateSubmission,
   getAssignmentSubmissions,
-  getPresidentAssignments,
-  getStaffAssignments,
+  managedAssignmentsQuery,
   updateIndividualDeadlines,
 } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
@@ -56,8 +56,7 @@ const MyPageAssignmentDetail = () => {
 
   // 해당 주차의 과제 목록 (탭/카드용)
   const { data: staffWeekGroups } = useQuery<AssignmentWeekGroup[]>({
-    queryKey: partId != null ? ['presidentAssignments', partId] : ['staffAssignments'],
-    queryFn: () => (partId != null ? getPresidentAssignments(tokenState, partId) : getStaffAssignments(tokenState)),
+    ...managedAssignmentsQuery(tokenState, partId),
     enabled: isStaff,
   });
   const assignments = staffWeekGroups?.find((group) => group.week === week)?.assignments ?? [];
@@ -67,7 +66,7 @@ const MyPageAssignmentDetail = () => {
   const activeAssignment = assignments.find((assignment) => assignment.assignmentId === activeAssignmentId);
 
   const { data: submissionHistory } = useQuery<AssignmentSubmissionHistory>({
-    queryKey: ['assignmentSubmissions', activeAssignmentId],
+    queryKey: [...ASSIGNMENT_SUBMISSIONS_QUERY_KEY, activeAssignmentId],
     queryFn: () => getAssignmentSubmissions(tokenState, activeAssignmentId as number),
     enabled: isStaff && activeAssignmentId != null,
   });
@@ -76,7 +75,8 @@ const MyPageAssignmentDetail = () => {
   const evaluateMutation = useMutation({
     mutationFn: ({ submitId, payload }: { submitId: number; payload: SubmissionEvaluatePayload }) =>
       evaluateSubmission(tokenState, activeAssignmentId as number, submitId, payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['assignmentSubmissions', activeAssignmentId] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [...ASSIGNMENT_SUBMISSIONS_QUERY_KEY, activeAssignmentId] }),
     onError: (_error, variables) =>
       showToast('negative', failureText(variables.payload.status === 'APPROVED' ? '승인 처리' : '반려 처리')),
   });
@@ -106,7 +106,7 @@ const MyPageAssignmentDetail = () => {
     onSuccess: () => {
       setDeadlineOpen(false);
       showToast('positive', '개별 마감일이 변경되었습니다.');
-      queryClient.invalidateQueries({ queryKey: ['assignmentSubmissions'] });
+      queryClient.invalidateQueries({ queryKey: ASSIGNMENT_SUBMISSIONS_QUERY_KEY });
     },
     onError: () => showToast('negative', failureText('개별 마감일 변경')),
   });

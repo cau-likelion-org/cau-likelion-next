@@ -8,7 +8,12 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ApplicantDetailView from '@mypage/recruit/applicants/ApplicantDetailView';
-import { getApplicantDetail, getApplicants } from 'src/apis/recruitmentAdmin';
+import {
+  APPLICANTS_QUERY_KEY,
+  APPLICANT_QUERY_KEY,
+  getApplicantDetail,
+  getApplicants,
+} from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerErrorCode } from '@utils/index';
@@ -24,7 +29,7 @@ const MyPageRecruitApplicantDetail = () => {
   const { userProfile, isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
 
   const detailQuery = useQuery({
-    queryKey: ['recruitApplicant', applicantId, roundId],
+    queryKey: [...APPLICANT_QUERY_KEY, applicantId, roundId],
     queryFn: () => getApplicantDetail(applicantId, tokenState, roundId),
     enabled: isAuthorized && router.isReady,
     retry: false,
@@ -32,7 +37,7 @@ const MyPageRecruitApplicantDetail = () => {
   // 지원서를 내기 전인 지원자는 상세가 없어 목록 항목으로 연락처만 보여준다
   const isNotSubmitted = getServerErrorCode(detailQuery.error) === 'RECRUITMENT_APPLICATION_NOT_FOUND';
   const applicantsQuery = useQuery({
-    queryKey: ['recruitApplicants', roundId],
+    queryKey: [...APPLICANTS_QUERY_KEY, roundId],
     queryFn: () => getApplicants(tokenState, roundId),
     enabled: isNotSubmitted,
   });

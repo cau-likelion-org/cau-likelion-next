@@ -15,6 +15,8 @@ export interface MemberScore {
 }
 
 // 아기사자: 본인 상벌점 내역
+export const MY_SCORE_QUERY_KEY = ['myScore'];
+
 export const getMyScore = async (token: IToken) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.get<MemberScore>('/api/mypage/score');
