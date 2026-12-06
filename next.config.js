@@ -122,9 +122,16 @@ const nextConfig = {
       '@assets': path.resolve(__dirname, 'src/assets'),
     };
 
+    // 장식용 큰 그래픽은 JS에 넣지 않고 파일로 내려받도록 `.svg?url`로 불러오면 주소만 돌려준다
+    config.module.rules.push({
+      test: /\.svg$/i,
+      resourceQuery: /url/,
+      type: 'asset/resource',
+    });
     config.module.rules.push({
       test: /\.svg$/i,
       issuer: /\.[jt]sx?$/,
+      resourceQuery: { not: [/url/] },
       sideEffects: false,
       use: [
         {
