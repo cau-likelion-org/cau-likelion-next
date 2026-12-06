@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
 import { IcCaretDown } from '@assets/svg';
-import { getDashboard, getRounds } from 'src/apis/recruitmentAdmin';
+import { ROUNDS_QUERY_KEY, getDashboard, getRounds } from 'src/apis/recruitmentAdmin';
 import useTokenStore from 'src/store/useTokenStore';
 import { formatRatio } from '@utils/recruitDashboard';
 import { Black, Label, Orange } from '@utils/constant/color';
@@ -23,7 +23,7 @@ const RecruitDashboardSection = () => {
   const [selectedRoundId, setSelectedRoundId] = useState<number>();
 
   const roundsQuery = useQuery({
-    queryKey: ['recruitRounds'],
+    queryKey: ROUNDS_QUERY_KEY,
     queryFn: () => getRounds(tokenState),
   });
   const rounds = roundsQuery.data ?? [];

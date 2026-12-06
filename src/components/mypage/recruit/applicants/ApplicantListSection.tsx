@@ -14,8 +14,10 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import {
+  APPLICANTS_QUERY_KEY,
   ApplicantResultFilter,
   ApplicantSubmitStatus,
+  ROUNDS_QUERY_KEY,
   ROUND_PARTS_QUERY_KEY,
   exportApplicants,
   getApplicants,
@@ -70,7 +72,7 @@ const ApplicantListSection = () => {
     queryKey: ROUND_PARTS_QUERY_KEY,
     queryFn: () => getRoundParts(tokenState),
   });
-  const roundsQuery = useQuery({ queryKey: ['recruitRounds'], queryFn: () => getRounds(tokenState) });
+  const roundsQuery = useQuery({ queryKey: ROUNDS_QUERY_KEY, queryFn: () => getRounds(tokenState) });
   const rounds = roundsQuery.data ?? [];
   // 회차 목록은 최근에 만든 회차가 먼저 온다
   const currentRoundId = roundPartsQuery.data?.roundId ?? rounds[0]?.id;
@@ -82,7 +84,7 @@ const ApplicantListSection = () => {
   const pastRoundId = selectedRoundId !== currentRoundId ? selectedRoundId : undefined;
 
   const applicantsQuery = useQuery({
-    queryKey: ['recruitApplicants', pastRoundId],
+    queryKey: [...APPLICANTS_QUERY_KEY, pastRoundId],
     queryFn: () => getApplicants(tokenState, pastRoundId),
   });
   const applicants = applicantsQuery.data ?? [];

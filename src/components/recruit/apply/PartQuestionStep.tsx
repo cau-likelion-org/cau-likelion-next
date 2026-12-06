@@ -18,6 +18,7 @@ import { RecruitQuestion } from '@utils/recruitQuestion';
 import {
   ApplicationAnswerRequest,
   ApplicationBasicRequest,
+  PART_QUESTIONS_QUERY_KEY,
   getPartQuestions,
   submitApplication,
   uploadApplicantFile,
@@ -346,7 +347,7 @@ export interface PartQuestionStepProps extends Omit<PartQuestionFormProps, 'ques
 
 const PartQuestionStep = ({ roundPartId, ...props }: PartQuestionStepProps) => {
   const questionsQuery = useQuery({
-    queryKey: ['partQuestions', roundPartId],
+    queryKey: [...PART_QUESTIONS_QUERY_KEY, roundPartId],
     queryFn: () => getPartQuestions(roundPartId),
     select: toRecruitQuestions,
   });

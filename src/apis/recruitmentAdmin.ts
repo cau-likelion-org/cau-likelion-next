@@ -169,11 +169,15 @@ export interface ApplicantProfileUpdateRequest {
 }
 
 // roundId를 빼면 현재 회차를 조회한다. 지난 회차는 보관 기간이 지난 지원자가 파기돼 있을 수 있다
+export const APPLICANTS_QUERY_KEY = ['recruitApplicants'];
+
 export const getApplicants = (token: IToken, roundId?: number) => {
   return getAuthAxios(token)
     .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants', { params: { roundId } })
     .then((res) => res.data);
 };
+
+export const APPLICANT_QUERY_KEY = ['recruitApplicant'];
 
 export const getApplicantDetail = (applicantId: number, token: IToken, roundId?: number) => {
   return getAuthAxios(token)
@@ -244,6 +248,8 @@ export interface DashboardResponse {
   enrollments: DashboardEnumCount[];
   sources: DashboardEnumCount[];
 }
+
+export const ROUNDS_QUERY_KEY = ['recruitRounds'];
 
 export const getRounds = (token: IToken) => {
   return getAuthAxios(token)

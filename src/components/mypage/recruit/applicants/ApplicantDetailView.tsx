@@ -18,8 +18,16 @@ import InfoList from '@common/infoList/InfoList';
 import ApplyFieldHeading from '@recruit/apply/ApplyFieldHeading';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
 import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
-import { FormOptionItem, getApplyFormOptions, getPartQuestions } from 'src/apis/recruitment';
 import {
+  APPLY_FORM_OPTIONS_QUERY_KEY,
+  FormOptionItem,
+  PART_QUESTIONS_QUERY_KEY,
+  getApplyFormOptions,
+  getPartQuestions,
+} from 'src/apis/recruitment';
+import {
+  APPLICANTS_QUERY_KEY,
+  APPLICANT_QUERY_KEY,
   ApplicantDetailResponse,
   ApplicantSummaryResponse,
   deleteApplicant,
@@ -108,17 +116,17 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
   );
 
   const formOptionsQuery = useQuery({
-    queryKey: ['applyFormOptions'],
+    queryKey: APPLY_FORM_OPTIONS_QUERY_KEY,
     queryFn: getApplyFormOptions,
     enabled: !!detail,
   });
   const partQuestionsQuery = useQuery({
-    queryKey: ['partQuestions', detail?.roundPartId],
+    queryKey: [...PART_QUESTIONS_QUERY_KEY, detail?.roundPartId],
     queryFn: () => getPartQuestions(detail?.roundPartId ?? 0),
     enabled: !!detail,
   });
 
-  const refreshApplicants = () => queryClient.invalidateQueries({ queryKey: ['recruitApplicants'] });
+  const refreshApplicants = () => queryClient.invalidateQueries({ queryKey: APPLICANTS_QUERY_KEY });
 
   const updateMutation = useMutation({
     mutationFn: () =>
@@ -128,7 +136,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
         tokenState,
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['recruitApplicant', applicant.applicantId] });
+      queryClient.invalidateQueries({ queryKey: [...APPLICANT_QUERY_KEY, applicant.applicantId] });
       setIsEditing(false);
       setShowErrors(false);
       refreshApplicants();

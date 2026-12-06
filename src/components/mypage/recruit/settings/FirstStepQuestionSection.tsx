@@ -10,6 +10,7 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid from '@common/interviewTimeGrid/InterviewTimeGrid';
 import { IcLineHorizontal } from '@assets/svg';
+import { INTERVIEW_TIMES_QUERY_KEY } from 'src/apis/recruitment';
 import {
   InterviewTimeSettingResponse,
   getInterviewTimeSetting,
@@ -101,7 +102,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
       ),
     onSuccess: (_, nextValues) => {
       queryClient.invalidateQueries({ queryKey: SETTING_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ['interviewTimes'] });
+      queryClient.invalidateQueries({ queryKey: INTERVIEW_TIMES_QUERY_KEY });
       setSavedValues(nextValues);
       setHasSaved(true);
       setIsEditing(false);

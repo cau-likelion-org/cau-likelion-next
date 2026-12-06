@@ -10,7 +10,7 @@ import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import Switch from '@common/switch/Switch';
 import FaqCardList, { isFaqItemInvalid } from '@mypage/FaqCardList';
-import { RoundNoticeResponse, getCurrentRoundNotice } from 'src/apis/recruitment';
+import { CURRENT_ROUND_NOTICE_QUERY_KEY, RoundNoticeResponse, getCurrentRoundNotice } from 'src/apis/recruitment';
 import {
   RoundNoticeDateKey,
   RoundNoticeRequest,
@@ -29,8 +29,6 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { EMPTY_NOTICE_SETTING, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './noticeSetting';
 import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
-
-const NOTICE_QUERY_KEY = ['recruitNotice'];
 
 // 화면의 일정 칸과 모집공고 API 필드의 대응
 const DATE_KEYS: Record<string, Record<string, RoundNoticeDateKey>> = {
@@ -150,7 +148,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
         ? updateRoundNotice(notice.roundId, toNoticeRequest(nextValues), tokenState)
         : createRoundNotice(toNoticeRequest(nextValues), tokenState),
     onSuccess: (_, nextValues) => {
-      queryClient.invalidateQueries({ queryKey: NOTICE_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: CURRENT_ROUND_NOTICE_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: RECRUIT_NOTICE_QUERY_KEY });
       setSavedValues(nextValues);
       setHasSaved(true);
@@ -287,7 +285,10 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
 };
 
 const NoticeSettingSection = (props: NoticeSettingSectionProps) => {
-  const { data, isPending, isError } = useQuery({ queryKey: NOTICE_QUERY_KEY, queryFn: getCurrentRoundNotice });
+  const { data, isPending, isError } = useQuery({
+    queryKey: CURRENT_ROUND_NOTICE_QUERY_KEY,
+    queryFn: getCurrentRoundNotice,
+  });
 
   if (isPending) {
     return (
