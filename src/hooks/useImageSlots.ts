@@ -1,18 +1,13 @@
 import { ChangeEvent, DragEvent, KeyboardEvent, useRef, useState } from 'react';
 
+import { moveItem } from './useDragReorder';
+
 interface UseImageSlotsOptions {
   maxCount: number;
   initialImages: (string | null)[];
   initialFeaturedIndex: number;
   prepareFile?: (file: File) => Promise<File>;
 }
-
-const reorder = <T>(list: T[], from: number, to: number) => {
-  const next = [...list];
-  const [moved] = next.splice(from, 1);
-  next.splice(to, 0, moved);
-  return next;
-};
 
 const removeAndCompact = <T>(list: (T | null)[], index: number) => {
   const next = [...list];
@@ -90,7 +85,7 @@ const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareF
   const moveImage = (from: number, to: number) => {
     if (from === to) return;
     const { images: currentImages, imageFiles: currentFiles } = slotsRef.current;
-    commitSlots(reorder(currentImages, from, to), reorder(currentFiles, from, to));
+    commitSlots(moveItem(currentImages, from, to), moveItem(currentFiles, from, to));
     setFeaturedIndex((prev) => {
       if (prev === from) return to;
       if (from < prev && prev <= to) return prev - 1;
