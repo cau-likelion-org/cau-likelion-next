@@ -73,7 +73,8 @@ export const getInterviewWarnings = ({
     const isSelected = selectedSlots.some((slot) => {
       const [slotDate, slotTime] = slot.split('T');
       const start = toMinutes(slotTime);
-      return slotDate === date && minutes >= start && minutes < start + period.unitMinutes;
+      const end = Math.min(start + period.unitMinutes, toMinutes(period.endTime));
+      return slotDate === date && minutes >= start && minutes < end;
     });
     if (!isSelected) warnings.push(INTERVIEW_WARNING.notSelected);
   }
@@ -83,7 +84,7 @@ export const getInterviewWarnings = ({
       date >= period.startDate &&
       date <= period.endDate &&
       minutes >= toMinutes(period.startTime) &&
-      minutes < toMinutes(period.endTime) + period.unitMinutes;
+      minutes < toMinutes(period.endTime);
     if (!isInPeriod) warnings.push(INTERVIEW_WARNING.outOfPeriod);
   }
 
