@@ -90,10 +90,12 @@ const viewFile = async ({ file, tab }: { file: ApplicantFile; tab: Window | null
 
 export interface ApplicantDetailViewProps {
   applicant: ApplicantSummaryResponse | ApplicantDetailResponse;
+  // 지난 회차 지원자면 그 회차 id. 지난 회차는 볼 수만 있다
+  roundId?: number;
   canDelete: boolean;
 }
 
-const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps) => {
+const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailViewProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const tokenState = useTokenStore((state) => state.token);
@@ -237,7 +239,10 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
 
   return (
     <Page>
-      <BackHeader label="지원자 목록으로 돌아가기" onClick={() => router.push(LIST_PATH)} />
+      <BackHeader
+        label="지원자 목록으로 돌아가기"
+        onClick={() => router.push({ pathname: LIST_PATH, query: roundId ? { roundId } : undefined })}
+      />
       <Sections>
         <TitleRow>
           <PageTitle>지원자 정보</PageTitle>
@@ -269,16 +274,18 @@ const ApplicantDetailView = ({ applicant, canDelete }: ApplicantDetailViewProps)
                   </Button>
                 </>
               ) : (
-                <>
-                  <Button size="small" variant="outlined" onClick={() => setIsEditing(true)}>
-                    수정
-                  </Button>
-                  {canDelete && (
-                    <Button size="small" color="assistive" onClick={() => setIsDeleteOpen(true)}>
-                      지원서 삭제
+                !roundId && (
+                  <>
+                    <Button size="small" variant="outlined" onClick={() => setIsEditing(true)}>
+                      수정
                     </Button>
-                  )}
-                </>
+                    {canDelete && (
+                      <Button size="small" color="assistive" onClick={() => setIsDeleteOpen(true)}>
+                        지원서 삭제
+                      </Button>
+                    )}
+                  </>
+                )
               )}
             </SectionActions>
           </SectionHeader>

@@ -1,13 +1,5 @@
 // 지원서 관리 API 연동 전까지 사용하는 목업
-import {
-  ENROLLMENT_STATUS_OPTIONS,
-  GRADE_OPTIONS,
-  PART_OPTIONS_MOCK,
-  PART_QUESTIONS_MOCK,
-  REFERRAL_OPTIONS,
-} from '@recruit/apply/mock';
-
-import { RecruitQuestion } from './mock';
+import { ENROLLMENT_STATUS_OPTIONS, GRADE_OPTIONS, PART_OPTIONS_MOCK, REFERRAL_OPTIONS } from '@recruit/apply/mock';
 
 export type SubmissionStatus = 'IN_PROGRESS' | 'ON_TIME' | 'LATE' | 'NOT_SUBMITTED';
 export type ScreeningResult = 'PASS' | 'FAIL' | 'HOLD';
@@ -62,21 +54,6 @@ export interface ApplicantDetail extends ApplicantSummary {
   portalCapture?: ApplicantFile;
   answers: ApplicantAnswer[];
 }
-
-const CHOICE_QUESTION: RecruitQuestion = {
-  id: 'q5',
-  type: 'MULTIPLE_CHOICE',
-  isRequired: false,
-  title: '객관식 문항',
-  description: '',
-  maxLength: '',
-  choices: [1, 2, 3, 4, 5].map((index) => ({ id: `c${index}`, text: `선택지 문항 ${index}` })),
-};
-
-// 파트마다 2단계 문항이 다르다고 가정하고, 목업에서는 같은 문항 구성을 파트별로 쓴다
-export const SECOND_STEP_QUESTIONS_BY_PART: Record<string, RecruitQuestion[]> = Object.fromEntries(
-  PART_OPTIONS_MOCK.map((part) => [part, [...PART_QUESTIONS_MOCK, CHOICE_QUESTION]]),
-);
 
 export const APPLICANT_GENERATIONS = [14, 13];
 

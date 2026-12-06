@@ -171,15 +171,31 @@ export interface ApplicantProfileUpdateRequest {
   email: string;
 }
 
-export const getApplicants = (token: IToken) => {
+// roundId를 빼면 현재 회차를 조회한다. 지난 회차는 보관 기간이 지난 지원자가 파기돼 있을 수 있다
+export const getApplicants = (token: IToken, roundId?: number) => {
   return getAuthAxios(token)
-    .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants')
+    .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants', { params: { roundId } })
     .then((res) => res.data);
 };
 
-export const getApplicantDetail = (applicantId: number, token: IToken) => {
+export const getApplicantDetail = (applicantId: number, token: IToken, roundId?: number) => {
   return getAuthAxios(token)
-    .get<ApplicantDetailResponse>(`/api/recruitment/applicants/${applicantId}`)
+    .get<ApplicantDetailResponse>(`/api/recruitment/applicants/${applicantId}`, { params: { roundId } })
+    .then((res) => res.data);
+};
+
+export interface ApplicantExportParams {
+  roundId?: number;
+  submitStatus?: ApplicantSubmitStatus;
+  roundPartId?: number;
+  result?: ApplicantResultFilter;
+  keyword?: string;
+}
+
+// 목록 필터를 건 그대로, 지원서를 낸 지원자만 CSV로 받는다
+export const exportApplicants = (params: ApplicantExportParams, token: IToken) => {
+  return getAuthAxios(token)
+    .get<Blob>('/api/recruitment/applicants/export', { params, responseType: 'blob' })
     .then((res) => res.data);
 };
 
@@ -191,9 +207,11 @@ export const deleteApplicant = (applicantId: number, token: IToken) => {
   return getAuthAxios(token).delete(`/api/recruitment/applicants/${applicantId}`);
 };
 
+// hasApplicantData: 지원자가 1명이라도 남아 있는지 (보관 기간이 지나 모두 파기됐으면 false)
 export interface RoundSummaryResponse {
   id: number;
   name: string;
+  hasApplicantData: boolean;
 }
 
 export interface DashboardEnumCount {

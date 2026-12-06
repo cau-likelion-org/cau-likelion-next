@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/router';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
@@ -9,23 +11,31 @@ import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
-import { ROUND_PARTS_QUERY_KEY, getApplicants, getRoundParts } from 'src/apis/recruitmentAdmin';
+import Toast from '@common/toast/Toast';
+import { ToastWrapper } from '@common/toast/toastLayout';
+import {
+  ApplicantResultFilter,
+  ApplicantSubmitStatus,
+  ROUND_PARTS_QUERY_KEY,
+  exportApplicants,
+  getApplicants,
+  getRoundParts,
+  getRounds,
+} from 'src/apis/recruitmentAdmin';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
-import { downloadCsv } from '@utils/csv';
+import { downloadBlob } from '@utils/csv';
+import { toDateString } from '@utils/date';
 import { formatPhoneNumber } from '@utils/validation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { buildApplicantCsvRows } from './applicantCsv';
-import { APPLICANT_GENERATIONS, getApplicants as getMockApplicants } from '../applicantMock';
 import {
   APPLICATION_RESULT_LABEL,
   RESULT_FILTER_LABEL,
   SUBMIT_STATUS_LABEL,
   getResultFilters,
 } from '../applicantStatus';
-import { RECRUIT_INTERVIEW_SETTING_MOCK } from '../mock';
 import StatCounts from '../StatCounts';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
@@ -46,21 +56,40 @@ const COLUMNS = [
   { title: '면접', width: 80 },
 ];
 
+const findKey = <Key extends string>(labels: Record<Key, string>, label: string) =>
+  (Object.keys(labels) as Key[]).find((key) => labels[key] === label);
+
+const toRoundLabel = (name: string) => `${name} 모집`;
+
 const ApplicantListSection = () => {
+  const router = useRouter();
   const tokenState = useTokenStore((state) => state.token);
+  const [isExportFailed, setIsExportFailed] = useState(false);
 
   const roundPartsQuery = useQuery({
     queryKey: ROUND_PARTS_QUERY_KEY,
     queryFn: () => getRoundParts(tokenState),
   });
-  const generation = roundPartsQuery.data?.generation;
-  const partNames = roundPartsQuery.data?.parts.map((part) => part.partName) ?? [];
+  const roundsQuery = useQuery({ queryKey: ['recruitRounds'], queryFn: () => getRounds(tokenState) });
+  const rounds = roundsQuery.data ?? [];
+  // 회차 목록은 최근에 만든 회차가 먼저 온다
+  const currentRoundId = roundPartsQuery.data?.roundId ?? rounds[0]?.id;
+  // 다음 기수 준비 중에도 지난 기수 지원자를 볼 수 있게, 지원자가 남아 있는 회차만 고를 수 있다
+  const roundOptions = rounds.filter((round) => round.hasApplicantData || round.id === currentRoundId);
+  // 상세에 다녀와도 보던 회차가 유지되도록 주소에 둔다
+  const selectedRoundId = Number(router.query.roundId) || currentRoundId;
+  const selectedRound = rounds.find((round) => round.id === selectedRoundId);
+  const pastRoundId = selectedRoundId !== currentRoundId ? selectedRoundId : undefined;
 
   const applicantsQuery = useQuery({
-    queryKey: ['recruitApplicants'],
-    queryFn: () => getApplicants(tokenState),
+    queryKey: ['recruitApplicants', pastRoundId],
+    queryFn: () => getApplicants(tokenState, pastRoundId),
   });
   const applicants = applicantsQuery.data ?? [];
+  // 지난 회차는 파트 구성이 다를 수 있어 지원자에게서 파트를 모은다
+  const partNames = pastRoundId
+    ? [...new Set(applicants.flatMap((applicant) => (applicant.part ? [applicant.part] : [])))]
+    : (roundPartsQuery.data?.parts.map((part) => part.partName) ?? []);
 
   const {
     statusFilter,
@@ -83,15 +112,27 @@ const ApplicantListSection = () => {
     getResultLabels: (applicant) => getResultFilters(applicant).map((filter) => RESULT_FILTER_LABEL[filter]),
   });
 
-  // 지원자 CSV 다운로드 API가 나오기 전까지 목업 지원서로 만든다
-  const downloadFiltered = async () =>
-    downloadCsv(
-      `${generation}기_지원서.csv`,
-      buildApplicantCsvRows(
-        await getMockApplicants(APPLICANT_GENERATIONS[0]),
-        RECRUIT_INTERVIEW_SETTING_MOCK.unitMinutes,
+  const changeRound = (label: string) => {
+    const round = roundOptions.find((item) => toRoundLabel(item.name) === label);
+    if (round) router.replace({ query: { ...router.query, roundId: round.id } }, undefined, { shallow: true });
+  };
+
+  // 서버 파일명은 CORS로 읽을 수 없어 같은 형식으로 직접 붙인다
+  const exportMutation = useMutation({
+    mutationFn: () =>
+      exportApplicants(
+        {
+          roundId: pastRoundId,
+          submitStatus: findKey<ApplicantSubmitStatus>(SUBMIT_STATUS_LABEL, statusFilter),
+          roundPartId: applicants.find((applicant) => applicant.part === partFilter)?.roundPartId ?? undefined,
+          result: findKey<ApplicantResultFilter>(RESULT_FILTER_LABEL, resultFilter),
+          keyword: keyword.trim() || undefined,
+        },
+        tokenState,
       ),
-    );
+    onSuccess: (blob) => downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toDateString(new Date(), '')}.csv`, blob),
+    onError: () => setIsExportFailed(true),
+  });
 
   return (
     <Root>
@@ -102,7 +143,8 @@ const ApplicantListSection = () => {
           color="assistive"
           trailingIcon={<IcDownload width={16} height={16} />}
           disabled={filtered.length === 0}
-          onClick={downloadFiltered}
+          loading={exportMutation.isPending}
+          onClick={() => exportMutation.mutate()}
         >
           CSV 다운로드
         </Button>
@@ -111,12 +153,12 @@ const ApplicantListSection = () => {
         <SummaryRow>
           <SummaryTitle>
             <SummaryHeading>전체 지원자</SummaryHeading>
-            {generation !== undefined && (
+            {selectedRound && (
               <TextSelect
                 ariaLabel="모집 기수"
-                options={[`${generation}기 모집`]}
-                value={`${generation}기 모집`}
-                onChange={() => {}}
+                options={roundOptions.map((round) => toRoundLabel(round.name))}
+                value={toRoundLabel(selectedRound.name)}
+                onChange={changeRound}
               />
             )}
           </SummaryTitle>
@@ -172,7 +214,12 @@ const ApplicantListSection = () => {
                     {pageItems.map((applicant) => (
                       <BodyRow key={applicant.applicantId} role="row">
                         <NameCell role="cell" $width={COLUMNS[0].width}>
-                          <RowLink href={`/mypage/recruit/applicants/${applicant.applicantId}`}>
+                          <RowLink
+                            href={{
+                              pathname: `/mypage/recruit/applicants/${applicant.applicantId}`,
+                              query: pastRoundId ? { roundId: pastRoundId } : undefined,
+                            }}
+                          >
                             {applicant.name}
                           </RowLink>
                         </NameCell>
@@ -200,6 +247,14 @@ const ApplicantListSection = () => {
           )}
         </Content>
       </Body>
+      <ToastWrapper>
+        <Toast
+          variant="negative"
+          text="CSV를 내려받지 못했습니다. 다시 시도해 주세요."
+          show={isExportFailed}
+          onHidden={() => setIsExportFailed(false)}
+        />
+      </ToastWrapper>
     </Root>
   );
 };
