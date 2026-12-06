@@ -6,6 +6,7 @@ import Button from '@common/button/Button';
 import TextField from '@common/textField/TextField';
 import { IcCircleCheck } from '@assets/svg';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
+import { toFieldStatus } from '@recruit/apply/validation';
 import { EmailVerificationPurpose, confirmEmailVerification, sendEmailVerification } from 'src/apis/recruitment';
 import useCountdown, { formatCountdown } from 'src/hooks/useCountdown';
 import { getServerErrorCode, getServerMessage } from '@utils/index';
@@ -132,7 +133,7 @@ const EmailVerificationField = ({
           autoComplete="email"
           value={email}
           disabled={isVerified}
-          status={emailFieldError ? 'negative' : 'normal'}
+          status={toFieldStatus(emailFieldError)}
           description={emailFieldError}
           onChange={(event) => changeEmail(event.target.value.trim())}
           onBlur={onEmailBlur}

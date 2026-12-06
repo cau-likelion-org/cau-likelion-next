@@ -21,7 +21,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import ApplyConfirmModal from './ApplyConfirmModal';
 import ApplyNoticeModal from './ApplyNoticeModal';
 import { applyFieldHeadingCss } from './applyFieldStyle';
-import { EMAIL_FORMAT_MESSAGE } from './validation';
+import { EMAIL_FORMAT_MESSAGE, toFieldStatus } from './validation';
 
 type FieldKey = 'name' | 'phone' | 'email';
 type Dialog = 'confirm' | 'inProgress' | 'submitted' | 'closed';
@@ -121,7 +121,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           placeholder="010-0000-0000"
           autoComplete="tel"
           value={phone}
-          status={phoneError ? 'negative' : 'normal'}
+          status={toFieldStatus(phoneError)}
           description={phoneError}
           onChange={(event) => setPhone(formatPhoneNumber(event.target.value))}
           onBlur={() => touch('phone')}
