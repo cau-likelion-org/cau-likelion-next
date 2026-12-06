@@ -1,19 +1,19 @@
-import { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
-import Category from '@common/category/Category';
-import Divider from '@common/divider/Divider';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplyComplete from '@recruit/apply/ApplyComplete';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
+import ApplyStepHeader, { ApplyStep } from '@recruit/apply/ApplyStepHeader';
 import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
+import useApplyDraftAutosave from '@recruit/apply/useApplyDraftAutosave';
 import { ApplicantProfile, ApplicationBasicRequest } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
@@ -26,29 +26,8 @@ import {
   deriveDraftKey,
   isEmptyApplyDraft,
   loadApplyDraft,
-  saveApplyDraft,
 } from '@utils/applyDraft';
-import { Label, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
-import { Typography, typographyCss } from '@utils/constant/typography';
-
-type ApplyStep = 'identity' | 'basic' | 'part';
-
-const STEP_ITEMS: { key: ApplyStep; label: string }[] = [
-  { key: 'identity', label: '0. 본인 확인' },
-  { key: 'basic', label: '1. 기본 정보' },
-  { key: 'part', label: '2. 파트별 문항' },
-];
-
-const getStepSection = (step: ApplyStep, part: string) => {
-  if (step === 'identity') {
-    return { title: '본인 확인', description: '지원 내역 확인과 결과 조회에 사용할 계정을 만들어주세요' };
-  }
-  if (step === 'basic') return { title: '기본 정보', description: '지원자의 기본 정보에 대해 알려주세요' };
-  return { title: `${part} 파트 문항`, description: '1단계에서 선택한 파트의 문항이에요' };
-};
-
-const DRAFT_SAVE_DELAY_MS = 500;
 
 const RecruitApply = () => {
   const router = useRouter();
@@ -129,37 +108,12 @@ const RecruitApply = () => {
     !!currentDraft && !submittedAt && (currentDraft.hasFiles || !isEmptyApplyDraft(currentDraft)),
   );
 
-  // 저장은 차례대로 이어 붙여, 제출할 때 진행 중인 저장이 끝난 뒤 지울 수 있게 한다
-  const pendingSaveRef = useRef<(() => Promise<boolean>) | null>(null);
-  const savingRef = useRef<Promise<unknown>>(Promise.resolve());
-  const isSubmittedRef = useRef(false);
-  const lastSaveOkRef = useRef(true);
-  const [isSaveFailedNoticeOpen, setIsSaveFailedNoticeOpen] = useState(false);
-
-  const runPendingSave = useCallback(() => {
-    const save = pendingSaveRef.current;
-    pendingSaveRef.current = null;
-    if (!save || isSubmittedRef.current) return;
-    savingRef.current = savingRef.current.then(save).then((isSaved) => {
-      // 실패할 때마다가 아니라 저장되다가 처음 실패했을 때만 알린다
-      if (!isSaved && lastSaveOkRef.current) setIsSaveFailedNoticeOpen(true);
-      lastSaveOkRef.current = isSaved;
-    });
-  }, []);
-
-  const applyEndAt = recruit?.applyEndAt.toISOString();
-
-  useEffect(() => {
-    if (!session || !currentDraft || !applyEndAt || submittedAt || isDraftChoicePending) return;
-    pendingSaveRef.current = isEmptyApplyDraft(currentDraft)
-      ? () => clearApplyDraft(session.profile.email).then(() => true)
-      : () => saveApplyDraft(session.profile.email, session.draftKey, currentDraft, applyEndAt);
-    const timer = setTimeout(runPendingSave, DRAFT_SAVE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [session, currentDraft, applyEndAt, submittedAt, isDraftChoicePending, runPendingSave]);
-
-  // 입력 직후 다른 페이지로 이동해도 예약된 저장을 버리지 않는다
-  useEffect(() => () => runPendingSave(), [runPendingSave]);
+  const { isSaveFailed, dismissSaveFailed, stopAndClear } = useApplyDraftAutosave({
+    session,
+    draft: currentDraft,
+    applyEndAt: recruit?.applyEndAt.toISOString(),
+    isPaused: !!submittedAt || isDraftChoicePending,
+  });
 
   // 지원서 작성은 접수 기간 중 [지원하기]로만 들어올 수 있다
   useEffect(() => {
@@ -173,8 +127,6 @@ const RecruitApply = () => {
 
   if (!isEntryAllowed || !recruit || (session && draftQuery.isPending)) return null;
 
-  const section = getStepSection(step, part);
-
   if (submittedAt) {
     return (
       <CompleteWrapper>
@@ -186,17 +138,7 @@ const RecruitApply = () => {
   return (
     <Wrapper>
       <Content>
-        <Header>
-          <PageTitle>지원서 작성</PageTitle>
-          <StepCategory items={STEP_ITEMS} activeKey={step} size="xlarge" onChange={() => {}} />
-        </Header>
-        <SectionHeader>
-          <SectionTitleGroup>
-            <SectionTitle>{section.title}</SectionTitle>
-            <SectionDescription>{section.description}</SectionDescription>
-          </SectionTitleGroup>
-          <Divider />
-        </SectionHeader>
+        <ApplyStepHeader step={step} part={part} />
         {step === 'identity' && (
           <IdentityStep
             onComplete={async (profile, password, accessToken) => {
@@ -242,9 +184,7 @@ const RecruitApply = () => {
               onDirtyChange={setIsPartDirty}
               onAnswersChange={changeAnswersDraft}
               onSubmitted={(date) => {
-                isSubmittedRef.current = true;
-                pendingSaveRef.current = null;
-                if (applicant) savingRef.current.then(() => clearApplyDraft(applicant.email));
+                if (applicant) stopAndClear(applicant.email);
                 clearSession();
                 setSubmittedAt(date);
                 window.scrollTo(0, 0);
@@ -263,8 +203,8 @@ const RecruitApply = () => {
         <Toast
           variant="negative"
           text="브라우저에 임시 저장하지 못했습니다. 저장 공간을 확인해 주세요."
-          show={isSaveFailedNoticeOpen}
-          onHidden={() => setIsSaveFailedNoticeOpen(false)}
+          show={isSaveFailed}
+          onHidden={dismissSaveFailed}
         />
       </ToastWrapper>
       {isDraftChoicePending && session && (
@@ -337,83 +277,4 @@ const Content = styled.div`
   gap: 52px;
   width: 100%;
   max-width: 520px;
-`;
-
-const Header = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-  width: 100%;
-
-  ${media.xs} {
-    gap: 22px;
-  }
-`;
-
-const PageTitle = styled.h1`
-  margin: 0;
-  color: ${Orange.o500};
-  text-align: center;
-  ${typographyCss(Typography.display2.bold)}
-
-  ${media.xs} {
-    ${typographyCss(Typography.title2.bold)}
-  }
-`;
-
-// 단계 표시용이라 칩을 눌러 이동하지 않고, 선택된 칩은 주황색으로 표시한다
-const StepCategory = styled(Category)`
-  & > button {
-    cursor: default;
-  }
-
-  & > button[aria-selected='true'] {
-    background-color: ${Orange.o500};
-    font-weight: 600;
-  }
-
-  ${media.xs} {
-    gap: 6px;
-
-    & > button {
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-size: 14px;
-      line-height: 1.429;
-      letter-spacing: 0.203px;
-    }
-
-    & > button[aria-selected='true'] {
-      font-weight: 500;
-    }
-  }
-`;
-
-const SectionHeader = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  width: 100%;
-`;
-
-const SectionTitleGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${Label.normal};
-  ${typographyCss(Typography.title1.bold)}
-
-  ${media.xs} {
-    ${typographyCss(Typography.title2.bold)}
-  }
-`;
-
-const SectionDescription = styled.p`
-  margin: 0;
-  color: ${Label.alternative};
-  ${typographyCss(Typography.heading2.medium)}
 `;
