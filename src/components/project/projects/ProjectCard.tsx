@@ -1,4 +1,4 @@
-import { IProjectData } from '@@types/request';
+import { ArchivingProject } from '@@types/request';
 import { AccentTint, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -8,7 +8,7 @@ import styled from 'styled-components';
 import { IcTrophy } from '@assets/svg';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
 
-interface ProjectCardProps extends IProjectData {
+interface ProjectCardProps extends ArchivingProject {
   generation: string;
   thumbnailPriority?: boolean;
   onClick?: () => void;

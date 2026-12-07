@@ -1,4 +1,4 @@
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { getAuthAxios } from './authAxios';
 
 export interface AssignmentStaffSummary {
@@ -30,7 +30,7 @@ export interface AssignmentSubmitRequest {
 }
 
 // 아기사자: 과제 제출/수정/재제출
-export function submitAssignment(token: IToken, assignmentId: number, payload: AssignmentSubmitRequest) {
+export function submitAssignment(token: AuthTokens, assignmentId: number, payload: AssignmentSubmitRequest) {
   const authAxios = getAuthAxios(token);
   return authAxios.post(`/api/assignments/me/${assignmentId}/submissions`, payload).then((res) => res.data);
 }
@@ -52,7 +52,7 @@ export interface AssignmentSummaryWeekGroup {
 // 아기사자: 본인 파트 과제 목록을 주차별로 조회
 export const MY_ASSIGNMENTS_QUERY_KEY = ['myAssignments'];
 
-export function getMyAssignments(token: IToken) {
+export function getMyAssignments(token: AuthTokens) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AssignmentSummaryWeekGroup[]>('/api/assignments/me').then((res) => res.data);
 }
@@ -75,7 +75,7 @@ export interface MyAssignmentHistoryWeekGroup {
 // 아기사자: 주차별 과제 상세 + 본인 제출 이력 조회 (week 미지정 시 전체 주차)
 export const MY_ASSIGNMENT_HISTORY_QUERY_KEY = ['myAssignmentHistory'];
 
-export function getMyAssignmentHistory(token: IToken, week?: number) {
+export function getMyAssignmentHistory(token: AuthTokens, week?: number) {
   const authAxios = getAuthAxios(token);
   return authAxios
     .get<MyAssignmentHistoryWeekGroup[]>('/api/assignments/me/submissions/history', {
@@ -84,12 +84,12 @@ export function getMyAssignmentHistory(token: IToken, week?: number) {
     .then((res) => res.data);
 }
 
-export function getStaffAssignments(token: IToken) {
+export function getStaffAssignments(token: AuthTokens) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AssignmentWeekGroup[]>('/api/assignments/staff').then((res) => res.data);
 }
 
-export function getPresidentAssignments(token: IToken, partId: number) {
+export function getPresidentAssignments(token: AuthTokens, partId: number) {
   const authAxios = getAuthAxios(token);
   return authAxios
     .get<AssignmentWeekGroup[]>('/api/assignments/president', { params: { partId } })
@@ -99,7 +99,7 @@ export function getPresidentAssignments(token: IToken, partId: number) {
 export const MANAGED_ASSIGNMENTS_QUERY_KEY = ['managedAssignments'];
 
 // 회장·관리자는 파트를 골라 조회하고, 운영진은 본인 파트 과제를 조회한다
-export const managedAssignmentsQuery = (token: IToken, partId?: number | null) => ({
+export const managedAssignmentsQuery = (token: AuthTokens, partId?: number | null) => ({
   queryKey:
     partId != null
       ? [...MANAGED_ASSIGNMENTS_QUERY_KEY, 'president', partId]
@@ -124,7 +124,7 @@ export interface AssignmentCreateRequest {
 }
 
 // 운영진: 본인 파트에 과제 생성 + 파트는 토큰의 소속 파트로 자동 지정
-export function createAssignments(token: IToken, payload: AssignmentCreateRequest) {
+export function createAssignments(token: AuthTokens, payload: AssignmentCreateRequest) {
   const authAxios = getAuthAxios(token);
   const body: AssignmentCreateRequest = {
     ...payload,
@@ -146,7 +146,7 @@ export interface AssignmentDetail {
 }
 
 // 운영진: 과제 단건 조회 (수정 화면 초기값용 — 목록 API에는 설명/제출형식이 없음)
-export function getAssignment(token: IToken, assignmentId: number) {
+export function getAssignment(token: AuthTokens, assignmentId: number) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AssignmentDetail>(`/api/assignments/${assignmentId}`).then((res) => res.data);
 }
@@ -159,14 +159,14 @@ export interface AssignmentUpdateRequest {
 }
 
 // 운영진: 과제 수정 (파트/주차는 변경 불가)
-export function updateAssignment(token: IToken, assignmentId: number, payload: AssignmentUpdateRequest) {
+export function updateAssignment(token: AuthTokens, assignmentId: number, payload: AssignmentUpdateRequest) {
   const authAxios = getAuthAxios(token);
   const body: AssignmentUpdateRequest = { ...payload, endDate: toDeadlineDateTime(payload.endDate) };
   return authAxios.put(`/api/assignments/${assignmentId}`, body).then((res) => res.data);
 }
 
 // 운영진: 과제 삭제 (제출 이력도 함께 삭제됨)
-export function deleteAssignment(token: IToken, assignmentId: number) {
+export function deleteAssignment(token: AuthTokens, assignmentId: number) {
   const authAxios = getAuthAxios(token);
   return authAxios.delete(`/api/assignments/${assignmentId}`).then((res) => res.data);
 }
@@ -255,7 +255,7 @@ export interface AssignmentSubmissionHistory {
 // 운영진: 특정 과제의 파트원 전체 제출 이력 (재제출 이력 모두 포함)
 export const ASSIGNMENT_SUBMISSIONS_QUERY_KEY = ['assignmentSubmissions'];
 
-export function getAssignmentSubmissions(token: IToken, assignmentId: number) {
+export function getAssignmentSubmissions(token: AuthTokens, assignmentId: number) {
   const authAxios = getAuthAxios(token);
   return authAxios
     .get<AssignmentSubmissionHistory>(`/api/assignments/${assignmentId}/submissions/staff`)
@@ -269,7 +269,7 @@ export interface SubmissionEvaluatePayload {
 
 // 운영진: 제출 승인/반려 평가
 export function evaluateSubmission(
-  token: IToken,
+  token: AuthTokens,
   assignmentId: number,
   submitId: number,
   payload: SubmissionEvaluatePayload,
@@ -292,7 +292,7 @@ export interface IndividualDeadline {
 }
 
 // 운영진: 개별 마감일 변경
-export function updateIndividualDeadlines(token: IToken, assignmentId: number, payload: IndividualDeadlinePayload) {
+export function updateIndividualDeadlines(token: AuthTokens, assignmentId: number, payload: IndividualDeadlinePayload) {
   const authAxios = getAuthAxios(token);
   const body: IndividualDeadlinePayload = { ...payload, deadline: toDeadlineDateTime(payload.deadline) };
   return authAxios

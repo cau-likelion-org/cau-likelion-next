@@ -1,6 +1,6 @@
-import { ArchivingArrayType, IProjectData } from '@@types/request';
+import { ArchivingArrayType, ArchivingProject } from '@@types/request';
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -25,10 +25,10 @@ export const getProjectThumbnail = (images: ProjectImageDto[]) => {
 export const getSortedProjectImages = (images: ProjectImageDto[]) =>
   sortImagesByOrder(images).map((image) => image.imageUrl);
 
-export async function getProjects(): Promise<ArchivingArrayType<IProjectData>> {
+export async function getProjects(): Promise<ArchivingArrayType<ArchivingProject>> {
   const { data } = await axios.get<ProjectResponseDto[]>(`${url}/api/projects`, { timeout: 5000 });
 
-  return data.reduce<ArchivingArrayType<IProjectData>>((grouped, project) => {
+  return data.reduce<ArchivingArrayType<ArchivingProject>>((grouped, project) => {
     const generation = String(project.generationNumber);
     (grouped[generation] ??= []).push({
       id: project.id,
@@ -123,25 +123,25 @@ export interface ProjectResponseDto {
 
 export const ADMIN_PROJECT_QUERY_KEY = ['adminProject'];
 
-export const getProjectById = async (token: IToken, id: number) => {
+export const getProjectById = async (token: AuthTokens, id: number) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.get<ProjectResponseDto>(`/api/projects/${id}`);
   return response.data;
 };
 
-export const createProject = async (token: IToken, payload: ProjectRequestPayload) => {
+export const createProject = async (token: AuthTokens, payload: ProjectRequestPayload) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.post<ProjectResponseDto>('/api/projects', payload);
   return response.data;
 };
 
-export const updateProject = async (token: IToken, id: number, payload: ProjectRequestPayload) => {
+export const updateProject = async (token: AuthTokens, id: number, payload: ProjectRequestPayload) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.put<ProjectResponseDto>(`/api/projects/${id}`, payload);
   return response.data;
 };
 
-export const deleteProject = async (token: IToken, id: number) => {
+export const deleteProject = async (token: AuthTokens, id: number) => {
   const authAxios = getAuthAxios(token);
   await authAxios.delete(`/api/projects/${id}`);
 };
@@ -187,7 +187,7 @@ export const getAdminProjectList = () => {
     .then((res) => res.data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) })));
 };
 
-export const updateProjectExposure = (token: IToken, exposedProjectIds: number[]) => {
+export const updateProjectExposure = (token: AuthTokens, exposedProjectIds: number[]) => {
   return getAuthAxios(token)
     .put<AdminProjectListItem[]>('/api/admin/landing/projects/exposure', { exposedProjectIds })
     .then((res) => res.data);

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -39,18 +39,18 @@ export interface SessionCreateRequestPayload {
 
 export type SessionUpdateRequestPayload = Partial<SessionCreateRequestPayload>;
 
-export const createSession = (token: IToken, payload: SessionCreateRequestPayload) => {
+export const createSession = (token: AuthTokens, payload: SessionCreateRequestPayload) => {
   return getAuthAxios(token)
     .post<SessionDetail>('/api/gallery/sessions', payload)
     .then((res) => res.data);
 };
 
-export const updateSession = (token: IToken, id: number, payload: SessionUpdateRequestPayload) => {
+export const updateSession = (token: AuthTokens, id: number, payload: SessionUpdateRequestPayload) => {
   return getAuthAxios(token)
     .patch<SessionDetail>(`/api/gallery/sessions/${id}`, payload)
     .then((res) => res.data);
 };
 
-export const deleteSession = (token: IToken, id: number) => {
+export const deleteSession = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/gallery/sessions/${id}`);
 };

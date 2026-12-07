@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -14,25 +14,25 @@ export interface FaqRequest {
   answer: string;
 }
 
-export async function getFaqs(token?: IToken) {
+export async function getFaqs(token?: AuthTokens) {
   const { data } = token
     ? await getAuthAxios(token).get<FaqResponse[]>('/api/admin/faqs')
     : await axios.get<FaqResponse[]>(`${url}/api/admin/faqs`);
   return data;
 }
 
-export const createFaq = (token: IToken, form: FaqRequest) => {
+export const createFaq = (token: AuthTokens, form: FaqRequest) => {
   return getAuthAxios(token)
     .post<FaqResponse>('/api/admin/faqs', form)
     .then((res) => res.data);
 };
 
-export const updateFaq = (token: IToken, id: number, form: FaqRequest) => {
+export const updateFaq = (token: AuthTokens, id: number, form: FaqRequest) => {
   return getAuthAxios(token)
     .put<FaqResponse>(`/api/admin/faqs/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteFaq = (token: IToken, id: number) => {
+export const deleteFaq = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/admin/faqs/${id}`);
 };

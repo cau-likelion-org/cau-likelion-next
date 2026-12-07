@@ -1,6 +1,6 @@
 import type { MessagePayload } from 'firebase/messaging';
 
-import LocalStorage from '@utils/localStorage';
+import { getStorageItem, removeStorageItem, setStorageItem } from '@utils/localStorage';
 import { env } from 'src/lib/env';
 
 // FCM 웹 푸시 설정.
@@ -62,8 +62,8 @@ export const registerMessagingServiceWorker = async (): Promise<ServiceWorkerReg
 // 로그아웃할 때 이 기기 토큰만 골라 삭제해야 하는데, 그 시점엔 토큰을 다시 발급받을 수 없어서 캐시해둔다
 const FCM_TOKEN_KEY = 'fcmToken';
 
-export const getCachedFcmToken = () => LocalStorage.getItem(FCM_TOKEN_KEY);
-export const clearCachedFcmToken = () => LocalStorage.removeItem(FCM_TOKEN_KEY);
+export const getCachedFcmToken = () => getStorageItem(FCM_TOKEN_KEY);
+export const clearCachedFcmToken = () => removeStorageItem(FCM_TOKEN_KEY);
 
 const issueToken = async (): Promise<string | null> => {
   if (!VAPID_KEY) {
@@ -80,7 +80,7 @@ const issueToken = async (): Promise<string | null> => {
       vapidKey: VAPID_KEY,
       serviceWorkerRegistration: registration,
     });
-    if (token) LocalStorage.setItem(FCM_TOKEN_KEY, token);
+    if (token) setStorageItem(FCM_TOKEN_KEY, token);
     return token || null;
   } catch (error) {
     console.error('[push] FCM 토큰 발급 실패', error);

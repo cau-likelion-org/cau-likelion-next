@@ -10,15 +10,16 @@ import { Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
-export interface IProject {
+interface ProjectCardProps {
   title: string;
   generationNumber: number;
   category: ProjectCategory;
   banner: string;
   thumbnail: string;
+  href: string;
 }
 
-const ProjectCard = ({ title, generationNumber, category, banner, thumbnail, href }: IProject & { href: string }) => {
+const ProjectCard = ({ title, generationNumber, category, banner, thumbnail, href }: ProjectCardProps) => {
   // 실패한 src를 기억해두면 thumbnail이 바뀔 때 자동으로 다시 시도하게 된다
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const showThumbnail = !!thumbnail && failedThumbnail !== thumbnail;

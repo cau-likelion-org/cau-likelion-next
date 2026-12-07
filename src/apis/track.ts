@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -18,25 +18,25 @@ export interface TrackRequest {
   techStack: string[];
 }
 
-export async function getTracks(token?: IToken) {
+export async function getTracks(token?: AuthTokens) {
   const { data } = token
     ? await getAuthAxios(token).get<TrackResponse[]>('/api/admin/tracks')
     : await axios.get<TrackResponse[]>(`${url}/api/admin/tracks`);
   return data;
 }
 
-export const createTrack = (token: IToken, form: TrackRequest) => {
+export const createTrack = (token: AuthTokens, form: TrackRequest) => {
   return getAuthAxios(token)
     .post<TrackResponse>('/api/admin/tracks', form)
     .then((res) => res.data);
 };
 
-export const updateTrack = (token: IToken, id: number, form: TrackRequest) => {
+export const updateTrack = (token: AuthTokens, id: number, form: TrackRequest) => {
   return getAuthAxios(token)
     .put<TrackResponse>(`/api/admin/tracks/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteTrack = (token: IToken, id: number) => {
+export const deleteTrack = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/admin/tracks/${id}`);
 };

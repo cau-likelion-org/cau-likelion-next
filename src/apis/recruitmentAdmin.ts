@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
 import { QuestionResponse, QuestionType, RoundNoticeResponse } from './recruitment';
@@ -20,7 +20,7 @@ export interface RoundPartsResponse {
 }
 
 // 회차가 없거나 회차에 기수가 연결되지 않았으면 null
-export const getRoundParts = async (token: IToken) => {
+export const getRoundParts = async (token: AuthTokens) => {
   try {
     const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts');
     return data;
@@ -35,11 +35,11 @@ export interface PartHeadCountItem {
   headCount: number;
 }
 
-export const createRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
+export const createRoundParts = (parts: PartHeadCountItem[], token: AuthTokens) => {
   return getAuthAxios(token).post<RoundPartsResponse>('/api/recruitment/round-parts', { parts });
 };
 
-export const updateRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
+export const updateRoundParts = (parts: PartHeadCountItem[], token: AuthTokens) => {
   return getAuthAxios(token).patch<RoundPartsResponse>('/api/recruitment/round-parts', { parts });
 };
 
@@ -56,11 +56,11 @@ export type RoundNoticeRequest = Record<'applyStartAt' | 'applyEndAt', string> &
     faqs: { question: string; answer: string }[];
   };
 
-export const createRoundNotice = (notice: RoundNoticeRequest, token: IToken) => {
+export const createRoundNotice = (notice: RoundNoticeRequest, token: AuthTokens) => {
   return getAuthAxios(token).post<RoundNoticeResponse>('/api/recruitment/rounds', notice);
 };
 
-export const updateRoundNotice = (roundId: number, notice: RoundNoticeRequest, token: IToken) => {
+export const updateRoundNotice = (roundId: number, notice: RoundNoticeRequest, token: AuthTokens) => {
   return getAuthAxios(token).put<RoundNoticeResponse>(`/api/recruitment/rounds/${roundId}`, notice);
 };
 
@@ -79,13 +79,13 @@ export type InterviewTimeSettingResponse = {
   editable: boolean;
 };
 
-export const getInterviewTimeSetting = (token: IToken) => {
+export const getInterviewTimeSetting = (token: AuthTokens) => {
   return getAuthAxios(token)
     .get<InterviewTimeSettingResponse>('/api/recruitment/interview-times/settings')
     .then((res) => res.data);
 };
 
-export const saveInterviewTimeSetting = (setting: InterviewTimeSettingRequest, token: IToken) => {
+export const saveInterviewTimeSetting = (setting: InterviewTimeSettingRequest, token: AuthTokens) => {
   return getAuthAxios(token).put<InterviewTimeSettingResponse>('/api/recruitment/interview-times/settings', setting);
 };
 
@@ -99,7 +99,7 @@ export interface QuestionSaveRequest {
 }
 
 // 파트의 문항을 보낸 목록으로 통째로 바꾼다 (배열 순서 = 노출 순서, 한 트랜잭션)
-export const saveQuestions = (roundPartId: number, questions: QuestionSaveRequest[], token: IToken) => {
+export const saveQuestions = (roundPartId: number, questions: QuestionSaveRequest[], token: AuthTokens) => {
   return getAuthAxios(token)
     .put<QuestionResponse[]>('/api/recruitment/questions', { questions }, { params: { roundPartId } })
     .then((res) => res.data);
@@ -165,7 +165,7 @@ export interface ApplicantProfileUpdateRequest {
 // roundId를 빼면 현재 회차를 조회한다. 지난 회차는 보관 기간이 지난 지원자가 파기돼 있을 수 있다
 export const APPLICANTS_QUERY_KEY = ['recruitApplicants'];
 
-export const getApplicants = (token: IToken, roundId?: number) => {
+export const getApplicants = (token: AuthTokens, roundId?: number) => {
   return getAuthAxios(token)
     .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants', { params: { roundId } })
     .then((res) => res.data);
@@ -173,7 +173,7 @@ export const getApplicants = (token: IToken, roundId?: number) => {
 
 export const APPLICANT_QUERY_KEY = ['recruitApplicant'];
 
-export const getApplicantDetail = (applicantId: number, token: IToken, roundId?: number) => {
+export const getApplicantDetail = (applicantId: number, token: AuthTokens, roundId?: number) => {
   return getAuthAxios(token)
     .get<ApplicantDetailResponse>(`/api/recruitment/applicants/${applicantId}`, { params: { roundId } })
     .then((res) => res.data);
@@ -188,17 +188,21 @@ export interface ApplicantExportParams {
 }
 
 // 목록 필터를 건 그대로, 지원서를 낸 지원자만 CSV로 받는다
-export const exportApplicants = (params: ApplicantExportParams, token: IToken) => {
+export const exportApplicants = (params: ApplicantExportParams, token: AuthTokens) => {
   return getAuthAxios(token)
     .get<Blob>('/api/recruitment/applicants/export', { params, responseType: 'blob' })
     .then((res) => res.data);
 };
 
-export const updateApplicantProfile = (applicantId: number, profile: ApplicantProfileUpdateRequest, token: IToken) => {
+export const updateApplicantProfile = (
+  applicantId: number,
+  profile: ApplicantProfileUpdateRequest,
+  token: AuthTokens,
+) => {
   return getAuthAxios(token).put(`/api/recruitment/applicants/${applicantId}`, profile);
 };
 
-export const deleteApplicant = (applicantId: number, token: IToken) => {
+export const deleteApplicant = (applicantId: number, token: AuthTokens) => {
   return getAuthAxios(token).delete(`/api/recruitment/applicants/${applicantId}`);
 };
 
@@ -245,13 +249,13 @@ export interface DashboardResponse {
 
 export const ROUNDS_QUERY_KEY = ['recruitRounds'];
 
-export const getRounds = (token: IToken) => {
+export const getRounds = (token: AuthTokens) => {
   return getAuthAxios(token)
     .get<RoundSummaryResponse[]>('/api/recruitment/rounds')
     .then((res) => res.data);
 };
 
-export const getDashboard = (roundId: number, token: IToken) => {
+export const getDashboard = (roundId: number, token: AuthTokens) => {
   return getAuthAxios(token)
     .get<DashboardResponse>('/api/recruitment/dashboard', { params: { roundId } })
     .then((res) => res.data);
@@ -267,7 +271,7 @@ const RESULT_STAGE_PATH: Record<ResultStage, string> = { DOCUMENT: 'document', F
 export const saveScreeningResults = (
   stage: ResultStage,
   request: { applicationIds: number[]; result: ApplicationResult },
-  token: IToken,
+  token: AuthTokens,
 ) => {
   return getAuthAxios(token).patch(`/api/recruitment/results/${RESULT_STAGE_PATH[stage]}`, request);
 };
@@ -281,7 +285,7 @@ export interface InterviewScheduleWarning {
 export const saveInterviewSchedule = (
   applicationId: number,
   request: { fixedInterviewDate: string; fixedInterviewSpot?: string },
-  token: IToken,
+  token: AuthTokens,
 ) => {
   return getAuthAxios(token)
     .put<{ warnings: InterviewScheduleWarning[] }>(`/api/recruitment/results/${applicationId}/interview`, request)
@@ -297,7 +301,7 @@ export interface ResultPublishResponse {
   conditions: { type: string; label: string; satisfied: boolean; achieved: number; total: number }[];
 }
 
-export const getResultPublish = (stage: ResultStage, token: IToken) => {
+export const getResultPublish = (stage: ResultStage, token: AuthTokens) => {
   return getAuthAxios(token)
     .get<ResultPublishResponse>(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`)
     .then((res) => res.data);
@@ -307,12 +311,12 @@ export const getResultPublish = (stage: ResultStage, token: IToken) => {
 export const reserveResultPublish = (
   stage: ResultStage,
   request: { publishAt: string; resultCheckEndAt?: string },
-  token: IToken,
+  token: AuthTokens,
 ) => {
   return getAuthAxios(token).put(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`, request);
 };
 
-export const cancelResultPublish = (stage: ResultStage, token: IToken) => {
+export const cancelResultPublish = (stage: ResultStage, token: AuthTokens) => {
   return getAuthAxios(token).delete(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`);
 };
 
@@ -324,12 +328,12 @@ export interface ResultTemplateResponse {
   usingDefault: boolean;
 }
 
-export const getResultTemplate = (type: ResultTemplateType, token: IToken) => {
+export const getResultTemplate = (type: ResultTemplateType, token: AuthTokens) => {
   return getAuthAxios(token)
     .get<ResultTemplateResponse>(`/api/recruitment/result-templates/${type}`)
     .then((res) => res.data);
 };
 
-export const saveResultTemplate = (type: ResultTemplateType, text: string, token: IToken) => {
+export const saveResultTemplate = (type: ResultTemplateType, text: string, token: AuthTokens) => {
   return getAuthAxios(token).put(`/api/recruitment/result-templates/${type}`, { text });
 };

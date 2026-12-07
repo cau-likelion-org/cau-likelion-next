@@ -1,24 +1,11 @@
-class LocalStorage {
-  constructor() {}
+const hasWindow = () => typeof window !== 'undefined';
 
-  static setItem(key: string, item: string) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(key, item);
-    }
-  }
+export const getStorageItem = (key: string) => (hasWindow() ? localStorage.getItem(key) : null);
 
-  static getItem(key: string) {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(key);
-    }
-    return null;
-  }
+export const setStorageItem = (key: string, item: string) => {
+  if (hasWindow()) localStorage.setItem(key, item);
+};
 
-  static removeItem(key: string) {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(key);
-    }
-  }
-}
-
-export default LocalStorage;
+export const removeStorageItem = (key: string) => {
+  if (hasWindow()) localStorage.removeItem(key);
+};

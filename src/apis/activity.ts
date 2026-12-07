@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -24,25 +24,25 @@ export interface ActivityRequest {
   pageNavigation: PageNavigation;
 }
 
-export async function getActivities(token?: IToken) {
+export async function getActivities(token?: AuthTokens) {
   const { data } = token
     ? await getAuthAxios(token).get<ActivityResponse[]>('/api/admin/activities')
     : await axios.get<ActivityResponse[]>(`${url}/api/admin/activities`);
   return data;
 }
 
-export const createActivity = (token: IToken, form: ActivityRequest) => {
+export const createActivity = (token: AuthTokens, form: ActivityRequest) => {
   return getAuthAxios(token)
     .post<ActivityResponse>('/api/admin/activities', form)
     .then((res) => res.data);
 };
 
-export const updateActivity = (token: IToken, id: number, form: ActivityRequest) => {
+export const updateActivity = (token: AuthTokens, id: number, form: ActivityRequest) => {
   return getAuthAxios(token)
     .put<ActivityResponse>(`/api/admin/activities/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteActivity = (token: IToken, id: number) => {
+export const deleteActivity = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/admin/activities/${id}`);
 };

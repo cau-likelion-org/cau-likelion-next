@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -16,7 +16,7 @@ export interface IntroduceRequest {
   cumulativeProjects: string;
 }
 
-export const getIntroduce = (token?: IToken) => {
+export const getIntroduce = (token?: AuthTokens) => {
   if (token)
     return getAuthAxios(token)
       .get<IntroduceResponse>('/api/admin/indicator')
@@ -24,7 +24,7 @@ export const getIntroduce = (token?: IToken) => {
   return axios.get<IntroduceResponse>(`${url}/api/admin/indicator`).then((res) => res.data);
 };
 
-export const updateIntroduce = (token: IToken, form: IntroduceRequest) => {
+export const updateIntroduce = (token: AuthTokens, form: IntroduceRequest) => {
   return getAuthAxios(token)
     .put<IntroduceResponse>('/api/admin/indicator', form)
     .then((res) => res.data);

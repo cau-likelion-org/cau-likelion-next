@@ -1,7 +1,7 @@
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { getAuthAxios } from './authAxios';
 
-export function checkAttendance(token: IToken, password: string) {
+export function checkAttendance(token: AuthTokens, password: string) {
   const authAxios = getAuthAxios(token);
   return authAxios.post<AttendanceStatusResponse>('/api/attendances/check', { password }).then((res) => res.data);
 }
@@ -20,12 +20,12 @@ export interface WeeklyAttendanceResponse {
 }
 
 // 출석부 생성(회장 전용) — 주차별 출석 비밀번호 생성
-export function createWeeklyAttendance(token: IToken, payload: WeeklyAttendanceCreatePayload) {
+export function createWeeklyAttendance(token: AuthTokens, payload: WeeklyAttendanceCreatePayload) {
   const authAxios = getAuthAxios(token);
   return authAxios.post<WeeklyAttendanceResponse>('/api/attendances/password', payload).then((res) => res.data);
 }
 
-export async function getWeeklyAttendanceByDate(token: IToken, date: string) {
+export async function getWeeklyAttendanceByDate(token: AuthTokens, date: string) {
   const { data } = await getAuthAxios(token).get<WeeklyAttendanceResponse[]>('/api/attendances/password', {
     params: { date },
   });
@@ -57,19 +57,19 @@ export interface MemberAttendanceResponse {
 // 아기사자: 본인 주차별 출결 현황
 export const MY_ATTENDANCE_QUERY_KEY = ['myAttendance'];
 
-export function getMyAttendances(token: IToken) {
+export function getMyAttendances(token: AuthTokens) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<AttendanceStatusResponse[]>('/api/attendances/me').then((res) => res.data);
 }
 
 // 운영진: 본인 파트 아기사자 출결 현황
-export function getPartAttendance(token: IToken) {
+export function getPartAttendance(token: AuthTokens) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<MemberAttendanceResponse[]>('/api/attendances/part').then((res) => res.data);
 }
 
 // 회장: 전체 파트 아기사자 출결 현황 (파트 필터는 응답의 partName으로 처리)
-export function getAllAttendances(token: IToken) {
+export function getAllAttendances(token: AuthTokens) {
   const authAxios = getAuthAxios(token);
   return authAxios.get<MemberAttendanceResponse[]>('/api/attendances/all').then((res) => res.data);
 }
@@ -80,7 +80,7 @@ export interface AttendanceStatusUpdate {
   reason?: string;
 }
 
-export function updateAttendanceBatch(token: IToken, updates: AttendanceStatusUpdate[]) {
+export function updateAttendanceBatch(token: AuthTokens, updates: AttendanceStatusUpdate[]) {
   const authAxios = getAuthAxios(token);
   return authAxios.patch<AttendanceStatusResponse[]>('/api/attendances/batch', { updates }).then((res) => res.data);
 }

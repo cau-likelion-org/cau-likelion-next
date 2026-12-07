@@ -1,15 +1,15 @@
 import { create } from 'zustand';
-import LocalStorage from '@utils/localStorage';
+import { getStorageItem, removeStorageItem, setStorageItem } from '@utils/localStorage';
 
-export interface IToken {
+export interface AuthTokens {
   access: string | null;
   refresh: string | null;
 }
 
 interface TokenStore {
-  token: IToken;
+  token: AuthTokens;
   hasHydrated: boolean;
-  setToken: (next: IToken | ((prev: IToken) => IToken)) => void;
+  setToken: (next: AuthTokens | ((prev: AuthTokens) => AuthTokens)) => void;
   hydrate: () => void;
 }
 
@@ -22,19 +22,19 @@ const useTokenStore = create<TokenStore>((set, get) => ({
   setToken: (next) => {
     const token = typeof next === 'function' ? next(get().token) : next;
 
-    if (token.access) LocalStorage.setItem('access', token.access);
-    else LocalStorage.removeItem('access');
+    if (token.access) setStorageItem('access', token.access);
+    else removeStorageItem('access');
 
-    if (token.refresh) LocalStorage.setItem('refresh', token.refresh);
-    else LocalStorage.removeItem('refresh');
+    if (token.refresh) setStorageItem('refresh', token.refresh);
+    else removeStorageItem('refresh');
 
     set({ token });
   },
   hydrate: () => {
     set({
       token: {
-        access: LocalStorage.getItem('access'),
-        refresh: LocalStorage.getItem('refresh'),
+        access: getStorageItem('access'),
+        refresh: getStorageItem('refresh'),
       },
       hasHydrated: true,
     });

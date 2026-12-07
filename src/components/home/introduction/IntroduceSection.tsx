@@ -9,7 +9,7 @@ import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media, textContainerCss } from '@utils/constant/breakpoint';
 
-interface IStat {
+interface IntroduceStat {
   number: string;
   label: string;
 }
@@ -23,7 +23,7 @@ const MOBILE_DESCRIPTION =
 const IntroduceSection = () => {
   const { data: indicator, isLoading, isError } = useQuery({ queryKey: ['indicator'], queryFn: () => getIntroduce() });
 
-  const stats: IStat[] = [
+  const stats: IntroduceStat[] = [
     { number: indicator?.cumulativeGenerations ?? '', label: '누적 활동 기수' },
     { number: indicator?.cumulativeGraduates ?? '', label: '누적 수료자 수' },
     { number: indicator?.cumulativeProjects ?? '', label: '누적 프로젝트 개수' },

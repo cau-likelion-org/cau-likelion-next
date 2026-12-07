@@ -2,7 +2,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import ProjectDetailModal from '@project/detail/ProjectDetailModal';
 import ProjectPageHeader from '@project/projects/ProjectPageHeader';
 import ProjectsSection from '@project/projects/ProjectsSection';
-import { getPaths } from '@utils/archiving';
+import { getProjectIds } from '@utils/archiving';
 import { GetStaticPaths, InferGetStaticPropsType } from 'next';
 import { useRouter } from 'next/router';
 import { ReactElement } from 'react';
@@ -59,9 +59,7 @@ ProjectList.getLayout = function getLayout(page: ReactElement) {
 export const getStaticPaths: GetStaticPaths = async () => {
   try {
     const projectsGenerationArray = await getProjects();
-    const detailPaths = getPaths(projectsGenerationArray, 'project').map(({ params }) => ({
-      params: { id: [params.project_id] },
-    }));
+    const detailPaths = getProjectIds(projectsGenerationArray).map((id) => ({ params: { id: [id] } }));
     return {
       paths: [{ params: { id: [] } }, ...detailPaths],
       fallback: true,

@@ -11,7 +11,7 @@ import {
   getResultPublish,
   getResultTemplate,
 } from 'src/apis/recruitmentAdmin';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { InterviewPeriod, toInterviewPeriod } from '@utils/recruitResult';
 
 export type ScreeningStage = ResultStage;
@@ -110,7 +110,7 @@ const toStagePublish = (publish: ResultPublishResponse): StagePublish => ({
   })),
 });
 
-export const getScreeningData = async (token: IToken): Promise<ScreeningData> => {
+export const getScreeningData = async (token: AuthTokens): Promise<ScreeningData> => {
   const [applicants, documentPublish, finalPublish, templates, notice, interviewSetting] = await Promise.all([
     getApplicants(token),
     getResultPublish('DOCUMENT', token),

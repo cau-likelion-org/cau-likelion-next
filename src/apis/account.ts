@@ -9,7 +9,7 @@ import {
   TokenResponse,
   UserProfile,
 } from '@@types/request';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import axios from 'axios';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
@@ -46,19 +46,19 @@ const applyDevRoleOverride = (profile: UserProfile): UserProfile => {
   return { ...profile, role };
 };
 
-export const getUserProfile = async (token: IToken) => {
+export const getUserProfile = async (token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   const response = await authAxios.get<UserProfile>(`/api/members/me`);
   return applyDevRoleOverride(response.data);
 };
 
-export const putUserProfile = async (props: { id: number; form: MemberUpdateRequest; tokenState: IToken }) => {
+export const putUserProfile = async (props: { id: number; form: MemberUpdateRequest; tokenState: AuthTokens }) => {
   const authAxios = getAuthAxios(props.tokenState);
   const response = await authAxios.put<UserProfile>(`/api/members/${props.id}`, props.form);
   return response.data;
 };
 
-export const deleteMember = (id: number, token: IToken) => {
+export const deleteMember = (id: number, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.delete(`/api/members/${id}`);
 };
@@ -76,46 +76,46 @@ export interface MemberListFilter {
   role?: MemberRole;
 }
 
-export const getMembers = (filter: MemberListFilter, token: IToken) => {
+export const getMembers = (filter: MemberListFilter, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.get<MemberResponse[]>('/api/members', { params: filter }).then((res) => res.data);
 };
 
-export const getAllowedEmails = (generationId: number, token: IToken) => {
+export const getAllowedEmails = (generationId: number, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios
     .get<AllowedUserEmailItem[]>('/api/allowed-emails', { params: { generationId } })
     .then((res) => res.data);
 };
 
-export const putAllowedEmails = (generationId: number, items: AllowedUserEmailItem[], token: IToken) => {
+export const putAllowedEmails = (generationId: number, items: AllowedUserEmailItem[], token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.put('/api/allowed-emails', { items }, { params: { generationId } }).then((res) => res.data);
 };
 
-export const createGeneration = (form: GenerationCreateRequestDto, token: IToken) => {
+export const createGeneration = (form: GenerationCreateRequestDto, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.post<Generation>('/api/generations', form).then((res) => res.data);
 };
 
-export const setCurrentGeneration = (id: number, token: IToken) => {
+export const setCurrentGeneration = (id: number, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.patch<Generation>(`/api/generations/${id}/current`).then((res) => res.data);
 };
 
 // 과제 승인/반려 알림을 받기 위해 이 기기의 FCM 토큰을 서버에 등록한다 (기기별로 여러 개 등록 가능)
-export const updateFcmToken = async (token: IToken, fcmToken: string) => {
+export const updateFcmToken = async (token: AuthTokens, fcmToken: string) => {
   const authAxios = getAuthAxios(token);
   await authAxios.patch(`/api/members/me/fcm-token`, { fcmToken });
 };
 
 // 로그아웃 시 이 기기 토큰만 삭제 (다른 기기 알림은 유지)
-export const deleteFcmToken = async (token: IToken, fcmToken: string) => {
+export const deleteFcmToken = async (token: AuthTokens, fcmToken: string) => {
   const authAxios = getAuthAxios(token);
   await authAxios.delete(`/api/members/me/fcm-token`, { data: { fcmToken } });
 };
 
-export const updatePushSetting = async (token: IToken, pushEnabled: boolean) => {
+export const updatePushSetting = async (token: AuthTokens, pushEnabled: boolean) => {
   const authAxios = getAuthAxios(token);
   await authAxios.patch(`/api/members/me/push-setting`, { pushEnabled });
 };

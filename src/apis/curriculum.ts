@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -19,7 +19,7 @@ export interface CurriculumRequest {
   description: string;
 }
 
-export const getCurriculums = (token?: IToken) => {
+export const getCurriculums = (token?: AuthTokens) => {
   if (token)
     return getAuthAxios(token)
       .get<CurriculumResponse[]>('/api/admin/curriculums')
@@ -27,18 +27,18 @@ export const getCurriculums = (token?: IToken) => {
   return axios.get<CurriculumResponse[]>(`${url}/api/admin/curriculums`).then((res) => res.data);
 };
 
-export const createCurriculum = (token: IToken, form: CurriculumRequest) => {
+export const createCurriculum = (token: AuthTokens, form: CurriculumRequest) => {
   return getAuthAxios(token)
     .post<CurriculumResponse>('/api/admin/curriculums', form)
     .then((res) => res.data);
 };
 
-export const updateCurriculum = (token: IToken, id: number, form: CurriculumRequest) => {
+export const updateCurriculum = (token: AuthTokens, id: number, form: CurriculumRequest) => {
   return getAuthAxios(token)
     .put<CurriculumResponse>(`/api/admin/curriculums/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteCurriculum = (token: IToken, id: number) => {
+export const deleteCurriculum = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/admin/curriculums/${id}`);
 };
