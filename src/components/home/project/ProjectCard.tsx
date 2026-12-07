@@ -25,7 +25,7 @@ const ProjectCard = ({ title, generationNumber, category, banner, thumbnail, hre
   const showThumbnail = !!thumbnail && failedThumbnail !== thumbnail;
 
   return (
-    <Link href={href}>
+    <Link href={href} prefetch={false}>
       <Wrapper>
         <ThumbnailArea>
           {showThumbnail ? (

@@ -78,6 +78,7 @@ const ImageCarousel = ({ images }: { images: string[] }) => {
                 src={image}
                 alt="프로젝트 이미지"
                 fill
+                unoptimized
                 style={{ objectFit: 'contain', objectPosition: 'center' }}
                 draggable={false}
                 // 루프용으로 복제한 마지막 슬라이드(index === images.length)는 로드를 세지 않는다
