@@ -11,14 +11,6 @@ export interface IProjectData extends IArchivingData {
   startDate?: string; // 프로젝트 시작일 (목록 정렬 기준)
 }
 
-export interface ISessionData extends IArchivingData {
-  degree: number;
-}
-
-export interface IGalleryData extends IArchivingData {
-  date: string;
-}
-
 export type ArchivingArrayType<T> = Record<string, T[]>;
 
 export type MemberRole = 'BABY_LION' | 'ADULT_LION' | 'STAFF' | 'PRESIDENT' | 'ADMIN';
