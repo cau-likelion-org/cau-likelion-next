@@ -14,7 +14,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import { AssignmentCreateRequest, AssignmentSubmitType } from 'src/apis/assignment';
 import { isUnfilled } from '@utils/validation';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
-import { BackgroundWhite, Black, Fill, Label, Line, Orange, Status } from '@utils/constant/color';
+import { BackgroundWhite, Black, Fill, Label, Line, Orange, Status, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss, media } from '@utils/constant/breakpoint';
 
@@ -468,12 +468,12 @@ const SubmitButton = styled.button`
   border: none;
   border-radius: 12px;
   background-color: ${Orange.o500};
-  color: #ffffff;
+  color: ${BackgroundColor};
   cursor: pointer;
   ${typographyCss(Typography.body1Normal.bold)}
 
   &:disabled {
-    background-color: #f4f4f5;
+    background-color: ${Line.alternative};
     color: ${Label.assistive};
     cursor: not-allowed;
   }

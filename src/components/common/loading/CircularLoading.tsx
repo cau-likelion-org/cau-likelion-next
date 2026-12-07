@@ -1,6 +1,7 @@
 import styled, { keyframes } from 'styled-components';
+import { Black } from '@utils/constant/color';
 
-const SPINNER_DEFAULT_COLOR = '#DFE0E2';
+const SPINNER_DEFAULT_COLOR = Black.b40;
 
 export interface CircularLoadingProps {
   className?: string;

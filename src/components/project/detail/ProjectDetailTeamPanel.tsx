@@ -2,6 +2,7 @@ import Chip from '@common/chip/Chip';
 import { ProjectMemberDto } from 'src/apis/project';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import styled from 'styled-components';
+import { BackgroundWhite, Label } from '@utils/constant/color';
 
 interface ProjectDetailTeamPanelProps {
   teamName: string;
@@ -49,7 +50,7 @@ const Panel = styled.div`
   gap: 22px;
   padding: 22px;
   border-radius: 16px;
-  background-color: #f5f7f9;
+  background-color: ${BackgroundWhite.tertiary};
 `;
 
 const Row = styled.div`
@@ -62,12 +63,12 @@ const Row = styled.div`
 
 const RowLabel = styled.span`
   flex-shrink: 0;
-  color: #000;
+  color: ${Label.strong};
   ${typographyCss(Typography.heading1.bold)}
 `;
 
 const TeamName = styled.span`
-  color: #000;
+  color: ${Label.strong};
   ${typographyCss(Typography.title3.bold)}
 `;
 

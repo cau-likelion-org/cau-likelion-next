@@ -48,7 +48,7 @@ const typographyBySize: Record<ButtonSize, Record<ButtonColor, TypographyToken>>
 };
 
 const getBackgroundColor = (variant: ButtonVariant, color: ButtonColor, disabled: boolean) => {
-  if (disabled) return variant === 'solid' ? '#F4F4F5' : 'transparent';
+  if (disabled) return variant === 'solid' ? Line.alternative : 'transparent';
   if (variant === 'outlined') return 'transparent';
   return color === 'primary' ? Orange.o500 : Fill.normal;
 };

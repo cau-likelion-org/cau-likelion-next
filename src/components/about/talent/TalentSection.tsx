@@ -5,7 +5,7 @@ import { getTalents } from 'src/apis/talent';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
-import { Black } from '@utils/constant/color';
+import { Black, BackgroundColor } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -84,7 +84,7 @@ const SectionTitle = styled.p`
   width: 100%;
   text-align: center;
   word-break: keep-all;
-  color: #ffffff;
+  color: ${BackgroundColor};
   ${typographyCss(Typography.display2.bold)}
 
   ${media.xs} {

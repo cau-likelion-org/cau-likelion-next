@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import { AssignmentStaffSummary, formatDueDate } from 'src/apis/assignment';
 import { IcChevronLeft } from '@assets/svg';
-import { Label, Line, Orange } from '@utils/constant/color';
+import { Label, Line, Orange, BackgroundWhite, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
@@ -68,8 +68,8 @@ const StaffAssignmentCard = ({ week, assignments, onDetail }: StaffAssignmentCar
 
 export default StaffAssignmentCard;
 
-const TEXT_DARK = '#121212';
-const TEXT_MUTED = '#AAAAAA';
+const TEXT_DARK = Black.b900;
+const TEXT_MUTED = Black.b70;
 
 const Card = styled.div`
   display: flex;
@@ -79,7 +79,7 @@ const Card = styled.div`
   padding: 20px 26px;
   border: 1px solid ${Line.subtle};
   border-radius: 14px;
-  background-color: #fcfdfd;
+  background-color: ${BackgroundWhite.secondary};
 `;
 
 const CardHeader = styled.div`
