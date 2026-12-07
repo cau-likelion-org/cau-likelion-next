@@ -13,7 +13,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import LoadingArea from '@common/loading/LoadingArea';
 import TextSelect from '@common/select/TextSelect';
 import CircularLoading from '@common/loading/CircularLoading';
-import { Inverse, Label, Line, Orange } from '@utils/constant/color';
+import { Inverse, Label, Line, Orange, BackgroundColor, BackgroundWhite, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
@@ -316,11 +316,11 @@ const HEAD_HEIGHT = 52;
 const ROW_HEIGHT = 70;
 const MOBILE_ROW_HEIGHT = 52;
 const GRID_BORDER = Line.subtle;
-const HEADER_BG = '#F5F7F9';
-const CELL_BG = '#FCFDFD';
-const PENALTY_BORDER = '#FFD99D';
-const PENALTY_HEADER_BG = '#FFEED0';
-const PENALTY_CELL_BG = '#FFF8EB';
+const HEADER_BG = BackgroundWhite.tertiary;
+const CELL_BG = BackgroundWhite.secondary;
+const PENALTY_BORDER = Orange.o100;
+const PENALTY_HEADER_BG = Orange.o75;
+const PENALTY_CELL_BG = Orange.o50;
 
 const Wrapper = styled.div`
   display: flex;
@@ -390,7 +390,7 @@ const SaveButton = styled.button`
   border: none;
   border-radius: 8px;
   background-color: ${Orange.o500};
-  color: #ffffff;
+  color: ${BackgroundColor};
   cursor: pointer;
   ${typographyCss(Typography.label2.bold)}
 
@@ -539,7 +539,7 @@ const PenaltyColumn = styled.div`
     bottom: 0;
     right: 100%;
     width: 40px;
-    background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff);
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), ${BackgroundColor});
     pointer-events: none;
   }
 `;
@@ -563,7 +563,7 @@ const cellBase = `
 const HeadCell = styled.div<{ $penalty?: boolean }>`
   ${cellBase}
   height: ${HEAD_HEIGHT}px;
-  color: #121212;
+  color: ${Black.b900};
   background-color: ${(props) => (props.$penalty ? PENALTY_HEADER_BG : HEADER_BG)};
   border-bottom: 1px solid ${(props) => (props.$penalty ? PENALTY_BORDER : GRID_BORDER)};
   ${typographyCss(Typography.heading2.bold)}
@@ -580,7 +580,7 @@ const ValueCell = styled.div<{ $penalty?: boolean }>`
   ${media.xs} {
     height: ${MOBILE_ROW_HEIGHT}px;
   }
-  color: #121212;
+  color: ${Black.b900};
   background-color: ${(props) => (props.$penalty ? PENALTY_CELL_BG : CELL_BG)};
 
   &:not(:last-child) {

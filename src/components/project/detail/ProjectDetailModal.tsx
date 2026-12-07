@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import BackHeader from '@common/header/BackHeader';
 import ModalOverlay from '@common/modalOverlay/ModalOverlay';
 import ScrollArea from '@common/scrollArea/ScrollArea';
-import { AccentTint, Label, Orange } from '@utils/constant/color';
+import { AccentTint, Label, Orange, BackgroundColor } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { useRouter } from 'next/router';
@@ -116,7 +116,7 @@ const ModalOuter = styled.div`
   max-height: 90vh;
   overflow: hidden;
   border-radius: 16px;
-  background-color: #fff;
+  background-color: ${BackgroundColor};
   outline: none;
 
   ${media.md} {

@@ -6,7 +6,7 @@ import Button from '@common/button/Button';
 import ContentBadge from '@common/badge/ContentBadge';
 import { AssignmentDisplayStatus } from 'src/apis/assignment';
 import { IcChevronDown } from '@assets/svg';
-import { BackgroundWhite, Label, Line } from '@utils/constant/color';
+import { BackgroundWhite, Label, Line, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
@@ -230,7 +230,7 @@ const ItemName = styled.p`
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #121212;
+    color: ${Black.b900};
   }
 `;
 

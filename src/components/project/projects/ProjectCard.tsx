@@ -1,5 +1,5 @@
 import { ArchivingProject } from '@@types/request';
-import { AccentTint, Black, Label, Line, Orange } from '@utils/constant/color';
+import { AccentTint, Black, Label, Line, Orange, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 import Link from 'next/link';
@@ -79,7 +79,7 @@ export default ProjectCard;
 
 const HoverText = styled.p`
   margin: 0;
-  color: #fff;
+  color: ${BackgroundColor};
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;

@@ -1,4 +1,4 @@
-import { Label } from '@utils/constant/color';
+import { Label, BackgroundWhite } from '@utils/constant/color';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -121,7 +121,7 @@ const ThumbnailFrame = styled.div`
   aspect-ratio: 1060 / 596.25;
   border-radius: 22px;
   overflow: hidden;
-  background-color: #f5f7f9;
+  background-color: ${BackgroundWhite.tertiary};
 `;
 
 const SlideTrack = styled.div`

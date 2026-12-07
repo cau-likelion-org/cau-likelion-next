@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 import { formatDueDate } from 'src/apis/assignment';
-import { BackgroundWhite, Label, Line } from '@utils/constant/color';
+import { BackgroundWhite, Label, Line, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 interface AssignmentInfoCardProps {
@@ -43,7 +43,7 @@ const Title = styled.p`
 
 const Detail = styled.p`
   margin: 0;
-  color: #121212;
+  color: ${Black.b900};
   white-space: pre-line;
   ${typographyCss(Typography.heading2.medium)}
 `;

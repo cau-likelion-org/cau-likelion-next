@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { IcBehance, IcGithub, IcLineHorizontal, IcLink } from '@assets/svg';
 import Chip from '@common/chip/Chip';
 import { LinkPlatform, ProjectLinkDto } from 'src/apis/project';
-import { Label } from '@utils/constant/color';
+import { Label, BackgroundColor, BackgroundWhite, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { formatDate } from '@utils/date';
 import styled from 'styled-components';
@@ -85,7 +85,7 @@ const Panel = styled.div`
   gap: 22px;
   padding: 22px;
   border-radius: 16px;
-  background-color: #f5f7f9;
+  background-color: ${BackgroundWhite.tertiary};
 `;
 
 const Column = styled.div`
@@ -97,7 +97,7 @@ const Column = styled.div`
 
 const RowLabel = styled.span`
   flex-shrink: 0;
-  color: #000;
+  color: ${Label.strong};
   ${typographyCss(Typography.heading1.bold)}
 `;
 
@@ -129,6 +129,6 @@ const LinkButton = styled.a`
   height: 40px;
   padding: 10px;
   border-radius: 10px;
-  background-color: #ff6000;
-  color: #fff;
+  background-color: ${Orange.o500};
+  color: ${BackgroundColor};
 `;

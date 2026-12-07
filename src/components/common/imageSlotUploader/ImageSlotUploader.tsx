@@ -4,7 +4,7 @@ import styled, { css } from 'styled-components';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
 import { IcAdd, IcCloseCircle } from '@assets/svg';
 import useImageSlots from 'src/hooks/useImageSlots';
-import { AccentTint, BackgroundColor, Fill, Label, Orange } from '@utils/constant/color';
+import { AccentTint, BackgroundColor, Fill, Label, Orange, BackgroundWhite, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 type ImageSlots = Pick<
@@ -163,7 +163,7 @@ const MainThumbnail = styled.label<{ $empty: boolean }>`
   justify-content: center;
   overflow: hidden;
   border-radius: 22px;
-  background-color: ${(props) => (props.$empty ? '#f4f4f5' : '#f5f7f9')};
+  background-color: ${(props) => (props.$empty ? Line.alternative : BackgroundWhite.tertiary)};
   cursor: ${(props) => (props.$empty ? 'pointer' : 'default')};
 `;
 

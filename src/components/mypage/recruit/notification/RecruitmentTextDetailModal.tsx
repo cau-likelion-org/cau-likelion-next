@@ -157,7 +157,7 @@ const ResendButton = styled.button<{ $disabled?: boolean }>`
   padding: 7px 14px;
   border: none;
   border-radius: 8px;
-  background-color: ${(props) => (props.$disabled ? '#F4F4F5' : Orange.o500)};
+  background-color: ${(props) => (props.$disabled ? Line.alternative : Orange.o500)};
   color: ${(props) => (props.$disabled ? Label.assistive : BackgroundColor)};
   cursor: ${(props) => (props.$disabled ? 'default' : 'pointer')};
   ${typographyCss(Typography.label2.bold)}

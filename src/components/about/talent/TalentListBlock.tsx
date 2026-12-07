@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import { Orange } from '@utils/constant/color';
+import { Orange, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 export interface TalentListBlockProps {
@@ -50,7 +50,7 @@ const Divider = styled.hr`
 const List = styled.ul`
   margin: 0;
   padding-left: 25.5px;
-  color: #ffffff;
+  color: ${BackgroundColor};
   list-style: disc;
   ${typographyCss(Typography.headline2.medium)}
 `;

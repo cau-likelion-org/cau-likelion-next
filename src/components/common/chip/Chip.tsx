@@ -40,7 +40,7 @@ const typographyBySize: Record<ChipSize, TypographyToken> = {
 const ACTIVE_BACKGROUND = 'rgba(255, 96, 0, 0.05)';
 
 const getBackgroundColor = (variant: ChipVariant, active: boolean, disabled: boolean) => {
-  if (disabled) return variant === 'filled' ? '#F4F4F5' : 'transparent';
+  if (disabled) return variant === 'filled' ? Line.alternative : 'transparent';
   if (active) return ACTIVE_BACKGROUND;
   return variant === 'filled' ? Fill.subtle : 'transparent';
 };

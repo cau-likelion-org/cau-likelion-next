@@ -1,7 +1,7 @@
 import { ReactNode, useId } from 'react';
 import styled, { css } from 'styled-components';
 
-import { Inverse, System } from '@utils/constant/color';
+import { Inverse, System, State } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 type TooltipSize = 'medium' | 'small';
@@ -97,7 +97,7 @@ const ArrowGraphic = ({ position, width, height }: { position: TooltipPosition; 
         width={boxWidth}
         height={boxHeight}
       >
-        <path d={path} fill="#FF0000" />
+        <path d={path} fill={State.error} />
       </mask>
       <g mask={`url(#${maskId})`}>
         <rect width={boxWidth} height={boxHeight} fill={Inverse.background} opacity="0.88" />

@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import { Label, Line, Orange } from '@utils/constant/color';
+import { Label, Line, Orange, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import type { TrackResponse } from 'src/apis/track';
@@ -65,7 +65,7 @@ const Title = styled.p`
 
 const Subtitle = styled.p`
   margin: 0;
-  color: #9b9b9b;
+  color: ${Black.b80};
   ${typographyCss(Typography.headline1.regular)}
 `;
 

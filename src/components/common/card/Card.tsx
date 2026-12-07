@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { MdBookmark, MdBookmarkBorder } from 'react-icons/md';
 
-import { Label, Line } from '@utils/constant/color';
+import { Label, Line, BackgroundColor } from '@utils/constant/color';
 import Thumbnail from '@common/thumbnail/Thumbnail';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
 import SkeletonText from '@common/loading/SkeletonText';
@@ -160,7 +160,11 @@ const Card = ({
             aria-pressed={saved}
             onClick={onToggleSave}
           >
-            {saved ? <MdBookmark size={20} color="#FFFFFF" /> : <MdBookmarkBorder size={20} color="#FFFFFF" />}
+            {saved ? (
+              <MdBookmark size={20} color={BackgroundColor} />
+            ) : (
+              <MdBookmarkBorder size={20} color={BackgroundColor} />
+            )}
           </ToggleButton>
         </ToggleButtonSlot>
       )}
@@ -231,7 +235,7 @@ const OverlayCaption = styled.p<{ fontSize: number; lineHeight: number; letterSp
   min-width: 0;
   margin: 0;
   font-weight: 600;
-  color: #ffffff;
+  color: ${BackgroundColor};
   text-shadow: 0px 0px 12px rgba(0, 0, 0, 0.16);
   font-size: ${(props) => props.fontSize}px;
   line-height: ${(props) => props.lineHeight};

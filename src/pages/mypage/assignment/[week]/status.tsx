@@ -31,6 +31,7 @@ import useTokenStore from 'src/store/useTokenStore';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss } from '@utils/constant/breakpoint';
 import useSessionFlash from 'src/hooks/useSessionFlash';
+import { Black } from '@utils/constant/color';
 
 // 셋 다 특정 상태일 때만 렌더되는 모달이라, 첫 로드 번들 대신 여는 시점에 받는다
 const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentDeadlineModal'), {
@@ -266,7 +267,7 @@ const WeekRow = styled.div`
 
 const WeekTitle = styled.p`
   margin: 0;
-  color: #121212;
+  color: ${Black.b900};
   ${typographyCss(Typography.display3.bold)}
 `;
 

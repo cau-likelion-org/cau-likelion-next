@@ -2,7 +2,7 @@ import { useState } from 'react';
 import styled from 'styled-components';
 
 import { IcChevronDownThick, IcChevronUpThick } from '@assets/svg';
-import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
+import { BackgroundWhite, Black, Label, Line, Orange, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 export interface CurriculumWeek {
@@ -105,13 +105,13 @@ const ItemTitle = styled.p<{ expanded: boolean }>`
   margin: 0;
   flex: 1 0 0;
   min-width: 0;
-  color: ${(props) => (props.expanded ? '#ffffff' : Label.normal)};
+  color: ${(props) => (props.expanded ? BackgroundColor : Label.normal)};
   ${typographyCss(Typography.heading1.bold)}
 `;
 
 const ItemContent = styled.p`
   margin: 0;
   width: 100%;
-  color: #ffffff;
+  color: ${BackgroundColor};
   ${typographyCss(Typography.headline1.medium)}
 `;
