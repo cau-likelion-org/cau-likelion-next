@@ -2,7 +2,7 @@ import { formatInterviewRanges, toMinutesOfDay, toTimeOfDay } from './date';
 
 export interface InterviewTimeSlot {
   id: number;
-  time: string;
+  startTime: string;
   endTime?: string | null;
 }
 
@@ -23,9 +23,9 @@ export const toInterviewSchedule = (days: InterviewTimesByDate[]) => {
   let unitMinutes: number | undefined;
 
   days.forEach(({ date, times }) =>
-    times.forEach(({ id, time, endTime }) => {
-      const start = toMinutesOfDay(toHourMinute(time));
-      slotIds[`${date}T${toHourMinute(time)}`] = id;
+    times.forEach(({ id, startTime, endTime }) => {
+      const start = toMinutesOfDay(toHourMinute(startTime));
+      slotIds[`${date}T${toHourMinute(startTime)}`] = id;
       starts.add(start);
       if (!unitMinutes && endTime) unitMinutes = toMinutesOfDay(toHourMinute(endTime)) - start;
     }),
@@ -58,8 +58,8 @@ export const toSlotGridEndTime = (startTime: string, endTime: string, unitMinute
 export const formatInterviewTimes = (days: InterviewTimesByDate[]) =>
   formatInterviewRanges(
     days.flatMap(({ date, times }) =>
-      times.map(({ time, endTime }) => {
-        const start = toMinutesOfDay(toHourMinute(time));
+      times.map(({ startTime, endTime }) => {
+        const start = toMinutesOfDay(toHourMinute(startTime));
         return { date, start, end: endTime ? toMinutesOfDay(toHourMinute(endTime)) : start + DEFAULT_UNIT_MINUTES };
       }),
     ),

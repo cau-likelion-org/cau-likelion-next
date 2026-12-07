@@ -8,15 +8,15 @@ describe('toInterviewSchedule', () => {
       {
         date: '2027-03-17',
         times: [
-          { id: 3, time: '10:00:00', endTime: '12:00:00' },
-          { id: 4, time: '12:00:00', endTime: '14:00:00' },
+          { id: 3, startTime: '10:00:00', endTime: '12:00:00' },
+          { id: 4, startTime: '12:00:00', endTime: '14:00:00' },
         ],
       },
       {
         date: '2027-03-16',
         times: [
-          { id: 1, time: '10:00:00', endTime: '12:00:00' },
-          { id: 2, time: '12:00:00', endTime: '14:00:00' },
+          { id: 1, startTime: '10:00:00', endTime: '12:00:00' },
+          { id: 2, startTime: '12:00:00', endTime: '14:00:00' },
         ],
       },
     ]);
@@ -40,8 +40,8 @@ describe('toInterviewSchedule', () => {
       {
         date: '2027-03-16',
         times: [
-          { id: 1, time: '10:00', endTime: null },
-          { id: 2, time: '10:30', endTime: null },
+          { id: 1, startTime: '10:00', endTime: null },
+          { id: 2, startTime: '10:30', endTime: null },
         ],
       },
     ]);
@@ -80,18 +80,18 @@ describe('formatInterviewTimes', () => {
         {
           date: '2027-03-16',
           times: [
-            { id: 2, time: '13:00:00', endTime: '16:00:00' },
-            { id: 3, time: '16:00:00', endTime: '18:00:00' },
+            { id: 2, startTime: '13:00:00', endTime: '16:00:00' },
+            { id: 3, startTime: '16:00:00', endTime: '18:00:00' },
           ],
         },
-        { date: '2027-03-17', times: [{ id: 4, time: '10:00:00', endTime: '13:00:00' }] },
+        { date: '2027-03-17', times: [{ id: 4, startTime: '10:00:00', endTime: '13:00:00' }] },
       ]),
     ).toBe('3/16(화) 13:00-18:00, 3/17(수) 10:00-13:00');
   });
 
   it('끝 시각이 없는 예전 칸은 1시간으로 본다', () => {
-    expect(formatInterviewTimes([{ date: '2027-03-16', times: [{ id: 1, time: '10:00:00', endTime: null }] }])).toBe(
-      '3/16(화) 10:00-11:00',
-    );
+    expect(
+      formatInterviewTimes([{ date: '2027-03-16', times: [{ id: 1, startTime: '10:00:00', endTime: null }] }]),
+    ).toBe('3/16(화) 10:00-11:00');
   });
 });

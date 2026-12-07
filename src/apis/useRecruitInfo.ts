@@ -8,11 +8,11 @@ import { RoundNoticeResponse, getLatestRoundNotice } from './recruitment';
 export const RECRUIT_NOTICE_QUERY_KEY = ['recruitLatestNotice'];
 
 export const selectRecruitInfo = (notice: RoundNoticeResponse | null) => {
-  if (!notice?.startDate || !notice.deadLine || notice.generation === null) return null;
+  if (!notice?.applyStartAt || !notice.applyEndAt || notice.generation === null) return null;
   return toRecruitInfo({
     ...notice,
-    startDate: notice.startDate,
-    deadLine: notice.deadLine,
+    applyStartAt: notice.applyStartAt,
+    applyEndAt: notice.applyEndAt,
     generation: notice.generation,
   });
 };

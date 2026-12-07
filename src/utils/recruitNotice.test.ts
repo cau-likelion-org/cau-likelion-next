@@ -7,18 +7,18 @@ const source: RecruitNoticeSource = {
   roundName: '14기',
   current: true,
   generation: 14,
-  startDate: '2027-03-02T10:00:00',
-  deadLine: '2027-03-09T23:59:00',
-  isDocumentResultVisible: true,
-  documentResultDate: '2027-03-13T12:00:00',
-  isInterviewVisible: true,
-  interviewStartDate: '2027-03-16T10:00:00',
-  interviewDeadLine: '2027-03-19T18:00:00',
-  isFinalResultVisible: true,
-  finalResultAnnounceDate: '2027-03-21T12:00:00',
-  resultCheckDeadLine: null,
-  isOtVisible: true,
-  otDate: '2027-03-27T14:00:00',
+  applyStartAt: '2027-03-02T10:00:00',
+  applyEndAt: '2027-03-09T23:59:00',
+  documentResultVisible: true,
+  documentResultAt: '2027-03-13T12:00:00',
+  interviewVisible: true,
+  interviewStartAt: '2027-03-16T10:00:00',
+  interviewEndAt: '2027-03-19T18:00:00',
+  finalResultVisible: true,
+  finalResultAt: '2027-03-21T12:00:00',
+  resultCheckEndAt: null,
+  otVisible: true,
+  otAt: '2027-03-27T14:00:00',
   faqs: [{ id: 1, question: '질문', answer: '답변', displayOrder: 1 }],
 };
 
@@ -52,7 +52,7 @@ describe('toRecruitInfo', () => {
   });
 
   it('결과 확인 종료일이 지나면 결과 확인을 닫고, 종료일이 없으면 OT 일시를 기준으로 삼는다', () => {
-    const withDeadline = { ...source, resultCheckDeadLine: '2027-03-24T23:59:00' };
+    const withDeadline = { ...source, resultCheckEndAt: '2027-03-24T23:59:00' };
 
     expect(toRecruitInfo(withDeadline, kst('2027-03-24T12:00:00')).phase).toBe('FINAL_ANNOUNCED');
     expect(toRecruitInfo(withDeadline, kst('2027-03-25T00:00:00')).phase).toBe('RESULT_CLOSED');
@@ -61,7 +61,7 @@ describe('toRecruitInfo', () => {
   });
 
   it('노출을 끈 일정은 일정 목록에서 뺀다', () => {
-    const hidden = { ...source, isDocumentResultVisible: false, isInterviewVisible: false, isOtVisible: false };
+    const hidden = { ...source, documentResultVisible: false, interviewVisible: false, otVisible: false };
 
     expect(toRecruitInfo(hidden, kst('2027-03-01T00:00:00')).schedules.map(({ label }) => label)).toEqual([
       '서류 접수',
@@ -70,7 +70,7 @@ describe('toRecruitInfo', () => {
   });
 
   it('날짜가 비어 있는 일정은 단계 계산에서 건너뛴다', () => {
-    const withoutDates = { ...source, isDocumentResultVisible: false, documentResultDate: null, otDate: null };
+    const withoutDates = { ...source, documentResultVisible: false, documentResultAt: null, otAt: null };
 
     expect(toRecruitInfo(withoutDates, kst('2027-03-15T00:00:00')).phase).toBe('APPLY_CLOSED');
     expect(toRecruitInfo(withoutDates, kst('2027-03-21T12:00:00')).phase).toBe('FINAL_ANNOUNCED');

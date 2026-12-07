@@ -32,18 +32,18 @@ import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
 
 // 화면의 일정 칸과 모집공고 API 필드의 대응
 const DATE_KEYS: Record<string, Record<string, RoundNoticeDateKey>> = {
-  document: { start: 'startDate', end: 'deadLine' },
-  documentResult: { at: 'documentResultDate' },
-  interview: { start: 'interviewStartDate', end: 'interviewDeadLine' },
-  finalResult: { at: 'finalResultAnnounceDate' },
-  orientation: { at: 'otDate' },
+  document: { start: 'applyStartAt', end: 'applyEndAt' },
+  documentResult: { at: 'documentResultAt' },
+  interview: { start: 'interviewStartAt', end: 'interviewEndAt' },
+  finalResult: { at: 'finalResultAt' },
+  orientation: { at: 'otAt' },
 };
 
 const VISIBILITY_KEYS: Record<string, RoundNoticeVisibilityKey> = {
-  documentResult: 'isDocumentResultVisible',
-  interview: 'isInterviewVisible',
-  finalResult: 'isFinalResultVisible',
-  orientation: 'isOtVisible',
+  documentResult: 'documentResultVisible',
+  interview: 'interviewVisible',
+  finalResult: 'finalResultVisible',
+  orientation: 'otVisible',
 };
 
 const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetting => ({
@@ -51,7 +51,7 @@ const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetti
     const visibilityKey = VISIBILITY_KEYS[schedule.key];
     return {
       ...schedule,
-      isVisible: notice?.startDate && visibilityKey ? notice[visibilityKey] : schedule.isVisible,
+      isVisible: notice?.applyStartAt && visibilityKey ? notice[visibilityKey] : schedule.isVisible,
       fields: schedule.fields.map((field) => {
         const dateKey = DATE_KEYS[schedule.key]?.[field.key];
         const value = dateKey && notice?.[dateKey];
@@ -78,10 +78,10 @@ const toNoticeRequest = (values: RecruitNoticeSetting): RoundNoticeRequest => {
     });
   });
   // 서류 접수는 항상 노출·필수라 저장 전 검증에서 비어 있지 않음이 보장된다
-  const { startDate = '', deadLine = '', ...optionalDates } = dates;
+  const { applyStartAt = '', applyEndAt = '', ...optionalDates } = dates;
   return {
-    startDate,
-    deadLine,
+    applyStartAt,
+    applyEndAt,
     ...optionalDates,
     ...visibility,
     faqs: values.faqs.map(({ question, answer }) => ({ question, answer })),
@@ -127,7 +127,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
-  const [hasSaved, setHasSaved] = useState(!!notice?.startDate);
+  const [hasSaved, setHasSaved] = useState(!!notice?.applyStartAt);
   const { values, setValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
     toNoticeSetting(notice),
     { startEditing: !hasSaved, onDirtyChange },
