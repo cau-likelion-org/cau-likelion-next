@@ -8,18 +8,18 @@ const NOTICE: RoundNoticeResponse = {
   roundName: '14기',
   current: true,
   generation: 14,
-  startDate: '2027-03-02T10:00:00',
-  deadLine: '2027-03-09T23:59:00',
-  isDocumentResultVisible: true,
-  documentResultDate: '2027-03-12T18:00:00',
-  isInterviewVisible: true,
-  interviewStartDate: '2027-03-16T10:00:00',
-  interviewDeadLine: '2027-03-19T18:00:00',
-  isFinalResultVisible: true,
-  finalResultAnnounceDate: '2027-03-21T12:00:00',
-  resultCheckDeadLine: null,
-  isOtVisible: true,
-  otDate: '2027-03-25T19:00:00',
+  applyStartAt: '2027-03-02T10:00:00',
+  applyEndAt: '2027-03-09T23:59:00',
+  documentResultVisible: true,
+  documentResultAt: '2027-03-12T18:00:00',
+  interviewVisible: true,
+  interviewStartAt: '2027-03-16T10:00:00',
+  interviewEndAt: '2027-03-19T18:00:00',
+  finalResultVisible: true,
+  finalResultAt: '2027-03-21T12:00:00',
+  resultCheckEndAt: null,
+  otVisible: true,
+  otAt: '2027-03-25T19:00:00',
   faqs: [],
 };
 
@@ -36,8 +36,8 @@ describe('selectRecruitInfo', () => {
 
   it('공고가 없거나 접수 기간·기수가 비어 있으면 모집이 없는 것으로 본다', () => {
     expect(selectRecruitInfo(null)).toBeNull();
-    expect(selectRecruitInfo({ ...NOTICE, startDate: null })).toBeNull();
-    expect(selectRecruitInfo({ ...NOTICE, deadLine: null })).toBeNull();
+    expect(selectRecruitInfo({ ...NOTICE, applyStartAt: null })).toBeNull();
+    expect(selectRecruitInfo({ ...NOTICE, applyEndAt: null })).toBeNull();
     expect(selectRecruitInfo({ ...NOTICE, generation: null })).toBeNull();
   });
 
@@ -45,13 +45,13 @@ describe('selectRecruitInfo', () => {
     const previous = {
       ...NOTICE,
       current: false,
-      startDate: '2020-03-02T10:00:00',
-      deadLine: '2020-03-09T23:59:00',
-      documentResultDate: '2020-03-12T18:00:00',
-      interviewStartDate: '2020-03-16T10:00:00',
-      interviewDeadLine: '2020-03-19T18:00:00',
-      finalResultAnnounceDate: '2020-03-21T12:00:00',
-      otDate: '2020-03-25T19:00:00',
+      applyStartAt: '2020-03-02T10:00:00',
+      applyEndAt: '2020-03-09T23:59:00',
+      documentResultAt: '2020-03-12T18:00:00',
+      interviewStartAt: '2020-03-16T10:00:00',
+      interviewEndAt: '2020-03-19T18:00:00',
+      finalResultAt: '2020-03-21T12:00:00',
+      otAt: '2020-03-25T19:00:00',
     };
 
     expect(selectRecruitInfo(previous)?.phase).toBe('RESULT_CLOSED');

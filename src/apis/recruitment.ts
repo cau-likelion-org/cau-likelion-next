@@ -41,24 +41,24 @@ export interface RoundFaqResponse {
 }
 
 // 회차만 만들고 모집공고를 아직 등록하지 않았으면 일정이 null로 온다.
-// 노출이 꺼진 일정(is...Visible=false)도 날짜가 null일 수 있다
+// 노출이 꺼진 일정(...Visible=false)도 날짜가 null일 수 있다
 export interface RoundNoticeResponse {
   roundId: number;
   roundName: string | null;
   current: boolean;
   generation: number | null;
-  startDate: string | null;
-  deadLine: string | null;
-  isDocumentResultVisible: boolean;
-  documentResultDate: string | null;
-  isInterviewVisible: boolean;
-  interviewStartDate: string | null;
-  interviewDeadLine: string | null;
-  isFinalResultVisible: boolean;
-  finalResultAnnounceDate: string | null;
-  resultCheckDeadLine: string | null;
-  isOtVisible: boolean;
-  otDate: string | null;
+  applyStartAt: string | null;
+  applyEndAt: string | null;
+  documentResultVisible: boolean;
+  documentResultAt: string | null;
+  interviewVisible: boolean;
+  interviewStartAt: string | null;
+  interviewEndAt: string | null;
+  finalResultVisible: boolean;
+  finalResultAt: string | null;
+  resultCheckEndAt: string | null;
+  otVisible: boolean;
+  otAt: string | null;
   faqs: RoundFaqResponse[];
 }
 

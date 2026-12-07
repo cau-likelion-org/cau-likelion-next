@@ -64,7 +64,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
-  const [hasSaved, setHasSaved] = useState(!!setting.ableStartDate);
+  const [hasSaved, setHasSaved] = useState(!!setting.startDate);
   const { values, setValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting<InterviewPeriod>(
     toInterviewPeriod(setting),
     { startEditing: !hasSaved, onDirtyChange },
@@ -91,11 +91,11 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
     mutationFn: (nextValues: InterviewPeriod) =>
       saveInterviewTimeSetting(
         {
-          ableStartDate: nextValues.startDate,
-          ableEndDate: nextValues.endDate,
-          ableStartTime: nextValues.startTime,
-          ableEndTime: nextValues.endTime,
-          timeUnit: nextValues.unitMinutes / MINUTES_PER_HOUR,
+          startDate: nextValues.startDate,
+          endDate: nextValues.endDate,
+          dailyStartTime: nextValues.startTime,
+          dailyEndTime: nextValues.endTime,
+          slotHours: nextValues.unitMinutes / MINUTES_PER_HOUR,
         },
         tokenState,
       ),

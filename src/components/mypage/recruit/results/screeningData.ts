@@ -128,7 +128,7 @@ export const getScreeningData = async (token: IToken): Promise<ScreeningData> =>
     templates: Object.fromEntries(templates.map(({ type, text }) => [type, text])) as Record<TemplateKey, string>,
     savedTemplates: templates.filter(({ usingDefault }) => !usingDefault).map(({ type }) => type),
     interviews: {},
-    recruitEndDate: notice?.deadLine?.slice(0, 10) ?? '',
+    recruitEndDate: notice?.applyEndAt?.slice(0, 10) ?? '',
     interviewPeriod: setting.startDate ? setting : null,
   };
 };

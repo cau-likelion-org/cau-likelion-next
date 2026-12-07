@@ -33,11 +33,11 @@ export interface InterviewPeriod {
 
 // 면접 가능 시간 설정 API 값을 화면 단위(HH:mm, 분)로 바꾼다. 설정 전이면 빈 값이다
 export const toInterviewPeriod = (setting: InterviewTimeSettingResponse): InterviewPeriod => ({
-  startDate: setting.ableStartDate ?? '',
-  endDate: setting.ableEndDate ?? '',
-  startTime: setting.ableStartTime?.slice(0, 5) ?? '',
-  endTime: setting.ableEndTime?.slice(0, 5) ?? '',
-  unitMinutes: (setting.timeUnit ?? 1) * MINUTES_PER_HOUR,
+  startDate: setting.startDate ?? '',
+  endDate: setting.endDate ?? '',
+  startTime: setting.dailyStartTime?.slice(0, 5) ?? '',
+  endTime: setting.dailyEndTime?.slice(0, 5) ?? '',
+  unitMinutes: (setting.slotHours ?? 1) * MINUTES_PER_HOUR,
 });
 
 const toMinutes = (time: string) => {

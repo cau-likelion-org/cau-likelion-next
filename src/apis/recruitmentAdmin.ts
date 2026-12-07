@@ -44,19 +44,13 @@ export const updateRoundParts = (parts: PartHeadCountItem[], token: IToken) => {
 };
 
 export type RoundNoticeDateKey =
-  | 'startDate'
-  | 'deadLine'
-  | 'documentResultDate'
-  | 'interviewStartDate'
-  | 'interviewDeadLine'
-  | 'finalResultAnnounceDate'
-  | 'otDate';
+  'applyStartAt' | 'applyEndAt' | 'documentResultAt' | 'interviewStartAt' | 'interviewEndAt' | 'finalResultAt' | 'otAt';
 
 export type RoundNoticeVisibilityKey =
-  'isDocumentResultVisible' | 'isInterviewVisible' | 'isFinalResultVisible' | 'isOtVisible';
+  'documentResultVisible' | 'interviewVisible' | 'finalResultVisible' | 'otVisible';
 
 // 서류 접수 시작·마감만 항상 필수이고, 나머지 일정은 노출을 켰을 때만 필수다
-export type RoundNoticeRequest = Record<'startDate' | 'deadLine', string> &
+export type RoundNoticeRequest = Record<'applyStartAt' | 'applyEndAt', string> &
   Partial<Record<RoundNoticeDateKey, string>> &
   Record<RoundNoticeVisibilityKey, boolean> & {
     faqs: { question: string; answer: string }[];
@@ -71,11 +65,11 @@ export const updateRoundNotice = (roundId: number, notice: RoundNoticeRequest, t
 };
 
 export interface InterviewTimeSettingRequest {
-  ableStartDate: string;
-  ableEndDate: string;
-  ableStartTime: string;
-  ableEndTime: string;
-  timeUnit: number;
+  startDate: string;
+  endDate: string;
+  dailyStartTime: string;
+  dailyEndTime: string;
+  slotHours: number;
 }
 
 // 설정 전이면 설정값이 null이다
@@ -297,7 +291,7 @@ export const saveInterviewSchedule = (
 export interface ResultPublishResponse {
   status: ResultPublishStatus;
   publishAt: string | null;
-  resultCheckDeadLine: string | null;
+  resultCheckEndAt: string | null;
   reservable: boolean;
   cancellable: boolean;
   conditions: { type: string; label: string; satisfied: boolean; achieved: number; total: number }[];
@@ -312,7 +306,7 @@ export const getResultPublish = (stage: ResultStage, token: IToken) => {
 // 최종 결과는 결과 확인 종료일을 함께 정한다
 export const reserveResultPublish = (
   stage: ResultStage,
-  request: { publishAt: string; resultCheckDeadLine?: string },
+  request: { publishAt: string; resultCheckEndAt?: string },
   token: IToken,
 ) => {
   return getAuthAxios(token).put(`/api/recruitment/result-publish/${RESULT_STAGE_PATH[stage]}`, request);

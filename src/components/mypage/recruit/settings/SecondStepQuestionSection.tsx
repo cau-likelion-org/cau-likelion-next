@@ -270,7 +270,7 @@ const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuest
     );
   }
 
-  const startDate = noticeQuery.data?.startDate;
+  const startDate = noticeQuery.data?.applyStartAt;
   const initialValues: RecruitSecondStepSetting = {
     isLocked: !!startDate && parseKstDateTime(startDate) <= new Date(),
     parts: parts.map((part, index) => ({

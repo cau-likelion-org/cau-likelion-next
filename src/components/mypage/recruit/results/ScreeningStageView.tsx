@@ -221,7 +221,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
     mutationFn: ({ publishAt, resultEndDate }: ReservationInput) =>
       reserveResultPublish(
         stage,
-        { publishAt: `${publishAt}:00`, resultCheckDeadLine: resultEndDate && `${resultEndDate}T23:59:00` },
+        { publishAt: `${publishAt}:00`, resultCheckEndAt: resultEndDate && `${resultEndDate}T23:59:00` },
         tokenState,
       ),
     onError: showError,
