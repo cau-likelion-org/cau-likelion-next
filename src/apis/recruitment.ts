@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
@@ -320,41 +320,41 @@ export interface RecruitmentTextRequest {
   subscriberIds: number[];
 }
 
-export const getSubscribers = (interestPartName: string | undefined, token: IToken) => {
+export const getSubscribers = (interestPartName: string | undefined, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios
     .get<RecruitmentSubscriberResponse[]>('/api/recruitment/subscribers', { params: { interestPartName } })
     .then((res) => res.data);
 };
 
-export const getSubscriberInterestParts = (token: IToken) => {
+export const getSubscriberInterestParts = (token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.get<string[]>('/api/recruitment/subscribers/interest-parts').then((res) => res.data);
 };
 
 export const RECRUITMENT_TEXTS_QUERY_KEY = ['recruitmentTexts'];
 
-export const getRecruitmentTexts = (token: IToken) => {
+export const getRecruitmentTexts = (token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.get<RecruitmentTextResponse[]>('/api/recruitment/texts').then((res) => res.data);
 };
 
-export const createRecruitmentText = (form: RecruitmentTextRequest, token: IToken) => {
+export const createRecruitmentText = (form: RecruitmentTextRequest, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.post<RecruitmentTextResponse>('/api/recruitment/texts', form).then((res) => res.data);
 };
 
-export const updateRecruitmentText = (id: number, form: RecruitmentTextRequest, token: IToken) => {
+export const updateRecruitmentText = (id: number, form: RecruitmentTextRequest, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.put<RecruitmentTextResponse>(`/api/recruitment/texts/${id}`, form).then((res) => res.data);
 };
 
-export const cancelRecruitmentText = (id: number, token: IToken) => {
+export const cancelRecruitmentText = (id: number, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.post(`/api/recruitment/texts/${id}/cancel`);
 };
 
-export const resendRecruitmentText = (id: number, token: IToken) => {
+export const resendRecruitmentText = (id: number, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return authAxios.post(`/api/recruitment/texts/${id}/resend`);
 };

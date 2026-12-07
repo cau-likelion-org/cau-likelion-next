@@ -1,4 +1,4 @@
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import useTokenStore from 'src/store/useTokenStore';
 import axios from 'axios';
 import { env } from 'src/lib/env';
@@ -45,7 +45,7 @@ const refreshTokens = (refreshToken: string) => {
   return refreshPromise;
 };
 
-export const getAuthAxios = (token: IToken) => {
+export const getAuthAxios = (token: AuthTokens) => {
   const authAxios = axios.create({
     baseURL: `${env.apiUrl}`,
   });

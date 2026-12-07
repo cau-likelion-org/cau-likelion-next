@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@utils/localStorage';
 
-export interface IToken {
+export interface AuthTokens {
   access: string | null;
   refresh: string | null;
 }
 
 interface TokenStore {
-  token: IToken;
+  token: AuthTokens;
   hasHydrated: boolean;
-  setToken: (next: IToken | ((prev: IToken) => IToken)) => void;
+  setToken: (next: AuthTokens | ((prev: AuthTokens) => AuthTokens)) => void;
   hydrate: () => void;
 }
 

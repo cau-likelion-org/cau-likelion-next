@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -50,18 +50,18 @@ export interface HistoryUpdateRequestPayload {
   imageUrls?: string[];
 }
 
-export const createHistory = (token: IToken, payload: HistoryCreateRequestPayload) => {
+export const createHistory = (token: AuthTokens, payload: HistoryCreateRequestPayload) => {
   return getAuthAxios(token)
     .post<HistoryDetail>('/api/gallery/histories', payload)
     .then((res) => res.data);
 };
 
-export const updateHistory = (token: IToken, id: number, payload: HistoryUpdateRequestPayload) => {
+export const updateHistory = (token: AuthTokens, id: number, payload: HistoryUpdateRequestPayload) => {
   return getAuthAxios(token)
     .put<HistoryDetail>(`/api/gallery/histories/${id}`, payload)
     .then((res) => res.data);
 };
 
-export const deleteHistory = (token: IToken, id: number) => {
+export const deleteHistory = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/gallery/histories/${id}`);
 };

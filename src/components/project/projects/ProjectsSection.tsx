@@ -1,4 +1,4 @@
-import { ArchivingArrayType, IProjectData } from '@@types/request';
+import { ArchivingArrayType, ArchivingProject } from '@@types/request';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import CircularLoading from '@common/loading/CircularLoading';
@@ -41,13 +41,13 @@ const getStartTime = (startDate?: string) => {
 // react-hooks/purity가 useEffect/useRef 안의 Date.now() 호출도 막아서, 계측용 타임스탬프는 밖에서 받는다
 const now = () => Date.now();
 
-interface FlatProject extends IProjectData {
+interface FlatProject extends ArchivingProject {
   generation: string;
 }
 
-const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<IProjectData> | null }) => {
+const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<ArchivingProject> | null }) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const { data, isLoading, isError } = useQuery<ArchivingArrayType<IProjectData>>({
+  const { data, isLoading, isError } = useQuery<ArchivingArrayType<ArchivingProject>>({
     queryKey: ['projects'],
     queryFn: getProjects,
     initialData: staticData ?? undefined,

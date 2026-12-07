@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -8,7 +8,7 @@ export interface RoadmapResponse {
   imageUrl: string;
 }
 
-export const getRoadmap = async (token?: IToken) => {
+export const getRoadmap = async (token?: AuthTokens) => {
   try {
     const { data } = token
       ? await getAuthAxios(token).get<RoadmapResponse>('/api/admin/roadmap')
@@ -20,7 +20,7 @@ export const getRoadmap = async (token?: IToken) => {
   }
 };
 
-export const addRoadmap = (token: IToken, imageUrl: string) => {
+export const addRoadmap = (token: AuthTokens, imageUrl: string) => {
   return getAuthAxios(token)
     .post<RoadmapResponse>('/api/admin/roadmap', { imageUrl })
     .then((res) => res.data);

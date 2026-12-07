@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 import { PROJECT_CATEGORY_LABEL, ProjectCategoryCode } from './project';
@@ -54,18 +54,18 @@ export type GalleryProjectUpdateRequestPayload = Omit<GalleryProjectCreateReques
   imageUrls?: string[];
 };
 
-export const createGalleryProject = (token: IToken, payload: GalleryProjectCreateRequestPayload) => {
+export const createGalleryProject = (token: AuthTokens, payload: GalleryProjectCreateRequestPayload) => {
   return getAuthAxios(token)
     .post<GalleryProjectDetail>('/api/gallery/projects', payload)
     .then((res) => res.data);
 };
 
-export const updateGalleryProject = (token: IToken, id: number, payload: GalleryProjectUpdateRequestPayload) => {
+export const updateGalleryProject = (token: AuthTokens, id: number, payload: GalleryProjectUpdateRequestPayload) => {
   return getAuthAxios(token)
     .put<GalleryProjectDetail>(`/api/gallery/projects/${id}`, payload)
     .then((res) => res.data);
 };
 
-export const deleteGalleryProject = (token: IToken, id: number) => {
+export const deleteGalleryProject = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/gallery/projects/${id}`);
 };

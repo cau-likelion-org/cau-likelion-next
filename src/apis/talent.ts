@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -14,7 +14,7 @@ export interface TalentRequest {
   content: string;
 }
 
-export const getTalents = (token?: IToken) => {
+export const getTalents = (token?: AuthTokens) => {
   if (token)
     return getAuthAxios(token)
       .get<TalentResponse[]>('/api/admin/desired-talents')
@@ -22,18 +22,18 @@ export const getTalents = (token?: IToken) => {
   return axios.get<TalentResponse[]>(`${url}/api/admin/desired-talents`).then((res) => res.data);
 };
 
-export const createTalent = (token: IToken, form: TalentRequest) => {
+export const createTalent = (token: AuthTokens, form: TalentRequest) => {
   return getAuthAxios(token)
     .post<TalentResponse>('/api/admin/desired-talents', form)
     .then((res) => res.data);
 };
 
-export const updateTalent = (token: IToken, id: number, form: TalentRequest) => {
+export const updateTalent = (token: AuthTokens, id: number, form: TalentRequest) => {
   return getAuthAxios(token)
     .put<TalentResponse>(`/api/admin/desired-talents/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteTalent = (token: IToken, id: number) => {
+export const deleteTalent = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/admin/desired-talents/${id}`);
 };

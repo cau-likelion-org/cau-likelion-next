@@ -10,7 +10,7 @@ import useIsLoggedIn from 'src/hooks/useIsLoggedIn';
 import LikelionCAULogo from 'src/assets/svg/logo/logo-likelion-chungang.svg';
 import { track, getDeviceType, markNextAction } from 'src/lib/amplitude';
 
-export interface IMenu {
+export interface NavMenu {
   title: string;
   routing: string;
   target?: string;
@@ -18,7 +18,7 @@ export interface IMenu {
 
 const RECRUIT_MENU_TITLE = '지원하기';
 
-const MENU_ITEMS: IMenu[] = [
+const MENU_ITEMS: NavMenu[] = [
   { title: '소개', routing: '/about' },
   { title: '프로젝트', routing: '/project' },
   { title: '갤러리', routing: '/gallery' },

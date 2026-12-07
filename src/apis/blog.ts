@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IToken } from 'src/store/useTokenStore';
+import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 
@@ -31,18 +31,18 @@ export async function getBlogs() {
   return data;
 }
 
-export const createBlog = (token: IToken, form: BlogRequest) => {
+export const createBlog = (token: AuthTokens, form: BlogRequest) => {
   return getAuthAxios(token)
     .post<BlogResponse>('/api/blogs', form)
     .then((res) => res.data);
 };
 
-export const updateBlog = (token: IToken, id: number, form: BlogRequest) => {
+export const updateBlog = (token: AuthTokens, id: number, form: BlogRequest) => {
   return getAuthAxios(token)
     .put<BlogResponse>(`/api/blogs/${id}`, form)
     .then((res) => res.data);
 };
 
-export const deleteBlog = (token: IToken, id: number) => {
+export const deleteBlog = (token: AuthTokens, id: number) => {
   return getAuthAxios(token).delete(`/api/blogs/${id}`);
 };
