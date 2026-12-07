@@ -89,7 +89,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - `tsconfig.json`의 `paths` alias와 `next.config.js`의 webpack alias 중 한쪽만 수정 금지 → 두 파일 항상 동기화
 - `next.config.js`의 이미지 `remotePatterns` 목록 임의 삭제 금지 (S3/CloudFront 캐시 전략과 연결되어 있음)
 - `release:major` / `release:minor` / `release:patch` / `release:skip` 라벨 없이 `main` PR 머지 금지 (`release-label-check.yml`이 라벨 없으면 CI를 막음)
-- 외부 URL을 `src`로 받는 `next/image`에 `unoptimized` prop 누락 금지 (`check-edge-requests.yml`이 CI에서 차단, edge request 과금과 연결됨)
+- `next/image`에 `unoptimized` prop 누락 금지 (ESLint `no-restricted-syntax` 규칙이 차단, Vercel 무료 플랜 이미지 변환 한도와 연결됨)
 
 ---
 
@@ -232,11 +232,11 @@ refactor/설명     ← 리팩토링 브랜치 (예: refactor/token)
 - 초과하면 CI 실패 + PR에 초과 내역 코멘트 자동 등록/갱신
 - 공유 청크나 특정 라우트 번들이 크게 늘어나는 변경(신규 라이브러리 추가, 동적 import 제거 등)을 할 때는 로컬에서 `npm run build` 후 예산 초과 여부를 먼저 확인
 
-### 타입 체크 / Edge Request
+### 타입 체크 / 이미지 최적화 한도
 
 - 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 별도 실행 (`next build`에 포함되지 않음)
 - 유닛 테스트는 `test.yml`에서 `npm test`로 실행 (`main`, `dev`로 가는 모든 PR)
-- `check-edge-requests.yml`이 `next/image`에 외부 URL을 `src`로 넘기면서 `unoptimized`가 없는 코드를 grep 기반으로 탐지해 `main` PR을 막음 — 외부 이미지 URL을 다루는 컴포넌트를 추가/수정할 때 반드시 `unoptimized` prop을 확인
+- `eslint.config.mjs`의 `no-restricted-syntax` 규칙이 `unoptimized` 속성이 없는 `<Image>`를 오류로 막음 (lint-staged와 `lint.yml`의 `main`, `dev` PR 검사) — Vercel Hobby의 이미지 변환 한도(월 5,000회)를 넘기면 이미지 최적화가 멈추므로, S3 이미지는 원본을 직접 받는다. `unoptimized={변수}`로 넘기는 `Thumbnail`은 규칙을 통과하므로 호출부 값을 직접 확인
 
 ---
 
