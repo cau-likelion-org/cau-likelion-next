@@ -1,17 +1,15 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import styled from 'styled-components';
 
 import { GenerationCreateRequestDto } from '@@types/request';
 import TextField from '@common/textField/TextField';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Button from '@common/button/Button';
-import ModalOverlay from '@common/modalOverlay/ModalOverlay';
-import ScrollArea from '@common/scrollArea/ScrollArea';
+import Modal, { ModalInformation, ModalTitle } from '@common/modal/Modal';
 import ChipInput from '@common/chipInput/ChipInput';
-import useFocusTrap from 'src/hooks/useFocusTrap';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
 import { isUnfilled } from '@utils/validation';
-import { BackgroundWhite, Label, State, Status } from '@utils/constant/color';
+import { Label, State, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 interface GenerationCreateModalProps {
@@ -21,9 +19,6 @@ interface GenerationCreateModalProps {
 }
 
 const GenerationCreateModal = ({ onClose, onSubmit, isSubmitting = false }: GenerationCreateModalProps) => {
-  const modalRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(modalRef, onClose);
-
   const [number, setNumber] = useState('');
   const [year, setYear] = useState('');
   const [partNames, setPartNames] = useState<string[]>([]);
@@ -40,96 +35,72 @@ const GenerationCreateModal = ({ onClose, onSubmit, isSubmitting = false }: Gene
   };
 
   return (
-    <ModalOverlay role="dialog" aria-modal="true" aria-label="기수/파트 생성" onDimmerClick={onClose}>
-      <Modal ref={modalRef} tabIndex={-1}>
-        <InformationScroll>
-          <Information>
-            <ModalTitle>기수/파트 생성</ModalTitle>
-            <FieldRow>
-              <FieldWrapper>
-                <TextField
-                  heading="신규기수"
-                  required
-                  value={number}
-                  placeholder="숫자 입력"
-                  onChange={(event) => NUMERIC_ONLY_REGEX.test(event.target.value) && setNumber(event.target.value)}
-                  status={showErrors && isUnfilled(number) ? 'negative' : 'normal'}
-                  description={showErrors && isUnfilled(number) ? '기수를 입력해 주세요.' : undefined}
-                />
-              </FieldWrapper>
-              <FieldWrapper>
-                <TextField
-                  heading="활동 년도"
-                  required
-                  value={year}
-                  placeholder="숫자 입력"
-                  onChange={(event) => NUMERIC_ONLY_REGEX.test(event.target.value) && setYear(event.target.value)}
-                  status={showErrors && isUnfilled(year) ? 'negative' : 'normal'}
-                  description={showErrors && isUnfilled(year) ? '활동 년도를 입력해 주세요.' : undefined}
-                />
-              </FieldWrapper>
-            </FieldRow>
-            <FieldColumn>
-              <Heading>
-                <HeadingLabel>파트명</HeadingLabel>
-                <Required>*</Required>
-              </Heading>
-              <ChipInput value={partNames} onChange={setPartNames} placeholder="파트를 모두 입력해 주세요." />
-              {showErrors && partNames.length === 0 && (
-                <FieldDescription $status="negative">파트명을 입력해 주세요.</FieldDescription>
-              )}
-            </FieldColumn>
-          </Information>
-        </InformationScroll>
-        <Actions>
-          <WarningText>
-            생성한 파트는 <EmphasisSpan>생성 후 수정할 수 없습니다.</EmphasisSpan>
-          </WarningText>
-          <ModalActions>
-            <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
-              취소
-            </Button>
-            <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={isInvalid}>
-              생성하기
-            </Button>
-          </ModalActions>
-        </Actions>
-      </Modal>
-    </ModalOverlay>
+    <CreateModal size="medium" ariaLabel="기수/파트 생성" onClose={onClose}>
+      <Information>
+        <ModalTitle>기수/파트 생성</ModalTitle>
+        <FieldRow>
+          <FieldWrapper>
+            <TextField
+              heading="신규기수"
+              required
+              value={number}
+              placeholder="숫자 입력"
+              onChange={(event) => NUMERIC_ONLY_REGEX.test(event.target.value) && setNumber(event.target.value)}
+              status={showErrors && isUnfilled(number) ? 'negative' : 'normal'}
+              description={showErrors && isUnfilled(number) ? '기수를 입력해 주세요.' : undefined}
+            />
+          </FieldWrapper>
+          <FieldWrapper>
+            <TextField
+              heading="활동 년도"
+              required
+              value={year}
+              placeholder="숫자 입력"
+              onChange={(event) => NUMERIC_ONLY_REGEX.test(event.target.value) && setYear(event.target.value)}
+              status={showErrors && isUnfilled(year) ? 'negative' : 'normal'}
+              description={showErrors && isUnfilled(year) ? '활동 년도를 입력해 주세요.' : undefined}
+            />
+          </FieldWrapper>
+        </FieldRow>
+        <FieldColumn>
+          <Heading>
+            <HeadingLabel>파트명</HeadingLabel>
+            <Required>*</Required>
+          </Heading>
+          <ChipInput value={partNames} onChange={setPartNames} placeholder="파트를 모두 입력해 주세요." />
+          {showErrors && partNames.length === 0 && (
+            <FieldDescription $status="negative">파트명을 입력해 주세요.</FieldDescription>
+          )}
+        </FieldColumn>
+      </Information>
+      <Actions>
+        <WarningText>
+          생성한 파트는 <EmphasisSpan>생성 후 수정할 수 없습니다.</EmphasisSpan>
+        </WarningText>
+        <ActionRow>
+          <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
+            취소
+          </Button>
+          <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={isInvalid}>
+            생성하기
+          </Button>
+        </ActionRow>
+      </Actions>
+    </CreateModal>
   );
 };
 
 export default GenerationCreateModal;
 
-const Modal = styled.div`
-  outline: none;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 320px;
-  max-width: 400px;
+const CreateModal = styled(Modal)`
   max-height: 80vh;
   border-radius: 12px;
-  overflow: hidden;
-  background-color: ${BackgroundWhite.primary};
 `;
 
-const InformationScroll = styled(ScrollArea)`
-  flex: 1 1 auto;
-`;
-
-const Information = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 28px;
-`;
-
-const ModalTitle = styled.p`
-  margin: 0;
-  color: ${Label.normal};
-  ${typographyCss(Typography.heading2.bold)}
+const Information = styled(ModalInformation)`
+  && {
+    gap: 22px;
+  }
 `;
 
 const FieldRow = styled.div`
@@ -188,7 +159,7 @@ const EmphasisSpan = styled.span`
   text-decoration: underline;
 `;
 
-const ModalActions = styled.div`
+const ActionRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
