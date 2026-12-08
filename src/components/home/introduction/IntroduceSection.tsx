@@ -8,6 +8,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media, textContainerCss } from '@utils/constant/breakpoint';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
 
 interface IntroduceStat {
   number: string;
@@ -110,14 +111,6 @@ const Title = styled.p`
 
   ${media.xs} {
     ${typographyCss(Typography.title1.bold)}
-  }
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
   }
 `;
 

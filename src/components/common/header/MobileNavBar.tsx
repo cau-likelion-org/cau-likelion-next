@@ -10,11 +10,11 @@ import IcMenu from 'src/assets/svg/icon/ic-menu.svg';
 import IcClose from 'src/assets/svg/icon/ic-close.svg';
 import { BackgroundColor, Label } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
-import MobileNavModal from './MobileNavModal';
+import MobileNavMenu from './MobileNavMenu';
 
 const MobileNavBar = () => {
   const router = useRouter();
-  const [isModalOn, setIsModalOn] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isLogin = useIsLoggedIn();
 
   return (
@@ -24,22 +24,22 @@ const MobileNavBar = () => {
           <ChungAngLogo width={168} height={20} />
         </LogoLink>
         <RightSection>
-          {!isModalOn && (
+          {!isMenuOpen && (
             <Button size="small" onClick={() => router.push(isLogin ? '/mypage' : '/login')}>
               {isLogin ? '마이페이지' : '로그인'}
             </Button>
           )}
           <MenuButton
             type="button"
-            aria-label={isModalOn ? '메뉴 닫기' : '메뉴 열기'}
-            aria-expanded={isModalOn}
-            onClick={() => setIsModalOn((prev) => !prev)}
+            aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen((prev) => !prev)}
           >
-            {isModalOn ? <IcClose width={24} height={24} /> : <IcMenu width={24} height={24} />}
+            {isMenuOpen ? <IcClose width={24} height={24} /> : <IcMenu width={24} height={24} />}
           </MenuButton>
         </RightSection>
       </Wrapper>
-      <MobileNavModal isModalOn={isModalOn} onClose={() => setIsModalOn(false)} />
+      <MobileNavMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
     </>
   );
 };

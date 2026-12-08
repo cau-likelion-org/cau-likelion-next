@@ -7,6 +7,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import illustBackUrl from '@assets/svg/illustration/illust-about-hero-back.svg?url';
 import illustBackMobileUrl from '@assets/svg/illustration/illust-about-hero-back-mobile.svg?url';
 import illustFrontUrl from '@assets/svg/illustration/illust-about-hero-front.svg?url';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
 
 const STAGE_WIDTH = 1440;
 const GROUND_HEIGHT = 22.05;
@@ -86,14 +87,6 @@ const Header = styled(PageHeader)`
     p:last-of-type {
       ${typographyCss(Typography.label1Normal.medium)}
     }
-  }
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
   }
 `;
 
