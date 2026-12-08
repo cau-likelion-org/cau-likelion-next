@@ -135,7 +135,7 @@ const Card = ({
             </Overlay>
           )}
         </ThumbnailArea>
-        <Container gap={style.containerGap} paddingX={style.containerPaddingX}>
+        <InfoArea gap={style.containerGap} paddingX={style.containerPaddingX}>
           {topContent && <SlotContent>{topContent}</SlotContent>}
           <Content gap={style.contentGap}>
             {skeleton ? <SkeletonText length="100%" /> : title && <Title $style={style}>{title}</Title>}
@@ -150,7 +150,7 @@ const Card = ({
               : extraCaption && <Caption $style={style}>{extraCaption}</Caption>}
           </Content>
           {bottomContent && <SlotContent>{bottomContent}</SlotContent>}
-        </Container>
+        </InfoArea>
       </CardBody>
       {showToggle && (
         <ToggleButtonSlot offset={style.overlayPadding}>
@@ -259,7 +259,7 @@ const ToggleButton = styled.button`
   cursor: pointer;
 `;
 
-const Container = styled.div<{ gap: number; paddingX: number }>`
+const InfoArea = styled.div<{ gap: number; paddingX: number }>`
   display: flex;
   flex-direction: column;
   align-items: flex-start;

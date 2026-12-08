@@ -90,7 +90,7 @@ const PaginationNavigation = ({
   return (
     <Wrapper className={className} variant={variant} role="navigation" aria-label="페이지네이션">
       {variant === 'extended' && leadingContent && <SideContent side="leading">{leadingContent}</SideContent>}
-      <Container>
+      <Controls>
         <ChevronButton
           type="button"
           aria-label="이전 페이지"
@@ -124,7 +124,7 @@ const PaginationNavigation = ({
         >
           <MdChevronRight size={16} />
         </ChevronButton>
-      </Container>
+      </Controls>
       {variant === 'extended' && trailingContent && <SideContent side="trailing">{trailingContent}</SideContent>}
     </Wrapper>
   );
@@ -150,7 +150,7 @@ const SideContent = styled.div<{ side: 'leading' | 'trailing' }>`
   align-items: center;
 `;
 
-const Container = styled.div`
+const Controls = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
