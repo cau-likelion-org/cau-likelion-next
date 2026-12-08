@@ -6,7 +6,7 @@ import Button from '@common/button/Button';
 import ListboxSelect from '@common/select/ListboxSelect';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import EmptyState from '@common/emptyState/EmptyState';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid from '@common/interviewTimeGrid/InterviewTimeGrid';
 import { IcLineHorizontal } from '@assets/svg';
@@ -248,7 +248,7 @@ const FirstStepQuestionSection = (props: FirstStepQuestionSectionProps) => {
   if (isPending) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }

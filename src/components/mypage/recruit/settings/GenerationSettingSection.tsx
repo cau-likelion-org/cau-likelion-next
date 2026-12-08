@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import TextField from '@common/textField/TextField';
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import {
   ROUND_PARTS_QUERY_KEY,
@@ -166,7 +166,7 @@ const GenerationSettingSection = (props: GenerationSettingSectionProps) => {
   if (isPending) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }

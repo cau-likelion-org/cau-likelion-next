@@ -6,7 +6,7 @@ import Button from '@common/button/Button';
 import ContentBadge from '@common/badge/ContentBadge';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import EmptyState from '@common/emptyState/EmptyState';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import Switch from '@common/switch/Switch';
 import FaqCardList, { isFaqItemInvalid } from '@mypage/FaqCardList';
@@ -288,7 +288,7 @@ const NoticeSettingSection = (props: NoticeSettingSectionProps) => {
   if (isPending) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }
