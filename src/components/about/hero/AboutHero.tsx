@@ -75,6 +75,7 @@ const Header = styled(PageHeader)`
   padding-left: 20px;
   padding-right: 20px;
 
+  h1,
   p {
     color: ${Black.b900};
   }

@@ -11,7 +11,7 @@ const RecruitPageHeader = styled(PageHeader)`
     gap: 22px;
     padding-top: 44px;
 
-    p:first-child {
+    h1 {
       ${typographyCss(Typography.title2.bold)}
     }
 
