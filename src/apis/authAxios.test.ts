@@ -67,10 +67,10 @@ describe('getAuthAxios', () => {
     expect(useTokenStore.getState().token).toEqual({ access: NEW_ACCESS, refresh: 'new-refresh' });
   });
 
-  it.each([401, 403])('%i 응답을 받으면 재발급 후 같은 요청을 새 토큰으로 다시 보낸다', async (status) => {
+  it('401 응답을 받으면 재발급 후 같은 요청을 새 토큰으로 다시 보낸다', async () => {
     reissueTokenMock.mockResolvedValue(NEW_TOKENS);
     adapter
-      .mockImplementationOnce((config) => respond(config, status))
+      .mockImplementationOnce((config) => respond(config, 401))
       .mockImplementationOnce((config) => respond(config, 200));
 
     const response = await request();
@@ -100,14 +100,14 @@ describe('getAuthAxios', () => {
     expect(useTokenStore.getState().token).toEqual({ access: null, refresh: null });
   });
 
-  it('재발급 후에도 403이면 권한 문제로 보고 세션은 유지한 채 실패시킨다', async () => {
-    reissueTokenMock.mockResolvedValue(NEW_TOKENS);
+  it('403은 권한 문제라 재발급 없이 세션을 유지한 채 실패시킨다', async () => {
     adapter.mockImplementation((config) => respond(config, 403));
 
     await expect(request()).rejects.toMatchObject({ response: { status: 403 } });
 
-    expect(adapter).toHaveBeenCalledTimes(2);
-    expect(useTokenStore.getState().token).toEqual({ access: NEW_ACCESS, refresh: 'new-refresh' });
+    expect(reissueTokenMock).not.toHaveBeenCalled();
+    expect(adapter).toHaveBeenCalledTimes(1);
+    expect(useTokenStore.getState().token).toEqual({ access: VALID_ACCESS, refresh: 'refresh' });
   });
 
   it('리프레시 토큰이 없으면 재발급 없이 그대로 실패시킨다', async () => {

@@ -6,10 +6,6 @@ import { reissueToken } from './account';
 
 const REFRESH_BUFFER_MS = 10_000;
 
-// 이 서버는 인증 실패에도 401 대신 403을 주는 경우가 있어 두 상태 모두 재발급 대상으로 본다.
-// 권한 부족(운영진 전용 API)이라 재시도해도 다시 403이면 로그아웃 없이 그대로 실패시킨다
-const AUTH_ERROR_STATUSES = [401, 403];
-
 let refreshPromise: ReturnType<typeof reissueToken> | null = null;
 
 const clearSessionAndRedirect = () => {
@@ -78,7 +74,7 @@ export const getAuthAxios = (token: AuthTokens) => {
     async (error) => {
       const { config, response } = error;
       const refreshToken = useTokenStore.getState().token.refresh;
-      if (!AUTH_ERROR_STATUSES.includes(response?.status) || !refreshToken) {
+      if (response?.status !== 401 || !refreshToken) {
         return Promise.reject(error);
       }
       let accessToken: string;
@@ -89,7 +85,6 @@ export const getAuthAxios = (token: AuthTokens) => {
         clearSessionAndRedirect();
         return Promise.reject(err);
       }
-      // 재발급은 됐는데도 실패하면 인증이 아니라 권한 문제이므로 세션은 유지한 채 그대로 실패시킨다
       config.headers.Authorization = `Bearer ${accessToken}`;
       const retried = await axios.request(config);
       return retried;
