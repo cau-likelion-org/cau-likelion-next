@@ -21,7 +21,7 @@ export interface ActivityIntroItem {
   id: string;
   title: string;
   imageName: string;
-  // 이번 편집 세션에서 새로 업로드한 파일의 원본 파일명. 비어있으면 imageName(URL)에서 추출해 보여준다
+  // 이번 편집 세션에서 새로 고른 파일의 원본 파일명. 비어있으면 imageName(URL)에서 추출해 보여준다
   imageFileName: string;
   subtitle: string;
   description: string;
@@ -64,15 +64,13 @@ const ActivitySection = ({
   onChange,
   showErrors,
   disabled = false,
-  uploadingIds,
-  onUploadImage,
+  onSelectImage,
 }: {
   items: ActivityIntroItem[];
   onChange: (items: ActivityIntroItem[]) => void;
   showErrors: boolean;
   disabled?: boolean;
-  uploadingIds: string[];
-  onUploadImage: (id: string, file: File) => void;
+  onSelectImage: (id: string, file: File) => void;
 }) => {
   const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
 
@@ -85,10 +83,9 @@ const ActivitySection = ({
           item={item}
           showErrors={showErrors}
           disabled={disabled}
-          isUploading={uploadingIds.includes(item.id)}
           onChange={(patch) => updateItem(item.id, patch)}
           onRemove={() => removeItem(item.id)}
-          onUploadImage={(file) => onUploadImage(item.id, file)}
+          onSelectImage={(file) => onSelectImage(item.id, file)}
         />
       ))}
       {!disabled && <AddCardButton onClick={addItem} ariaLabel="활동 소개 추가" />}
@@ -102,21 +99,18 @@ const ActivityCard = ({
   item,
   showErrors,
   disabled,
-  isUploading,
   onChange,
   onRemove,
-  onUploadImage,
+  onSelectImage,
 }: {
   item: ActivityIntroItem;
   showErrors: boolean;
   disabled: boolean;
-  isUploading: boolean;
   onChange: (patch: Partial<ActivityIntroItem>) => void;
   onRemove: () => void;
-  onUploadImage: (file: File) => void;
+  onSelectImage: (file: File) => void;
 }) => {
   const imageInputRef = useRef<HTMLInputElement>(null);
-  const isImageInteractive = !disabled && !isUploading;
   return (
     <Card>
       <Row>
@@ -134,8 +128,8 @@ const ActivityCard = ({
         <FieldWrapper>
           <ImageFieldHeading>이미지 첨부</ImageFieldHeading>
           <ImageInputWrapper
-            onClick={() => isImageInteractive && imageInputRef.current?.click()}
-            $clickable={isImageInteractive}
+            onClick={() => !disabled && imageInputRef.current?.click()}
+            $clickable={!disabled}
             $invalid={showErrors && isUnfilled(item.imageName)}
             tabIndex={-1}
             aria-invalid={showErrors && isUnfilled(item.imageName)}
@@ -144,13 +138,11 @@ const ActivityCard = ({
               <IcImage width={22} height={22} />
             </IconSlot>
             <ImageFileName $empty={!item.imageName}>
-              {isUploading
-                ? '업로드 중...'
-                : item.imageName
-                  ? item.imageFileName || getFileNameFromUrl(item.imageName)
-                  : '이미지 파일을 선택해 주세요.'}
+              {item.imageName
+                ? item.imageFileName || getFileNameFromUrl(item.imageName)
+                : '이미지 파일을 선택해 주세요.'}
             </ImageFileName>
-            {item.imageName && !disabled && !isUploading && (
+            {item.imageName && !disabled && (
               <ClearButton
                 type="button"
                 onClick={(event) => {
@@ -162,7 +154,7 @@ const ActivityCard = ({
                 <IcCircleCloseOutline width={20} height={20} />
               </ClearButton>
             )}
-            {showErrors && isUnfilled(item.imageName) && !isUploading && (
+            {showErrors && isUnfilled(item.imageName) && (
               <IconSlot $color={State.error}>
                 <IcCircleExclamation width={22} height={22} />
               </IconSlot>
@@ -174,7 +166,7 @@ const ActivityCard = ({
             accept="image/*"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) onUploadImage(file);
+              if (file) onSelectImage(file);
               event.target.value = '';
             }}
           />

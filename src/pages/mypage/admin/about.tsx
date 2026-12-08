@@ -139,7 +139,7 @@ const MyPageAdminAbout = () => {
     () => (roadmap ? { url: roadmap.imageUrl, name: getFileNameFromUrl(roadmap.imageUrl) } : DEFAULT_ROADMAP_FILE),
     false,
   );
-  const [isUploadingRoadmap, setIsUploadingRoadmap] = useState(false);
+  const pendingRoadmapRef = useRef<{ localUrl: string; file: File } | null>(null);
   const { showToast, toastProps } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [curriculumActiveKey, setCurriculumActiveKey] = useState('');
@@ -166,16 +166,10 @@ const MyPageAdminAbout = () => {
     setIsEditing(false);
   };
 
-  const handleRoadmapFileSelect = async (file: File) => {
-    setIsUploadingRoadmap(true);
-    try {
-      const { url } = await uploadFile(tokenState, 'ROADMAP', file);
-      setRoadmapFile({ url, name: file.name });
-    } catch {
-      showToast('negative', '이미지 업로드 중 오류가 발생했습니다.');
-    } finally {
-      setIsUploadingRoadmap(false);
-    }
+  const handleRoadmapFileSelect = (file: File) => {
+    const localUrl = URL.createObjectURL(file);
+    pendingRoadmapRef.current = { localUrl, file };
+    setRoadmapFile({ url: localUrl, name: file.name });
   };
 
   const handleRoadmapClear = () => {
@@ -192,6 +186,11 @@ const MyPageAdminAbout = () => {
     }
     setIsSaving(true);
     try {
+      const pending = pendingRoadmapRef.current;
+      const roadmapUrl =
+        pending?.localUrl === roadmapFile.url
+          ? (await uploadFile(tokenState, 'ROADMAP', pending.file)).url
+          : roadmapFile.url;
       const savePromises: Promise<unknown>[] = [
         syncListSection({
           currentItems: talentItems,
@@ -212,8 +211,8 @@ const MyPageAdminAbout = () => {
           remove: (id) => deleteCurriculum(tokenState, id),
         }),
       ];
-      if (roadmapFile.url && roadmapFile.url !== (roadmap?.imageUrl ?? '')) {
-        savePromises.push(addRoadmap(tokenState, roadmapFile.url));
+      if (roadmapUrl && roadmapUrl !== (roadmap?.imageUrl ?? '')) {
+        savePromises.push(addRoadmap(tokenState, roadmapUrl));
       }
       await Promise.all(savePromises);
       await Promise.all([
@@ -262,7 +261,6 @@ const MyPageAdminAbout = () => {
           onSelectFile={handleRoadmapFileSelect}
           onClear={handleRoadmapClear}
           disabled={!isEditing}
-          isUploading={isUploadingRoadmap}
         />
       </AdminEditLayout>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
