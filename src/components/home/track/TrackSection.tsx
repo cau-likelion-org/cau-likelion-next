@@ -76,7 +76,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const Title = styled.p`
+const Title = styled.h2`
   ${typographyCss(Typography.display2.bold)}
   color: ${Black.b900};
   margin: 0;
