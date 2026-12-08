@@ -10,6 +10,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { formatDateTime } from '@utils/date';
 import { SendTargetChipRow, useChipRowOverflow } from './SendTargetChipList';
 import EmailModalLayout, { Field } from './EmailModalLayout';
+import { ModalActionArea } from '@common/modal/Modal';
 
 interface RecruitmentTextDetailModalProps {
   text: RecruitmentTextResponse;
@@ -42,7 +43,7 @@ const RecruitmentTextDetailModal = ({
       ariaLabel="발송 메일 보기"
       onClose={onClose}
       actions={
-        <ActionArea>
+        <ModalActionArea>
           {text.status !== 'SENT' && (
             <ActionTextButton type="button" onClick={onEdit}>
               수정
@@ -51,7 +52,7 @@ const RecruitmentTextDetailModal = ({
           <ActionTextButton type="button" $tone="negative" onClick={onClose}>
             닫기
           </ActionTextButton>
-        </ActionArea>
+        </ModalActionArea>
       }
     >
       <Field>
@@ -238,14 +239,6 @@ const ScheduledAt = styled.p`
 
 const Divider = styled.span`
   color: ${Label.alternative};
-`;
-
-const ActionArea = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  padding: 0 28px 20px;
 `;
 
 const ActionTextButton = styled.button<{ $tone?: 'negative' }>`

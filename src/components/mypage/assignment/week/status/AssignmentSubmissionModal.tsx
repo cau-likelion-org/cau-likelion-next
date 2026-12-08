@@ -1,10 +1,8 @@
-import { useRef } from 'react';
 import styled from 'styled-components';
 
-import ModalOverlay from '@common/modalOverlay/ModalOverlay';
+import Modal, { ModalActionArea, ModalInformation } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import { AssignmentSubmission } from 'src/apis/assignment';
-import useFocusTrap from 'src/hooks/useFocusTrap';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
 import { BackgroundColor, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -15,80 +13,64 @@ interface AssignmentSubmissionModalProps {
 }
 
 const AssignmentSubmissionModal = ({ submission, onClose }: AssignmentSubmissionModalProps) => {
-  const modalRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(modalRef, onClose);
-
   return (
-    <ModalOverlay role="dialog" aria-modal="true" aria-label="제출물 보기" onDimmerClick={onClose}>
-      <Modal ref={modalRef} tabIndex={-1}>
-        <Information>
-          <Field>
-            <FieldLabel>과제 설명</FieldLabel>
-            <ContentBox>{submission.content}</ContentBox>
-          </Field>
+    <Modal size="medium" maxWidth={502} ariaLabel="제출물 보기" onClose={onClose}>
+      <Information>
+        <Field>
+          <FieldLabel>과제 설명</FieldLabel>
+          <ContentBox>{submission.content}</ContentBox>
+        </Field>
 
-          <Resources>
-            {submission.url && (
-              <ResourceRow>
-                <Resource href={submission.url} target="_blank" rel="noopener noreferrer">
-                  <IcLink width={22} height={22} />
-                  <ResourceText>{submission.url}</ResourceText>
-                </Resource>
-              </ResourceRow>
-            )}
-            {submission.files.map((file) => (
-              <ResourceRow key={file.id}>
-                <Resource href={file.fileUrl} target="_blank" rel="noopener noreferrer">
-                  <IcDocument width={22} height={22} />
-                  <ResourceText>{file.originalFilename}</ResourceText>
-                </Resource>
-                {/* 서버가 Content-Disposition: attachment로 내려주므로 링크를 여는 것만으로 내려받는다 */}
-                <DownloadLink
-                  href={file.fileUrl}
-                  download={file.originalFilename}
-                  aria-label={`${file.originalFilename} 다운로드`}
-                >
-                  <IcDownload width={22} height={22} />
-                </DownloadLink>
-              </ResourceRow>
-            ))}
-          </Resources>
-
-          {submission.rejectionReason && (
-            <Field>
-              <FieldLabel>이전 반려 사유</FieldLabel>
-              <ContentBox>{submission.rejectionReason}</ContentBox>
-            </Field>
+        <Resources>
+          {submission.url && (
+            <ResourceRow>
+              <Resource href={submission.url} target="_blank" rel="noopener noreferrer">
+                <IcLink width={22} height={22} />
+                <ResourceText>{submission.url}</ResourceText>
+              </Resource>
+            </ResourceRow>
           )}
-        </Information>
+          {submission.files.map((file) => (
+            <ResourceRow key={file.id}>
+              <Resource href={file.fileUrl} target="_blank" rel="noopener noreferrer">
+                <IcDocument width={22} height={22} />
+                <ResourceText>{file.originalFilename}</ResourceText>
+              </Resource>
+              {/* 서버가 Content-Disposition: attachment로 내려주므로 링크를 여는 것만으로 내려받는다 */}
+              <DownloadLink
+                href={file.fileUrl}
+                download={file.originalFilename}
+                aria-label={`${file.originalFilename} 다운로드`}
+              >
+                <IcDownload width={22} height={22} />
+              </DownloadLink>
+            </ResourceRow>
+          ))}
+        </Resources>
 
-        <ActionArea>
-          <TextButton color="primary" onClick={onClose}>
-            닫기
-          </TextButton>
-        </ActionArea>
-      </Modal>
-    </ModalOverlay>
+        {submission.rejectionReason && (
+          <Field>
+            <FieldLabel>이전 반려 사유</FieldLabel>
+            <ContentBox>{submission.rejectionReason}</ContentBox>
+          </Field>
+        )}
+      </Information>
+
+      <ModalActionArea>
+        <TextButton color="primary" onClick={onClose}>
+          닫기
+        </TextButton>
+      </ModalActionArea>
+    </Modal>
   );
 };
 
 export default AssignmentSubmissionModal;
 
-const Modal = styled.div`
-  outline: none;
-  position: relative;
-  width: 502px;
-  max-width: 100%;
-  border-radius: 16px;
-  background-color: ${BackgroundColor};
-  overflow: hidden;
-`;
-
-const Information = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 28px;
+const Information = styled(ModalInformation)`
+  && {
+    gap: 22px;
+  }
 `;
 
 const Field = styled.div`
@@ -157,11 +139,4 @@ const DownloadLink = styled.a`
   align-items: center;
   justify-content: center;
   color: ${Label.normal};
-`;
-
-const ActionArea = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 28px 20px;
 `;

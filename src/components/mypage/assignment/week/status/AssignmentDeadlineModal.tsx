@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import ListboxSelect from '@common/select/ListboxSelect';
-import ModalOverlay from '@common/modalOverlay/ModalOverlay';
+import Modal, { ModalActionArea, ModalInformation } from '@common/modal/Modal';
 import Radio from '@common/radio/Radio';
-import useFocusTrap from 'src/hooks/useFocusTrap';
 import { AssignmentStaffSummary } from 'src/apis/assignment';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import { Label, BackgroundColor, Status } from '@utils/constant/color';
@@ -33,9 +32,6 @@ const AssignmentDeadlineModal = ({
   onClose,
   onSubmit,
 }: AssignmentDeadlineModalProps) => {
-  const modalRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(modalRef, onClose);
-
   const [assignmentId, setAssignmentId] = useState(initialAssignmentId);
   const [deadline, setDeadline] = useState('');
   const [memberIds, setMemberIds] = useState<number[]>([]);
@@ -49,87 +45,75 @@ const AssignmentDeadlineModal = ({
   const canSubmit = !!deadline && memberIds.length > 0 && !submitting;
 
   return (
-    <ModalOverlay role="dialog" aria-modal="true" aria-label="개별 마감일 변경" onDimmerClick={onClose}>
-      <Modal ref={modalRef} tabIndex={-1}>
-        <Information>
+    <Modal size="medium" maxWidth={502} ariaLabel="개별 마감일 변경" onClose={onClose}>
+      <Information>
+        <Field>
+          <LargeHeading>
+            과제<LargeRequired>*</LargeRequired>
+          </LargeHeading>
+          <ListboxSelect
+            fullWidth
+            ariaLabel="과제 선택"
+            placeholder="과제 선택"
+            value={selectedAssignment?.title ?? ''}
+            options={titles}
+            onChange={(title) => {
+              const next = assignments.find((assignment) => assignment.title === title);
+              if (next) setAssignmentId(next.assignmentId);
+            }}
+          />
+        </Field>
+
+        <DateRow>
           <Field>
-            <LargeHeading>
-              과제<LargeRequired>*</LargeRequired>
-            </LargeHeading>
-            <ListboxSelect
-              fullWidth
-              ariaLabel="과제 선택"
-              placeholder="과제 선택"
-              value={selectedAssignment?.title ?? ''}
-              options={titles}
-              onChange={(title) => {
-                const next = assignments.find((assignment) => assignment.title === title);
-                if (next) setAssignmentId(next.assignmentId);
-              }}
-            />
+            <Heading>기존 마감일</Heading>
+            <DateTimeInput value={selectedAssignment?.endDate ?? ''} placeholder="" readOnly />
           </Field>
-
-          <DateRow>
-            <Field>
-              <Heading>기존 마감일</Heading>
-              <DateTimeInput value={selectedAssignment?.endDate ?? ''} placeholder="" readOnly />
-            </Field>
-
-            <Field>
-              <Heading>
-                변경 마감일<Required>*</Required>
-              </Heading>
-              <DateTimeInput aria-label="변경 마감일" value={deadline} onChange={setDeadline} />
-            </Field>
-          </DateRow>
 
           <Field>
             <Heading>
-              변경 대상<Required>*</Required>
+              변경 마감일<Required>*</Required>
             </Heading>
-            <MemberGrid role="group" aria-label="변경 대상">
-              {members.map((member) => (
-                <MemberRadio
-                  key={member.memberId}
-                  multiple
-                  label={member.memberName}
-                  checked={memberIds.includes(member.memberId)}
-                  onChange={() => toggleMember(member.memberId)}
-                />
-              ))}
-            </MemberGrid>
+            <DateTimeInput aria-label="변경 마감일" value={deadline} onChange={setDeadline} />
           </Field>
-        </Information>
+        </DateRow>
 
-        <ActionArea>
-          <Button variant="outlined" color="assistive" size="large" onClick={onClose}>
-            취소
-          </Button>
-          <Button size="large" disabled={!canSubmit} onClick={() => onSubmit(assignmentId, memberIds, deadline)}>
-            변경하기
-          </Button>
-        </ActionArea>
-      </Modal>
-    </ModalOverlay>
+        <Field>
+          <Heading>
+            변경 대상<Required>*</Required>
+          </Heading>
+          <MemberGrid role="group" aria-label="변경 대상">
+            {members.map((member) => (
+              <MemberRadio
+                key={member.memberId}
+                multiple
+                label={member.memberName}
+                checked={memberIds.includes(member.memberId)}
+                onChange={() => toggleMember(member.memberId)}
+              />
+            ))}
+          </MemberGrid>
+        </Field>
+      </Information>
+
+      <ModalActionArea>
+        <Button variant="outlined" color="assistive" size="large" onClick={onClose}>
+          취소
+        </Button>
+        <Button size="large" disabled={!canSubmit} onClick={() => onSubmit(assignmentId, memberIds, deadline)}>
+          변경하기
+        </Button>
+      </ModalActionArea>
+    </Modal>
   );
 };
 
 export default AssignmentDeadlineModal;
 
-const Modal = styled.div`
-  outline: none;
-  position: relative;
-  width: 502px;
-  max-width: 100%;
-  border-radius: 16px;
-  background-color: ${BackgroundColor};
-`;
-
-const Information = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-  padding: 28px;
+const Information = styled(ModalInformation)`
+  && {
+    gap: 42px;
+  }
 `;
 
 const Field = styled.div`
@@ -183,12 +167,4 @@ const MemberGrid = styled.div`
 
 const MemberRadio = styled(Radio)`
   padding: 6px;
-`;
-
-const ActionArea = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  padding: 0 28px 20px;
 `;

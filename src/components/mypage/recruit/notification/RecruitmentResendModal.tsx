@@ -6,6 +6,7 @@ import { Fill, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import SendTargetChipList from './SendTargetChipList';
 import EmailModalLayout, { Field, LargeHeading, LargeRequired } from './EmailModalLayout';
+import { ModalActionArea } from '@common/modal/Modal';
 
 interface RecruitmentResendModalProps {
   title: string;
@@ -29,14 +30,14 @@ const RecruitmentResendModal = ({
       ariaLabel="실패건 즉시 재발송"
       onClose={onClose}
       actions={
-        <ActionArea>
+        <ModalActionArea>
           <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
             취소
           </Button>
           <Button size="large" onClick={onConfirm} loading={isSubmitting} disabled={recipients.length === 0}>
             즉시 발송하기
           </Button>
-        </ActionArea>
+        </ModalActionArea>
       }
     >
       <Field>
@@ -111,12 +112,4 @@ const ReadonlyTextarea = styled.p`
   white-space: pre-wrap;
   color: ${Label.alternative};
   ${typographyCss(Typography.body1Reading.regular)}
-`;
-
-const ActionArea = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  padding: 0 28px 20px;
 `;

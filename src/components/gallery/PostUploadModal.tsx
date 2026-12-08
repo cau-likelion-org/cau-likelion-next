@@ -3,9 +3,8 @@ import styled from 'styled-components';
 import { useQuery } from '@tanstack/react-query';
 import Button from '@common/button/Button';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
-import ModalOverlay from '@common/modalOverlay/ModalOverlay';
+import Modal, { ModalActionArea, ModalInformation } from '@common/modal/Modal';
 import Radio from '@common/radio/Radio';
-import ScrollArea from '@common/scrollArea/ScrollArea';
 import TextButton from '@common/textButton/TextButton';
 import TextField from '@common/textField/TextField';
 import Textarea from '@common/textarea/Textarea';
@@ -16,7 +15,6 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import ImageSlotUploader from '@common/imageSlotUploader/ImageSlotUploader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import useFocusTrap from 'src/hooks/useFocusTrap';
 import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useInput from 'src/hooks/useInput';
@@ -24,7 +22,7 @@ import useTokenStore from 'src/store/useTokenStore';
 import { UploadDomain, uploadFile } from 'src/apis/upload';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
-import { BackgroundColor, Label, Line, Status } from '@utils/constant/color';
+import { Label, Line, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
 import useImageSlots from 'src/hooks/useImageSlots';
@@ -191,7 +189,6 @@ const PostUploadModal = ({
   const isDirty = formSnapshot !== initialSnapshot;
 
   const modalRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(modalRef, onClose);
   const { showErrors, validate } = useRequiredFieldsSave(modalRef);
   const modalAriaLabel = `${POST_TYPE_LABEL[postType]} ${mode === 'edit' ? '수정' : '추가'}`;
 
@@ -252,159 +249,164 @@ const PostUploadModal = ({
   };
 
   return (
-    <ModalOverlay>
-      <Modal ref={modalRef} role="dialog" aria-modal="true" aria-label={modalAriaLabel} tabIndex={-1}>
-        <ModalScrollArea>
-          <Information>
-            <ImageSlotUploader slots={imageSlots} maxCount={MAX_IMAGE_COUNT} addable />
+    <>
+      <UploadModal
+        size="medium"
+        maxWidth={1040}
+        boxRef={modalRef}
+        closeOnDimmerClick={false}
+        ariaLabel={modalAriaLabel}
+        onClose={onClose}
+      >
+        <Information>
+          <ImageSlotUploader slots={imageSlots} maxCount={MAX_IMAGE_COUNT} addable />
 
-            <FieldGroup>
-              <FieldHeading>
-                제목
-                <Required>*</Required>
-              </FieldHeading>
-              <TitleTextarea
-                placeholder={TITLE_PLACEHOLDER[postType]}
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                maxLength={70}
-                resize="fixed"
-                bottomTrailingContent={<CharCount>{title.length}/70</CharCount>}
-                status={showErrors && isUnfilled(title) ? 'negative' : 'normal'}
-                description={showErrors && isUnfilled(title) ? '제목을 입력해 주세요.' : undefined}
+          <FieldGroup>
+            <FieldHeading>
+              제목
+              <Required>*</Required>
+            </FieldHeading>
+            <TitleTextarea
+              placeholder={TITLE_PLACEHOLDER[postType]}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              maxLength={70}
+              resize="fixed"
+              bottomTrailingContent={<CharCount>{title.length}/70</CharCount>}
+              status={showErrors && isUnfilled(title) ? 'negative' : 'normal'}
+              description={showErrors && isUnfilled(title) ? '제목을 입력해 주세요.' : undefined}
+            />
+          </FieldGroup>
+
+          <FieldGroup>
+            <FieldHeading>
+              내용
+              <Required>*</Required>
+            </FieldHeading>
+            <ContentTextarea
+              placeholder={CONTENT_PLACEHOLDER[postType]}
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              maxLength={300}
+              resize="fixed"
+              bottomTrailingContent={<CharCount>{content.length}/300</CharCount>}
+              status={showErrors && isUnfilled(content) ? 'negative' : 'normal'}
+              description={showErrors && isUnfilled(content) ? '내용을 입력해 주세요.' : undefined}
+            />
+          </FieldGroup>
+
+          <Row>
+            <NarrowField>
+              <TextField
+                heading="기수 구분"
+                required
+                placeholder="숫자 입력"
+                value={generation}
+                onChange={onChangeGeneration}
+                status={generationError ? 'negative' : showErrors && isUnfilled(generation) ? 'negative' : 'normal'}
+                description={showErrors && isUnfilled(generation) ? '기수를 입력해 주세요.' : undefined}
               />
-            </FieldGroup>
-
-            <FieldGroup>
-              <FieldHeading>
-                내용
-                <Required>*</Required>
-              </FieldHeading>
-              <ContentTextarea
-                placeholder={CONTENT_PLACEHOLDER[postType]}
-                value={content}
-                onChange={(event) => setContent(event.target.value)}
-                maxLength={300}
-                resize="fixed"
-                bottomTrailingContent={<CharCount>{content.length}/300</CharCount>}
-                status={showErrors && isUnfilled(content) ? 'negative' : 'normal'}
-                description={showErrors && isUnfilled(content) ? '내용을 입력해 주세요.' : undefined}
+            </NarrowField>
+            {categoryConfig && (
+              <ListboxSelect
+                heading={categoryConfig.label}
+                required
+                placeholder="선택"
+                options={categoryOptions}
+                value={category}
+                onChange={setCategory}
+                disabled={postType === 'session' && (isUnfilled(generation) || !!generationError)}
+                status={showErrors && isUnfilled(category) ? 'negative' : 'normal'}
+                description={
+                  showErrors && isUnfilled(category) ? `${categoryConfig.label}을 선택해 주세요.` : undefined
+                }
               />
-            </FieldGroup>
-
-            <Row>
+            )}
+            {showWeekField && (
               <NarrowField>
                 <TextField
-                  heading="기수 구분"
+                  heading="주차 구분"
                   required
                   placeholder="숫자 입력"
-                  value={generation}
-                  onChange={onChangeGeneration}
-                  status={generationError ? 'negative' : showErrors && isUnfilled(generation) ? 'negative' : 'normal'}
-                  description={showErrors && isUnfilled(generation) ? '기수를 입력해 주세요.' : undefined}
+                  value={week}
+                  onChange={onChangeWeek}
+                  status={showErrors && isUnfilled(week) ? 'negative' : 'normal'}
+                  description={showErrors && isUnfilled(week) ? '주차를 입력해 주세요.' : undefined}
                 />
               </NarrowField>
-              {categoryConfig && (
-                <ListboxSelect
-                  heading={categoryConfig.label}
+            )}
+          </Row>
+
+          <Row>
+            <RowField $gap={8}>
+              <FieldHeadingSmall>
+                게시물 유형
+                <RequiredSmall>*</RequiredSmall>
+              </FieldHeadingSmall>
+              <RadioRow>
+                <RadioItem>
+                  <Radio
+                    label="세션"
+                    checked={postType === 'session'}
+                    disabled={postType !== 'session'}
+                    onChange={() => {}}
+                  />
+                </RadioItem>
+                <RadioItem>
+                  <Radio
+                    label="프로젝트"
+                    checked={postType === 'project'}
+                    disabled={postType !== 'project'}
+                    onChange={() => {}}
+                  />
+                </RadioItem>
+                <RadioItem>
+                  <Radio
+                    label="추억"
+                    checked={postType === 'gallery'}
+                    disabled={postType !== 'gallery'}
+                    onChange={() => {}}
+                  />
+                </RadioItem>
+              </RadioRow>
+            </RowField>
+            <RowField $gap={8}>
+              {dateMode === 'range' ? (
+                <DateRangeInput
+                  heading={dateFieldLabel}
                   required
-                  placeholder="선택"
-                  options={categoryOptions}
-                  value={category}
-                  onChange={setCategory}
-                  disabled={postType === 'session' && (isUnfilled(generation) || !!generationError)}
-                  status={showErrors && isUnfilled(category) ? 'negative' : 'normal'}
+                  value={dateRange}
+                  onChange={setDateRange}
+                  status={showErrors && isDateInvalid ? 'negative' : 'normal'}
                   description={
-                    showErrors && isUnfilled(category) ? `${categoryConfig.label}을 선택해 주세요.` : undefined
+                    showErrors && isDateMissing
+                      ? '날짜를 선택해 주세요.'
+                      : showErrors && isDateOrderInvalid
+                        ? '종료일은 시작일 이후로 선택해 주세요.'
+                        : undefined
                   }
                 />
-              )}
-              {showWeekField && (
-                <NarrowField>
-                  <TextField
-                    heading="주차 구분"
-                    required
-                    placeholder="숫자 입력"
-                    value={week}
-                    onChange={onChangeWeek}
-                    status={showErrors && isUnfilled(week) ? 'negative' : 'normal'}
-                    description={showErrors && isUnfilled(week) ? '주차를 입력해 주세요.' : undefined}
-                  />
-                </NarrowField>
-              )}
-            </Row>
-
-            <Row>
-              <RowField $gap={8}>
-                <FieldHeadingSmall>
-                  게시물 유형
-                  <RequiredSmall>*</RequiredSmall>
-                </FieldHeadingSmall>
-                <RadioRow>
-                  <RadioItem>
-                    <Radio
-                      label="세션"
-                      checked={postType === 'session'}
-                      disabled={postType !== 'session'}
-                      onChange={() => {}}
-                    />
-                  </RadioItem>
-                  <RadioItem>
-                    <Radio
-                      label="프로젝트"
-                      checked={postType === 'project'}
-                      disabled={postType !== 'project'}
-                      onChange={() => {}}
-                    />
-                  </RadioItem>
-                  <RadioItem>
-                    <Radio
-                      label="추억"
-                      checked={postType === 'gallery'}
-                      disabled={postType !== 'gallery'}
-                      onChange={() => {}}
-                    />
-                  </RadioItem>
-                </RadioRow>
-              </RowField>
-              <RowField $gap={8}>
-                {dateMode === 'range' ? (
-                  <DateRangeInput
-                    heading={dateFieldLabel}
-                    required
-                    value={dateRange}
-                    onChange={setDateRange}
+              ) : (
+                <>
+                  <FieldHeadingSmall>
+                    {dateFieldLabel}
+                    <RequiredSmall>*</RequiredSmall>
+                  </FieldHeadingSmall>
+                  <DateTimeInput
+                    placeholder="날짜 선택"
+                    aria-label="일자"
+                    value={date}
+                    onChange={setDate}
                     status={showErrors && isDateInvalid ? 'negative' : 'normal'}
-                    description={
-                      showErrors && isDateMissing
-                        ? '날짜를 선택해 주세요.'
-                        : showErrors && isDateOrderInvalid
-                          ? '종료일은 시작일 이후로 선택해 주세요.'
-                          : undefined
-                    }
                   />
-                ) : (
-                  <>
-                    <FieldHeadingSmall>
-                      {dateFieldLabel}
-                      <RequiredSmall>*</RequiredSmall>
-                    </FieldHeadingSmall>
-                    <DateTimeInput
-                      placeholder="날짜 선택"
-                      aria-label="일자"
-                      value={date}
-                      onChange={setDate}
-                      status={showErrors && isDateInvalid ? 'negative' : 'normal'}
-                    />
-                    {showErrors && isDateMissing && (
-                      <FieldDescription $status="negative">날짜를 선택해 주세요.</FieldDescription>
-                    )}
-                  </>
-                )}
-              </RowField>
-            </Row>
-          </Information>
-        </ModalScrollArea>
+                  {showErrors && isDateMissing && (
+                    <FieldDescription $status="negative">날짜를 선택해 주세요.</FieldDescription>
+                  )}
+                </>
+              )}
+            </RowField>
+          </Row>
+        </Information>
         <ActionArea $mode={mode}>
           {mode === 'edit' &&
             (isConfirmingDelete ? (
@@ -440,41 +442,25 @@ const PostUploadModal = ({
             </Button>
           </ActionGroup>
         </ActionArea>
-      </Modal>
+      </UploadModal>
       <ToastWrapper>
         <Toast key={toastKey} {...toastProps} />
       </ToastWrapper>
-    </ModalOverlay>
+    </>
   );
 };
 
 export default PostUploadModal;
 
-const Modal = styled.div`
-  position: relative;
-  width: 1040px;
-  max-width: calc(100vw - 40px);
+const UploadModal = styled(Modal)`
   max-height: calc(100vh - 40px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 16px;
-  background-color: ${BackgroundColor};
-  outline: none;
-  z-index: 10000;
 `;
 
-const ModalScrollArea = styled(ScrollArea)`
-  flex: 1 1 auto;
-`;
-
-const Information = styled.div`
-  width: 100%;
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 42px;
+const Information = styled(ModalInformation)`
+  && {
+    align-items: flex-start;
+    gap: 42px;
+  }
 `;
 
 const FieldGroup = styled.div`
@@ -558,11 +544,7 @@ const RadioItem = styled.div`
   min-width: 0;
 `;
 
-const ActionArea = styled.div<{ $mode: 'create' | 'edit' }>`
-  width: 100%;
-  padding: 0 28px 20px;
-  display: flex;
-  align-items: center;
+const ActionArea = styled(ModalActionArea)<{ $mode: 'create' | 'edit' }>`
   justify-content: ${(props) => (props.$mode === 'edit' ? 'space-between' : 'flex-end')};
 `;
 

@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useSyncExternalStore } from 'react';
+import { ReactNode, RefObject, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
 
@@ -20,6 +20,8 @@ export interface ModalProps {
   size?: ModalSize;
   maxWidth?: number;
   role?: 'dialog' | 'alertdialog';
+  boxRef?: RefObject<HTMLDivElement>;
+  closeOnDimmerClick?: boolean;
   ariaLabel: string;
   onClose: () => void;
   children: ReactNode;
@@ -45,16 +47,24 @@ const ModalContent = ({
   size = 'small',
   maxWidth = 400,
   role = 'dialog',
+  boxRef,
+  closeOnDimmerClick = true,
   ariaLabel,
   onClose,
   children,
 }: ModalProps) => {
-  const boxRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(boxRef, onClose);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const ref = boxRef ?? innerRef;
+  useFocusTrap(ref, onClose);
 
   return (
-    <ModalOverlay role={role} aria-modal="true" aria-label={ariaLabel} onDimmerClick={onClose}>
-      <Box ref={boxRef} className={className} tabIndex={-1} $size={size} $maxWidth={maxWidth}>
+    <ModalOverlay
+      role={role}
+      aria-modal="true"
+      aria-label={ariaLabel}
+      onDimmerClick={closeOnDimmerClick ? onClose : undefined}
+    >
+      <Box ref={ref} className={className} tabIndex={-1} $size={size} $maxWidth={maxWidth}>
         {children}
       </Box>
     </ModalOverlay>
