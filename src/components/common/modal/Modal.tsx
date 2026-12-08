@@ -88,14 +88,14 @@ export const ModalActions = styled.div`
 const Information = styled.div<{ $align: 'left' | 'center' }>`
   display: flex;
   flex-direction: column;
-  word-break: break-word;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 
   ${(props) =>
     props.$align === 'center' &&
     css`
       align-items: center;
       text-align: center;
-      word-break: keep-all;
     `}
 `;
 
