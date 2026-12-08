@@ -18,6 +18,8 @@ const SIZE_STYLE = {
 export interface ModalProps {
   className?: string;
   size?: ModalSize;
+  maxWidth?: number;
+  role?: 'dialog' | 'alertdialog';
   ariaLabel: string;
   onClose: () => void;
   children: ReactNode;
@@ -25,7 +27,7 @@ export interface ModalProps {
 
 const subscribeNothing = () => () => {};
 
-// 배경·포커스 가두기·스크롤 막기·Esc 닫기를 맡는 모달 틀. 안쪽은 ModalInformation·ModalActions로 채운다
+// 배경·포커스 가두기·스크롤 막기·Esc 닫기를 맡는 모달 틀. 안쪽은 ModalInformation·ModalActionArea로 채운다
 const Modal = (props: ModalProps) => {
   // 서버 렌더링 중에는 document가 없어 body에 그릴 수 없으므로, 브라우저에서만 그린다
   const isClient = useSyncExternalStore(
@@ -38,13 +40,21 @@ const Modal = (props: ModalProps) => {
   return isClient ? createPortal(<ModalContent {...props} />, document.body) : null;
 };
 
-const ModalContent = ({ className, size = 'small', ariaLabel, onClose, children }: ModalProps) => {
+const ModalContent = ({
+  className,
+  size = 'small',
+  maxWidth = 400,
+  role = 'dialog',
+  ariaLabel,
+  onClose,
+  children,
+}: ModalProps) => {
   const boxRef = useRef<HTMLDivElement>(null);
   useFocusTrap(boxRef, onClose);
 
   return (
-    <ModalOverlay role="dialog" aria-modal="true" aria-label={ariaLabel} onDimmerClick={onClose}>
-      <Box ref={boxRef} className={className} tabIndex={-1} $size={size}>
+    <ModalOverlay role={role} aria-modal="true" aria-label={ariaLabel} onDimmerClick={onClose}>
+      <Box ref={boxRef} className={className} tabIndex={-1} $size={size} $maxWidth={maxWidth}>
         {children}
       </Box>
     </ModalOverlay>
@@ -78,7 +88,7 @@ export const ModalDescription = styled.p`
   ${typographyCss(Typography.body2Normal.regular)}
 `;
 
-export const ModalActions = styled.div`
+export const ModalActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -99,13 +109,13 @@ const Information = styled.div<{ $align: 'left' | 'center' }>`
     `}
 `;
 
-const Box = styled.div<{ $size: ModalSize }>`
+const Box = styled.div<{ $size: ModalSize; $maxWidth: number }>`
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-width: 320px;
-  max-width: 400px;
+  min-width: min(320px, 100%);
+  max-width: ${(props) => props.$maxWidth}px;
   border-radius: ${(props) => SIZE_STYLE[props.$size].radius}px;
   overflow: hidden;
   outline: none;
@@ -119,7 +129,7 @@ const Box = styled.div<{ $size: ModalSize }>`
     ${(props) => typographyCss(SIZE_STYLE[props.$size].title)}
   }
 
-  ${ModalActions} {
+  ${ModalActionArea} {
     padding: ${(props) => SIZE_STYLE[props.$size].actionsPadding};
   }
 `;

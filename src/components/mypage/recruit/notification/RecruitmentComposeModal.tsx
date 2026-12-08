@@ -80,11 +80,11 @@ const RecruitmentComposeModal = ({
       onClose={onClose}
       modalRef={modalRef}
       actions={
-        <Actions>
+        <ActionArea>
           {pendingCancelAction ? (
             <ConfirmBox>
               <ConfirmText>정말 취소하시겠습니까?</ConfirmText>
-              <ConfirmActions>
+              <CancelSendConfirmGroup>
                 <ConfirmTextButton type="button" onClick={() => setPendingCancelAction(null)}>
                   아니요
                 </ConfirmTextButton>
@@ -98,7 +98,7 @@ const RecruitmentComposeModal = ({
                 >
                   발송 취소
                 </ConfirmTextButton>
-              </ConfirmActions>
+              </CancelSendConfirmGroup>
             </ConfirmBox>
           ) : (
             mode === 'edit' &&
@@ -113,7 +113,7 @@ const RecruitmentComposeModal = ({
               </CancelSendButton>
             )
           )}
-          <ButtonGroup>
+          <ActionGroup>
             <Button
               variant="outlined"
               color="assistive"
@@ -126,8 +126,8 @@ const RecruitmentComposeModal = ({
             <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={mode === 'edit' && !isDirty}>
               {submitLabel}
             </Button>
-          </ButtonGroup>
-        </Actions>
+          </ActionGroup>
+        </ActionArea>
       }
     >
       <Field>
@@ -241,14 +241,14 @@ const DateRow = styled.div`
   width: 100%;
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   padding: 20px 28px;
 `;
 
-const ButtonGroup = styled.div`
+const ActionGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 24px;
@@ -277,7 +277,7 @@ const ConfirmText = styled.p`
   ${typographyCss(Typography.body1Normal.medium)}
 `;
 
-const ConfirmActions = styled.div`
+const CancelSendConfirmGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 18px;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextSelect from '@common/select/TextSelect';
 import TextButton from '@common/textButton/TextButton';
 import { DepartmentRate } from 'src/apis/recruitmentAdmin';
@@ -71,11 +71,11 @@ const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
               ))}
             </ModalRows>
           </Information>
-          <ModalActions>
+          <ModalActionArea>
             <TextButton color="primary" onClick={() => setIsModalOpen(false)}>
               닫기
             </TextButton>
-          </ModalActions>
+          </ModalActionArea>
         </RankingModal>
       )}
     </Root>

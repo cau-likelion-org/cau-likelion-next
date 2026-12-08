@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
-import Modal, { ModalActions, ModalDescription, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalDescription, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import { media } from '@utils/constant/breakpoint';
 
 export interface ApplyNoticeModalProps {
@@ -28,12 +28,12 @@ const ApplyNoticeModal = ({
       <ModalTitle>{title}</ModalTitle>
       <Description>{description}</Description>
     </Information>
-    <Actions>
+    <ActionArea>
       <Button variant="outlined" color="assistive" onClick={onCancel}>
         {cancelLabel}
       </Button>
       <Button onClick={onConfirm}>{confirmLabel}</Button>
-    </Actions>
+    </ActionArea>
   </Modal>
 );
 
@@ -51,7 +51,7 @@ const Description = styled(ModalDescription)`
   white-space: pre-line;
 `;
 
-const Actions = styled(ModalActions)`
+const ActionArea = styled(ModalActionArea)`
   && {
     gap: 12px;
     padding: 12px 28px 40px;

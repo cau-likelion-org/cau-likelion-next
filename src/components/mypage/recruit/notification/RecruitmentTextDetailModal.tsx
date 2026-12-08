@@ -42,7 +42,7 @@ const RecruitmentTextDetailModal = ({
       ariaLabel="발송 메일 보기"
       onClose={onClose}
       actions={
-        <Actions>
+        <ActionArea>
           {text.status !== 'SENT' && (
             <ActionTextButton type="button" onClick={onEdit}>
               수정
@@ -51,7 +51,7 @@ const RecruitmentTextDetailModal = ({
           <ActionTextButton type="button" $tone="negative" onClick={onClose}>
             닫기
           </ActionTextButton>
-        </Actions>
+        </ActionArea>
       }
     >
       <Field>
@@ -240,7 +240,7 @@ const Divider = styled.span`
   color: ${Label.alternative};
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;

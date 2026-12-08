@@ -62,11 +62,11 @@ const AssignmentSubmissionModal = ({ submission, onClose }: AssignmentSubmission
           )}
         </Information>
 
-        <Actions>
+        <ActionArea>
           <TextButton color="primary" onClick={onClose}>
             닫기
           </TextButton>
-        </Actions>
+        </ActionArea>
       </Modal>
     </ModalOverlay>
   );
@@ -159,7 +159,7 @@ const DownloadLink = styled.a`
   color: ${Label.normal};
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;

@@ -26,14 +26,3 @@ export const WithoutHeading: Story = {
     actions: [{ label: '확인', variant: 'primary', onClick: () => alert('확인') }],
   },
 };
-
-export const NegativeAction: Story = {
-  args: {
-    heading: '계정을 삭제할까요?',
-    body: '삭제된 계정은 복구할 수 없습니다.',
-    actions: [
-      { label: '취소', variant: 'assistive', onClick: () => alert('취소') },
-      { label: '삭제', variant: 'negative', onClick: () => alert('삭제') },
-    ],
-  },
-};

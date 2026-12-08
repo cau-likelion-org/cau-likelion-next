@@ -82,7 +82,7 @@ const TextGroup = styled.div`
   ${media.xs} {
     top: 45.684px;
     transform: translateX(-50%);
-    width: 315px;
+    width: min(315px, 84vw);
   }
 `;
 
@@ -95,8 +95,8 @@ const Title = styled.h2`
   letter-spacing: -1.4664px;
 
   ${media.xs} {
-    font-size: 32px;
-    letter-spacing: -0.9024px;
+    font-size: min(32px, 8.53vw);
+    letter-spacing: -0.0282em;
   }
 `;
 

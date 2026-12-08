@@ -1,10 +1,9 @@
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalDescription, ModalInformation, ModalSize, ModalTitle } from '@common/modal/Modal';
-import { Label, Orange, Status } from '@utils/constant/color';
-import { Typography, typographyCss } from '@utils/constant/typography';
+import Modal, { ModalActionArea, ModalDescription, ModalInformation, ModalSize, ModalTitle } from '@common/modal/Modal';
+import TextButton from '@common/textButton/TextButton';
 
-export type AlertActionVariant = 'primary' | 'assistive' | 'negative';
+export type AlertActionVariant = 'primary' | 'assistive';
 
 export interface AlertAction {
   label: string;
@@ -24,31 +23,30 @@ export interface AlertProps {
   onDimmerClick?: () => void;
 }
 
-const actionColor: Record<AlertActionVariant, string> = {
-  primary: Orange.o500,
-  assistive: Label.alternative,
-  negative: Status.negative,
-};
-
 const Alert = ({ className, size = 'small', align = 'left', heading, body, actions, onDimmerClick }: AlertProps) => (
-  <Modal className={className} size={size} ariaLabel={heading ?? body ?? ''} onClose={onDimmerClick ?? (() => {})}>
+  <Modal
+    className={className}
+    size={size}
+    role="alertdialog"
+    ariaLabel={heading ?? body ?? ''}
+    onClose={onDimmerClick ?? (() => {})}
+  >
     <Information align={align} $size={size}>
       {heading && <Heading>{heading}</Heading>}
       {body && <ModalDescription>{body}</ModalDescription>}
     </Information>
-    <ModalActions>
+    <ModalActionArea>
       {actions.map((action) => (
-        <ActionButton
+        <TextButton
           key={action.label}
-          type="button"
-          color={action.disabled ? Label.disable : actionColor[action.variant ?? 'assistive']}
+          color={action.variant ?? 'assistive'}
           disabled={action.disabled}
           onClick={action.onClick}
         >
           {action.label}
-        </ActionButton>
+        </TextButton>
       ))}
-    </ModalActions>
+    </ModalActionArea>
   </Modal>
 );
 
@@ -62,36 +60,4 @@ const Information = styled(ModalInformation)<{ $size: ModalSize }>`
 
 const Heading = styled(ModalTitle)`
   white-space: pre-line;
-`;
-
-const ActionButton = styled.button<{ color: string }>`
-  position: relative;
-  padding: 4px 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: ${(props) => props.color};
-  ${typographyCss(Typography.body1Normal.bold)}
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -7px;
-    right: -7px;
-    height: 32px;
-    transform: translateY(-50%);
-    border-radius: 6px;
-    background-color: currentColor;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  &:disabled {
-    cursor: default;
-  }
-
-  &:not(:disabled):hover::before {
-    opacity: 0.08;
-  }
 `;

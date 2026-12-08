@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import { Label } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
@@ -25,9 +25,9 @@ const EmailCopyModal = ({ email, onClose, onCopyFailed }: EmailCopyModalProps) =
           {email}
         </EmailButton>
       </Information>
-      <Actions>
+      <ActionArea>
         <TextButton onClick={onClose}>닫기</TextButton>
-      </Actions>
+      </ActionArea>
     </StyledModal>
   );
 };
@@ -87,7 +87,7 @@ const EmailButton = styled.button`
   }
 `;
 
-const Actions = styled(ModalActions)`
+const ActionArea = styled(ModalActionArea)`
   ${media.xs} {
     && {
       padding: 0 28px 20px;

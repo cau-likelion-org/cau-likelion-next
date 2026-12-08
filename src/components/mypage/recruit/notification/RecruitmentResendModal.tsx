@@ -29,14 +29,14 @@ const RecruitmentResendModal = ({
       ariaLabel="실패건 즉시 재발송"
       onClose={onClose}
       actions={
-        <Actions>
+        <ActionArea>
           <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
             취소
           </Button>
           <Button size="large" onClick={onConfirm} loading={isSubmitting} disabled={recipients.length === 0}>
             즉시 발송하기
           </Button>
-        </Actions>
+        </ActionArea>
       }
     >
       <Field>
@@ -113,7 +113,7 @@ const ReadonlyTextarea = styled.p`
   ${typographyCss(Typography.body1Reading.regular)}
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;

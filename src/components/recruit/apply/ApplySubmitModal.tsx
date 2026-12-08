@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -36,14 +36,14 @@ const ApplySubmitModal = ({ isLate, loading, onCancel, onConfirm }: ApplySubmitM
           제출하시겠습니까?
         </Title>
       </Information>
-      <Actions>
+      <ActionArea>
         <TextButton color="assistive" onClick={onCancel}>
           취소
         </TextButton>
         <TextButton loading={loading} onClick={onConfirm}>
           제출하기
         </TextButton>
-      </Actions>
+      </ActionArea>
     </SubmitModal>
   );
 };
@@ -74,7 +74,7 @@ const Title = styled(ModalTitle)`
   }
 `;
 
-const Actions = styled(ModalActions)`
+const ActionArea = styled(ModalActionArea)`
   ${media.xs} {
     && {
       padding: 0 28px 20px;
