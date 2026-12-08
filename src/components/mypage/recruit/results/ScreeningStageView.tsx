@@ -138,9 +138,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const [templatePending, setTemplatePending] = useState<Partial<Record<TemplateKey, string>>>({});
   const [confirm, setConfirm] = useState<{ heading: string; onConfirm: () => void } | null>(null);
   const [notice, setNotice] = useState('');
-  // 저장한 면접 정보를 다시 받아 올 API가 없어, 이번 화면에서 저장한 값을 기억해 둔다
-  const [savedInterviews, setSavedInterviews] = useState<Record<number, InterviewInfo>>({});
-  const interviews = { ...data.interviews, ...savedInterviews };
+  const interviews = data.interviews;
 
   const resultRef = useRef<HTMLElement>(null);
   const interviewRef = useRef<HTMLElement>(null);
@@ -199,10 +197,10 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
       return [...warnings];
     },
     onError: showError,
-    onSuccess: (warnings, infos) => {
-      setSavedInterviews((prev) => ({ ...prev, ...infos }));
+    onSuccess: async (warnings, infos) => {
+      await refresh();
       setInterviewPending((prev) => omitSaved(prev, infos));
-      afterSave('변경사항이 저장되었습니다.');
+      onToast('변경사항이 저장되었습니다.');
       if (warnings.length > 0) setNotice(warnings.join('\n'));
     },
   });

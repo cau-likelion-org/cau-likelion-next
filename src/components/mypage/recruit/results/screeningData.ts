@@ -3,10 +3,12 @@ import {
   ApplicantSubmitStatus,
   ApplicantSummaryResponse,
   ApplicationResult,
+  InterviewInfoResponse,
   ResultPublishResponse,
   ResultStage,
   ResultTemplateType,
   getApplicants,
+  getInterviewInfos,
   getInterviewTimeSetting,
   getResultPublish,
   getResultTemplate,
@@ -46,7 +48,7 @@ export interface InterviewInfo {
   place: string;
 }
 
-// id는 결과 입력 API에 쓰는 지원서 id다. 면접 가능 시간은 받아 올 API가 없어 비어 있다
+// id는 결과 입력 API에 쓰는 지원서 id다. 면접 가능 시간은 서류 합격자만 있다
 export interface ScreeningApplicant {
   id: number;
   name: string;
@@ -74,7 +76,19 @@ export const SCREENING_QUERY_KEY = ['recruitScreening'];
 const toScreeningResult = (result: ApplicationResult | null) =>
   result === 'PASS' || result === 'FAIL' ? result : undefined;
 
-const toScreeningApplicant = (applicant: ApplicantSummaryResponse): ScreeningApplicant[] =>
+const toInterviewSlots = (info?: InterviewInfoResponse) =>
+  info?.interviewTimes.flatMap(({ date, times }) => times.map(({ startTime }) => `${date}T${startTime.slice(0, 5)}`));
+
+const toInterviewInfo = ({ fixedInterviewDate, fixedInterviewSpot }: InterviewInfoResponse): InterviewInfo => ({
+  date: fixedInterviewDate?.slice(0, 10) ?? '',
+  time: fixedInterviewDate?.slice(11, 16) ?? '',
+  place: fixedInterviewSpot ?? '',
+});
+
+const toScreeningApplicant = (
+  applicant: ApplicantSummaryResponse,
+  interviewInfos: Map<number, InterviewInfoResponse>,
+): ScreeningApplicant[] =>
   applicant.applicationId === null
     ? []
     : [
@@ -86,6 +100,7 @@ const toScreeningApplicant = (applicant: ApplicantSummaryResponse): ScreeningApp
           submitStatus: applicant.submitStatus,
           documentResult: toScreeningResult(applicant.documentResult),
           interviewResult: toScreeningResult(applicant.finalResult),
+          interviewSlots: toInterviewSlots(interviewInfos.get(applicant.applicationId)),
         },
       ];
 
@@ -111,23 +126,26 @@ const toStagePublish = (publish: ResultPublishResponse): StagePublish => ({
 });
 
 export const getScreeningData = async (token: AuthTokens): Promise<ScreeningData> => {
-  const [applicants, documentPublish, finalPublish, templates, notice, interviewSetting] = await Promise.all([
-    getApplicants(token),
-    getResultPublish('DOCUMENT', token),
-    getResultPublish('FINAL', token),
-    Promise.all(TEMPLATE_KEYS.map((key) => getResultTemplate(key, token))),
-    getCurrentRoundNotice(),
-    getInterviewTimeSetting(token),
-  ]);
+  const [applicants, interviewInfos, documentPublish, finalPublish, templates, notice, interviewSetting] =
+    await Promise.all([
+      getApplicants(token),
+      getInterviewInfos(token),
+      getResultPublish('DOCUMENT', token),
+      getResultPublish('FINAL', token),
+      Promise.all(TEMPLATE_KEYS.map((key) => getResultTemplate(key, token))),
+      getCurrentRoundNotice(),
+      getInterviewTimeSetting(token),
+    ]);
   const setting = toInterviewPeriod(interviewSetting);
+  const interviewInfoById = new Map(interviewInfos.map((info) => [info.applicationId, info]));
   return {
     applicants: applicants
       .filter(({ submitStatus }) => submitStatus === 'SUBMITTED' || submitStatus === 'LATE_SUBMITTED')
-      .flatMap(toScreeningApplicant),
+      .flatMap((applicant) => toScreeningApplicant(applicant, interviewInfoById)),
     publish: { DOCUMENT: toStagePublish(documentPublish), FINAL: toStagePublish(finalPublish) },
     templates: Object.fromEntries(templates.map(({ type, text }) => [type, text])) as Record<TemplateKey, string>,
     savedTemplates: templates.filter(({ usingDefault }) => !usingDefault).map(({ type }) => type),
-    interviews: {},
+    interviews: Object.fromEntries(interviewInfos.map((info) => [info.applicationId, toInterviewInfo(info)])),
     recruitEndDate: notice?.applyEndAt?.slice(0, 10) ?? '',
     interviewPeriod: setting.startDate ? setting : null,
   };
