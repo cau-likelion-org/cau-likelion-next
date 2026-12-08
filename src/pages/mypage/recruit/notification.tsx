@@ -206,7 +206,7 @@ const MyPageRecruitNotification = () => {
             setIsComposeOpen(false);
             setSelectedIds(new Set());
           }}
-          onSubmit={(form) => composeMutation.mutateAsync(form)}
+          onSubmit={(form) => composeMutation.mutate(form)}
           isSubmitting={composeMutation.isPending}
         />
       )}
@@ -245,7 +245,7 @@ const MyPageRecruitNotification = () => {
             })
           }
           onClose={() => setEditingText(null)}
-          onSubmit={(form) => updateMutation.mutateAsync(form)}
+          onSubmit={(form) => updateMutation.mutate(form)}
           isSubmitting={updateMutation.isPending}
           cancelSend={
             editingText.status === 'SCHEDULED'
