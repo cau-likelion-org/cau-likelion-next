@@ -15,6 +15,7 @@ interface AdminEditLayoutProps {
   isUserProfileError: boolean;
   isEditing: boolean;
   isSaving: boolean;
+  isDirty: boolean;
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
@@ -31,6 +32,7 @@ const AdminEditLayout = ({
   isUserProfileError,
   isEditing,
   isSaving,
+  isDirty,
   onEdit,
   onCancel,
   onSave,
@@ -52,7 +54,7 @@ const AdminEditLayout = ({
               <Button variant="outlined" color="assistive" size="small" onClick={onCancel}>
                 취소
               </Button>
-              <Button size="small" onClick={onSave} loading={isSaving}>
+              <Button size="small" disabled={!isDirty} onClick={onSave} loading={isSaving}>
                 저장
               </Button>
             </>
