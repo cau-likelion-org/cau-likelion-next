@@ -20,6 +20,16 @@ import useStaffOnly from 'src/hooks/useStaffOnly';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 
+const toDraft = (detail: AssignmentDetail): AssignmentDraft => ({
+  assignmentId: detail.id,
+  title: detail.title,
+  detail: detail.detail,
+  endDate: detail.endDate.slice(0, 10),
+  type: detail.type,
+});
+
+const DRAFT_FIELDS = ['title', 'detail', 'endDate', 'type'] as const;
+
 const AssignmentEditPage = () => {
   const tokenState = useTokenStore((state) => state.token);
   const router = useRouter();
@@ -74,7 +84,12 @@ const AssignmentEditPage = () => {
   // 기존 과제는 수정(PUT), 새로 추가한 과제는 생성(POST)
   const saveMutation = useMutation({
     mutationFn: async (drafts: AssignmentDraft[]) => {
-      const edited = drafts.filter((draft) => draft.assignmentId != null);
+      const originals = new Map((details ?? []).map((detail) => [detail.id, toDraft(detail)]));
+      const edited = drafts.filter((draft) => {
+        if (draft.assignmentId == null) return false;
+        const original = originals.get(draft.assignmentId);
+        return !original || DRAFT_FIELDS.some((key) => draft[key] !== original[key]);
+      });
       const added = drafts.filter((draft) => draft.assignmentId == null);
 
       await Promise.all(
@@ -113,13 +128,7 @@ const AssignmentEditPage = () => {
         mode="edit"
         partName={userProfile.partName}
         initialWeek={week}
-        initialDrafts={details.map((detail) => ({
-          assignmentId: detail.id,
-          title: detail.title,
-          detail: detail.detail,
-          endDate: detail.endDate.slice(0, 10),
-          type: detail.type,
-        }))}
+        initialDrafts={details.map(toDraft)}
         submitting={saveMutation.isPending}
         onClose={() =>
           router.push({ pathname: `/mypage/assignment/${week}/status`, query: partId != null ? { partId } : undefined })

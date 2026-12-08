@@ -241,7 +241,7 @@ const AssignmentCreateForm = ({
         <AddCardButton onClick={addDraft} ariaLabel="과제 추가" />
 
         <SubmitRow>
-          <SubmitButton type="button" disabled={submitting} onClick={handleSubmit}>
+          <SubmitButton type="button" disabled={submitting || (isEdit && !isDirty)} onClick={handleSubmit}>
             {isEdit ? '저장하기' : '생성하기'}
           </SubmitButton>
         </SubmitRow>
