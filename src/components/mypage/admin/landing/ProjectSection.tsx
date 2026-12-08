@@ -136,7 +136,7 @@ const ProjectSection = ({
 
 export default ProjectSection;
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -149,7 +149,7 @@ const TitleRow = styled.div`
   gap: 12px;
 `;
 
-const Title = styled.p`
+const Title = styled.h3`
   flex-shrink: 0;
   margin: 0;
   color: ${Label.normal};

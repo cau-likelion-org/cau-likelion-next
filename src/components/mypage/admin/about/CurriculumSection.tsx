@@ -138,14 +138,14 @@ const EmptyText = styled.p`
   ${typographyCss(Typography.body1Normal.medium)}
 `;
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
 `;
 
-const Title = styled.p`
+const Title = styled.h3`
   margin: 0;
   color: ${Black.b900};
   ${typographyCss(Typography.title3.bold)}

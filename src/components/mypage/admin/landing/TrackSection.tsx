@@ -162,14 +162,14 @@ const TrackSection = ({
 
 export default TrackSection;
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
 `;
 
-const Title = styled.p`
+const Title = styled.h3`
   margin: 0;
   color: ${Label.normal};
   ${typographyCss(Typography.heading2.bold)}
