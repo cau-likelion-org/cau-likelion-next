@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalDescription, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalDescription, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -46,14 +46,14 @@ const ReasonModal = ({
           }}
         />
       </Information>
-      <ModalActions>
+      <ModalActionArea>
         <TextButton color="assistive" onClick={onClose}>
           {cancelLabel}
         </TextButton>
         <TextButton disabled={!canConfirm} onClick={() => onConfirm(reason.trim())}>
           {confirmLabel}
         </TextButton>
-      </ModalActions>
+      </ModalActionArea>
     </Modal>
   );
 };

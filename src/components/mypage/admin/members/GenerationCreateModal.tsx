@@ -73,19 +73,17 @@ const GenerationCreateModal = ({ onClose, onSubmit, isSubmitting = false }: Gene
           )}
         </FieldColumn>
       </Information>
-      <Actions>
-        <WarningText>
-          생성한 파트는 <EmphasisSpan>생성 후 수정할 수 없습니다.</EmphasisSpan>
-        </WarningText>
-        <ActionRow>
-          <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
-            취소
-          </Button>
-          <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={isInvalid}>
-            생성하기
-          </Button>
-        </ActionRow>
-      </Actions>
+      <WarningText>
+        생성한 파트는 <EmphasisSpan>생성 후 수정할 수 없습니다.</EmphasisSpan>
+      </WarningText>
+      <ActionArea>
+        <Button variant="outlined" color="assistive" size="large" onClick={onClose} disabled={isSubmitting}>
+          취소
+        </Button>
+        <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={isInvalid}>
+          생성하기
+        </Button>
+      </ActionArea>
     </CreateModal>
   );
 };
@@ -138,17 +136,9 @@ const Required = styled.span`
   ${typographyCss(Typography.label1Normal.medium)}
 `;
 
-const Actions = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 0 28px 28px;
-`;
-
 const WarningText = styled.p`
   margin: 0;
+  padding: 0 28px;
   text-align: center;
   color: ${State.error};
   ${typographyCss(Typography.label2.regular)}
@@ -159,11 +149,11 @@ const EmphasisSpan = styled.span`
   text-decoration: underline;
 `;
 
-const ActionRow = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
   width: 100%;
-  padding: 12px 0;
+  padding: 20px 28px 40px;
 `;

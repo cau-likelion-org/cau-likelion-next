@@ -27,7 +27,7 @@ export interface ModalProps {
 
 const subscribeNothing = () => () => {};
 
-// 배경·포커스 가두기·스크롤 막기·Esc 닫기를 맡는 모달 틀. 안쪽은 ModalInformation·ModalActions로 채운다
+// 배경·포커스 가두기·스크롤 막기·Esc 닫기를 맡는 모달 틀. 안쪽은 ModalInformation·ModalActionArea로 채운다
 const Modal = (props: ModalProps) => {
   // 서버 렌더링 중에는 document가 없어 body에 그릴 수 없으므로, 브라우저에서만 그린다
   const isClient = useSyncExternalStore(
@@ -88,7 +88,7 @@ export const ModalDescription = styled.p`
   ${typographyCss(Typography.body2Normal.regular)}
 `;
 
-export const ModalActions = styled.div`
+export const ModalActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -129,7 +129,7 @@ const Box = styled.div<{ $size: ModalSize; $maxWidth: number }>`
     ${(props) => typographyCss(SIZE_STYLE[props.$size].title)}
   }
 
-  ${ModalActions} {
+  ${ModalActionArea} {
     padding: ${(props) => SIZE_STYLE[props.$size].actionsPadding};
   }
 `;

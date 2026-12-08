@@ -101,14 +101,14 @@ const AssignmentDeadlineModal = ({
           </Field>
         </Information>
 
-        <Actions>
+        <ActionArea>
           <Button variant="outlined" color="assistive" size="large" onClick={onClose}>
             취소
           </Button>
           <Button size="large" disabled={!canSubmit} onClick={() => onSubmit(assignmentId, memberIds, deadline)}>
             변경하기
           </Button>
-        </Actions>
+        </ActionArea>
       </Modal>
     </ModalOverlay>
   );
@@ -185,7 +185,7 @@ const MemberRadio = styled(Radio)`
   padding: 6px;
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;

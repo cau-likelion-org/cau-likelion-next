@@ -405,19 +405,19 @@ const PostUploadModal = ({
             </Row>
           </Information>
         </ModalScrollArea>
-        <Actions $mode={mode}>
+        <ActionArea $mode={mode}>
           {mode === 'edit' &&
             (isConfirmingDelete ? (
               <DeleteConfirm>
                 <DeleteConfirmText>정말 삭제하시겠습니까?</DeleteConfirmText>
-                <DeleteConfirmActions>
+                <DeleteConfirmGroup>
                   <TextButton size="small" color="assistive" onClick={() => setIsConfirmingDelete(false)}>
                     아니요
                   </TextButton>
                   <TextButton size="small" color="primary" onClick={handleConfirmDelete} disabled={isSubmitting}>
                     삭제
                   </TextButton>
-                </DeleteConfirmActions>
+                </DeleteConfirmGroup>
               </DeleteConfirm>
             ) : (
               <Button variant="solid" color="assistive" size="large" onClick={() => setIsConfirmingDelete(true)}>
@@ -439,7 +439,7 @@ const PostUploadModal = ({
               {mode === 'edit' ? '저장하기' : '등록하기'}
             </Button>
           </ActionGroup>
-        </Actions>
+        </ActionArea>
       </Modal>
       <ToastWrapper>
         <Toast key={toastKey} {...toastProps} />
@@ -558,7 +558,7 @@ const RadioItem = styled.div`
   min-width: 0;
 `;
 
-const Actions = styled.div<{ $mode: 'create' | 'edit' }>`
+const ActionArea = styled.div<{ $mode: 'create' | 'edit' }>`
   width: 100%;
   padding: 0 28px 20px;
   display: flex;
@@ -587,7 +587,7 @@ const DeleteConfirmText = styled.p`
   margin: 0;
 `;
 
-const DeleteConfirmActions = styled.div`
+const DeleteConfirmGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 18px;

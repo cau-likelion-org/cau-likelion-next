@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import { Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -36,14 +36,14 @@ const ApplyConfirmModal = ({ name, phone, email, loading, onCancel, onConfirm }:
           ))}
         </InfoBox>
       </Information>
-      <Actions>
+      <ActionArea>
         <TextButton color="assistive" onClick={onCancel}>
           취소
         </TextButton>
         <TextButton loading={loading} onClick={onConfirm}>
           확인
         </TextButton>
-      </Actions>
+      </ActionArea>
     </Modal>
   );
 };
@@ -94,7 +94,7 @@ const InfoValue = styled.dd`
   ${typographyCss(Typography.body1Normal.medium)}
 `;
 
-const Actions = styled(ModalActions)`
+const ActionArea = styled(ModalActionArea)`
   && {
     padding: 0 20px 12px;
   }

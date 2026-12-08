@@ -110,24 +110,22 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
           </Button>
         </Promo>
       </Information>
-      <Actions>
-        <Consent>이메일을 통한 모집 알림 수신에 동의합니다. (필수)</Consent>
-        <ActionRow>
-          <Button variant="outlined" color="assistive" size="large" onClick={onClose}>
-            취소
-          </Button>
-          <Button
-            variant="solid"
-            color="primary"
-            size="large"
-            disabled={!isValid}
-            loading={subscribeMutation.isPending}
-            onClick={handleSubmit}
-          >
-            알림 신청하기
-          </Button>
-        </ActionRow>
-      </Actions>
+      <Consent>이메일을 통한 모집 알림 수신에 동의합니다. (필수)</Consent>
+      <ActionArea>
+        <Button variant="outlined" color="assistive" size="large" onClick={onClose}>
+          취소
+        </Button>
+        <Button
+          variant="solid"
+          color="primary"
+          size="large"
+          disabled={!isValid}
+          loading={subscribeMutation.isPending}
+          onClick={handleSubmit}
+        >
+          알림 신청하기
+        </Button>
+      </ActionArea>
     </NotifyModal>
   );
 };
@@ -178,26 +176,18 @@ const DepartmentSelect = styled(ListboxSelect)`
   }
 `;
 
-const Actions = styled.div`
-  width: 100%;
-  padding: 0 28px 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-`;
-
 const Consent = styled.p`
   ${typographyCss(Typography.label2.regular)}
   color: ${Label.alternative};
   text-align: center;
   word-break: keep-all;
   margin: 0;
+  padding: 0 28px;
 `;
 
-const ActionRow = styled.div`
+const ActionArea = styled.div`
   width: 100%;
-  padding: 12px 0;
+  padding: 20px 28px 40px;
   display: flex;
   justify-content: flex-end;
   gap: 12px;

@@ -80,7 +80,7 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
           )}
         </ModalScrollArea>
         {!isError && project && (
-          <Actions>
+          <ActionArea>
             {userProfile && isAdminRole(userProfile.role) && (
               <EditButton type="button" onClick={() => router.push(`/project/edit/${projectId}`)}>
                 수정
@@ -89,7 +89,7 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
             <CloseButton type="button" onClick={onClose}>
               닫기
             </CloseButton>
-          </Actions>
+          </ActionArea>
         )}
       </ModalOuter>
     </Overlay>
@@ -211,7 +211,7 @@ const PanelRow = styled.div`
   }
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   display: flex;
   justify-content: flex-end;
   gap: 24px;

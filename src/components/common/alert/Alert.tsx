@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalDescription, ModalInformation, ModalSize, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalDescription, ModalInformation, ModalSize, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 
 export type AlertActionVariant = 'primary' | 'assistive';
@@ -35,7 +35,7 @@ const Alert = ({ className, size = 'small', align = 'left', heading, body, actio
       {heading && <Heading>{heading}</Heading>}
       {body && <ModalDescription>{body}</ModalDescription>}
     </Information>
-    <ModalActions>
+    <ModalActionArea>
       {actions.map((action) => (
         <TextButton
           key={action.label}
@@ -46,7 +46,7 @@ const Alert = ({ className, size = 'small', align = 'left', heading, body, actio
           {action.label}
         </TextButton>
       ))}
-    </ModalActions>
+    </ModalActionArea>
   </Modal>
 );
 

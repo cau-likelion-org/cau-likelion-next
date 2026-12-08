@@ -78,7 +78,7 @@ const PostDetailModal = ({
             )}
           </Information>
         </ModalScrollArea>
-        <Actions>
+        <ActionArea>
           {onEdit && (
             <EditButton color="assistive" onClick={onEdit}>
               수정
@@ -87,7 +87,7 @@ const PostDetailModal = ({
           <TextButton color="primary" onClick={onClose}>
             닫기
           </TextButton>
-        </Actions>
+        </ActionArea>
       </Modal>
     </Overlay>
   );
@@ -205,7 +205,7 @@ const DateRangeDivider = styled(IcLineHorizontal)`
   color: ${Label.assistive};
 `;
 
-const Actions = styled.div`
+const ActionArea = styled.div`
   width: 100%;
   padding: 0 28px 20px;
   display: flex;

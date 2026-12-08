@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal/Modal';
+import Modal, { ModalActionArea, ModalInformation, ModalTitle } from '@common/modal/Modal';
 import TextButton from '@common/textButton/TextButton';
 import Tooltip from '@common/tooltip/Tooltip';
 import useOutsideClick from 'src/hooks/useOutsideClick';
@@ -43,9 +43,9 @@ const PortalExampleLink = () => {
               <ModalExampleImage>포탈화면</ModalExampleImage>
             </ModalBody>
           </ModalInformation>
-          <ModalActions>
+          <ModalActionArea>
             <TextButton onClick={close}>닫기</TextButton>
-          </ModalActions>
+          </ModalActionArea>
         </Modal>
       )}
     </div>
