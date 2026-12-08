@@ -29,8 +29,8 @@ const MY_PAGE_MENU = [
   { title: '과제관리', routing: '/mypage/assignment' },
 ];
 
-const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: () => void }) => {
-  useScrollLock(isModalOn);
+const MobileNavMenu = ({ isOpen, onClose }: { isOpen: boolean; onClose?: () => void }) => {
+  useScrollLock(isOpen);
 
   const router = useRouter();
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
@@ -53,7 +53,7 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
   };
 
   return (
-    <Wrapper $open={isModalOn} aria-hidden={!isModalOn}>
+    <Wrapper $open={isOpen} aria-hidden={!isOpen}>
       <Inner $isLogin={isLogin}>
         {isLogin ? (
           <>
@@ -117,7 +117,7 @@ const MobileNavModal = ({ isModalOn, onClose }: { isModalOn: boolean; onClose?: 
   );
 };
 
-export default MobileNavModal;
+export default MobileNavMenu;
 
 const Wrapper = styled.div<{ $open: boolean }>`
   position: fixed;
