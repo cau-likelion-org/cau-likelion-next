@@ -11,6 +11,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { RecruitInfo, RecruitPhase } from '@utils/recruitNotice';
 
 import RecruitBanner from './RecruitBanner';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
 
 interface PhaseBadge {
   stage: string;
@@ -31,6 +32,17 @@ const PHASE_BADGES: Record<RecruitPhase, PhaseBadge> = {
 export interface RecruitHeroSectionProps {
   recruit: RecruitInfo;
 }
+
+const breakBeforeTildeOnMobile = (text: string) => {
+  const [start, end] = text.split(' ~ ');
+  if (end === undefined) return text;
+  return (
+    <>
+      {start}
+      <MobileBreak /> ~ {end}
+    </>
+  );
+};
 
 const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
   const router = useRouter();
@@ -90,7 +102,7 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
             </BadgeRow>
             <TitleGroup>
               <Title>{recruit.title}</Title>
-              <ApplyPeriod>{recruit.applyPeriod}</ApplyPeriod>
+              <ApplyPeriod>{breakBeforeTildeOnMobile(recruit.applyPeriod)}</ApplyPeriod>
             </TitleGroup>
             {actions}
           </Summary>
@@ -100,7 +112,7 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
               {recruit.schedules.map(({ label, period }) => (
                 <ScheduleRow key={label}>
                   <ScheduleLabel>{label}</ScheduleLabel>
-                  <SchedulePeriod>{period}</SchedulePeriod>
+                  <SchedulePeriod>{breakBeforeTildeOnMobile(period)}</SchedulePeriod>
                 </ScheduleRow>
               ))}
             </ScheduleCard>
