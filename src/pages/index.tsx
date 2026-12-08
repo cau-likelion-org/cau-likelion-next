@@ -2,7 +2,7 @@ import styled from 'styled-components';
 import { ReactElement } from 'react';
 import dynamic from 'next/dynamic';
 import MainSection from '@home/main/MainSection';
-import IntroduceSection from '@home/introduction/IntroduceSection';
+import IntroduceSection from '@home/introduce/IntroduceSection';
 import TrackSection from '@home/track/TrackSection';
 import ActivitySection from '@home/activity/ActivitySection';
 import FaqSection from '@home/faq/FaqSection';
