@@ -48,7 +48,7 @@ const PostDetailModal = ({
           </MobileHeader>
           <Information>
             <ImageGroup>
-              <ImageCarousel key={imageUrls.join(',')} images={imageUrls} />
+              <ImageCarousel key={imageUrls.join(',')} images={imageUrls} title={title} />
             </ImageGroup>
 
             <TextGroup>

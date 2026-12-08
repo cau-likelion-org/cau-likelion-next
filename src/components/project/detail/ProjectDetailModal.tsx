@@ -57,7 +57,7 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
             </LoadingArea>
           ) : (
             <Contents>
-              <ImageCarousel images={getSortedProjectImages(project.images)} />
+              <ImageCarousel images={getSortedProjectImages(project.images)} title={project.title} />
               <TextBlock>
                 <Title id={titleId}>{project.title}</Title>
                 {project.tagline && <Description>{project.tagline}</Description>}
