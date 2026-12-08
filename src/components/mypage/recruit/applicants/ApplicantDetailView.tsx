@@ -56,7 +56,10 @@ interface ApplicantFile {
   url: string;
 }
 
-const toApplicantFile = (url: string): ApplicantFile => ({ name: getFileNameFromUrl(url), url });
+const toApplicantFile = (url: string, fileName: string | null): ApplicantFile => ({
+  name: fileName ?? getFileNameFromUrl(url),
+  url,
+});
 
 const toOptionLabel = (options: FormOptionItem[] | undefined, value: string) =>
   options?.find((option) => option.value === value)?.label ?? value;
@@ -236,7 +239,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
   });
 
   const answers = detail?.answers ?? [];
-  const portalCapture = detail?.capInfo ? toApplicantFile(detail.capInfo) : undefined;
+  const portalCapture = detail?.capInfo ? toApplicantFile(detail.capInfo, detail.capInfoFileName) : undefined;
   const formOptions = formOptionsQuery.data;
 
   return (
@@ -379,7 +382,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
                 }
 
                 if (answer.type === 'FILE') {
-                  const file = answer.answer ? toApplicantFile(answer.answer) : undefined;
+                  const file = answer.answer ? toApplicantFile(answer.answer, answer.fileName) : undefined;
                   return (
                     <AnswerField
                       key={answer.questionId}

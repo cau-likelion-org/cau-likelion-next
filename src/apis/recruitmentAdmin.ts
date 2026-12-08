@@ -133,6 +133,7 @@ export interface ApplicantAnswerResponse {
   detail: string | null;
   required: boolean;
   answer: string | null;
+  fileName: string | null;
   selectedOptions: { id: number; label: string }[];
 }
 
@@ -152,6 +153,7 @@ export interface ApplicantDetailResponse {
   roundPartId: number;
   part: string;
   capInfo: string | null;
+  capInfoFileName: string | null;
   interviewTimes: InterviewTimesByDate[];
   answers: ApplicantAnswerResponse[];
 }
