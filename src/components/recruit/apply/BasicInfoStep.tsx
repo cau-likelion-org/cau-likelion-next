@@ -24,7 +24,7 @@ import {
 } from 'src/apis/recruitment';
 import { ApplyBasicDraft } from '@utils/applyDraft';
 import { toInterviewSchedule } from '@utils/interviewTimes';
-import { isUnfilled } from '@utils/validation';
+import { formatPhoneNumber, isUnfilled } from '@utils/validation';
 import { Label } from '@utils/constant/color';
 
 import ApplyFieldHeading from './ApplyFieldHeading';
@@ -239,7 +239,7 @@ const BasicInfoForm = ({
       <Fields>
         <ProfileGroup>
           <ProfileField heading="이름" value={applicant.name} disabled />
-          <ProfileField heading="전화번호" value={applicant.phone} disabled />
+          <ProfileField heading="전화번호" value={formatPhoneNumber(applicant.phone)} disabled />
           <ProfileField
             heading="이메일"
             value={applicant.email}
