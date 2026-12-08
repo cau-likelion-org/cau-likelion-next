@@ -276,6 +276,19 @@ export const saveScreeningResults = (
   return getAuthAxios(token).patch(`/api/recruitment/results/${RESULT_STAGE_PATH[stage]}`, request);
 };
 
+export interface InterviewInfoResponse {
+  applicationId: number;
+  interviewTimes: InterviewTimesByDate[];
+  fixedInterviewDate: string | null;
+  fixedInterviewSpot: string | null;
+}
+
+export const getInterviewInfos = (token: AuthTokens) => {
+  return getAuthAxios(token)
+    .get<InterviewInfoResponse[]>('/api/recruitment/results/interview')
+    .then((res) => res.data);
+};
+
 export interface InterviewScheduleWarning {
   type: 'OUT_OF_AVAILABLE_TIME' | 'DUPLICATE_SCHEDULE';
   message: string;

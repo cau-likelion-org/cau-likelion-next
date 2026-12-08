@@ -122,7 +122,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
                           {applicant.part}
                         </BodyCell>
                         <SlotCell role="cell" tabIndex={0}>
-                          {applicant.interviewSlots && period
+                          {applicant.interviewSlots?.length && period
                             ? formatInterviewSlots(applicant.interviewSlots, period.unitMinutes)
                             : '-'}
                         </SlotCell>
