@@ -11,31 +11,26 @@ const RoadmapSection = ({
   onSelectFile,
   onClear,
   disabled = false,
-  isUploading = false,
 }: {
   imageUrl: string;
   fileName: string;
   onSelectFile: (file: File) => void;
   onClear: () => void;
   disabled?: boolean;
-  isUploading?: boolean;
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const isInteractive = !disabled && !isUploading;
 
   return (
     <Section>
       <Title>활동 로드맵 관리</Title>
       <FieldWrapper>
         <Heading>이미지 첨부</Heading>
-        <InputWrapper onClick={() => isInteractive && inputRef.current?.click()} $clickable={isInteractive}>
+        <InputWrapper onClick={() => !disabled && inputRef.current?.click()} $clickable={!disabled}>
           <IconSlot>
             <IcImage width={22} height={22} />
           </IconSlot>
-          <FileName $empty={!imageUrl}>
-            {isUploading ? '업로드 중...' : imageUrl ? fileName : '이미지 파일을 선택해 주세요.'}
-          </FileName>
-          {imageUrl && !disabled && !isUploading && (
+          <FileName $empty={!imageUrl}>{imageUrl ? fileName : '이미지 파일을 선택해 주세요.'}</FileName>
+          {imageUrl && !disabled && (
             <ClearButton
               type="button"
               onClick={(event) => {

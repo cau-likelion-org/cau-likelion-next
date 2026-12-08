@@ -155,7 +155,7 @@ const MyPageAdminLanding = () => {
     () => (activities ?? []).map(activityToLocal),
     isEditing,
   );
-  const [uploadingActivityIds, setUploadingActivityIds] = useState<string[]>([]);
+  const pendingImagesRef = useRef(new Map<string, File>());
   const [projectItems, setProjectItems, projectDraft] = useServerDraft<FeaturedProject[]>(
     [projects],
     () => (projects ?? []).map(projectToLocal),
@@ -202,6 +202,14 @@ const MyPageAdminLanding = () => {
     if (!validate(hasError)) return;
     setIsSaving(true);
     try {
+      const uploadedActivityItems = await Promise.all(
+        activityItems.map(async (item) => {
+          const file = pendingImagesRef.current.get(item.imageName);
+          if (!file) return item;
+          const { url } = await uploadFile(tokenState, 'ACTIVITY', file);
+          return { ...item, imageName: url };
+        }),
+      );
       await Promise.all([
         JSON.stringify(introduceMetrics) !== JSON.stringify(introduceDraft.getSaved()) &&
           updateIntroduce(tokenState, introduceToRequest(introduceMetrics)),
@@ -215,7 +223,7 @@ const MyPageAdminLanding = () => {
           remove: (id) => deleteTrack(tokenState, id),
         }),
         syncListSection({
-          currentItems: activityItems,
+          currentItems: uploadedActivityItems,
           originalItems: activities ?? [],
           toLocal: activityToLocal,
           toRequest: activityToRequest,
@@ -254,18 +262,12 @@ const MyPageAdminLanding = () => {
     }
   };
 
-  const handleActivityImageSelect = async (id: string, file: File) => {
-    setUploadingActivityIds((prev) => [...prev, id]);
-    try {
-      const { url } = await uploadFile(tokenState, 'ACTIVITY', file);
-      setActivityItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, imageName: url, imageFileName: file.name } : item)),
-      );
-    } catch {
-      showToast('negative', '이미지 업로드 중 오류가 발생했습니다.');
-    } finally {
-      setUploadingActivityIds((prev) => prev.filter((itemId) => itemId !== id));
-    }
+  const handleActivityImageSelect = (id: string, file: File) => {
+    const localUrl = URL.createObjectURL(file);
+    pendingImagesRef.current.set(localUrl, file);
+    setActivityItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, imageName: localUrl, imageFileName: file.name } : item)),
+    );
   };
 
   return (
@@ -297,8 +299,7 @@ const MyPageAdminLanding = () => {
           onChange={setActivityItems}
           showErrors={showErrors}
           disabled={!isEditing}
-          uploadingIds={uploadingActivityIds}
-          onUploadImage={handleActivityImageSelect}
+          onSelectImage={handleActivityImageSelect}
         />
         <ProjectSection
           projects={projectItems}
