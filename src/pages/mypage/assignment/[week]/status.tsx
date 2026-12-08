@@ -57,7 +57,11 @@ const MyPageAssignmentDetail = () => {
   const isOtherPart = partId != null && !!userProfile && partId !== userProfile.partId;
 
   // 해당 주차의 과제 목록 (탭/카드용)
-  const { data: staffWeekGroups } = useQuery<AssignmentWeekGroup[]>({
+  const {
+    data: staffWeekGroups,
+    isLoading: isWeekGroupsLoading,
+    isError: isWeekGroupsError,
+  } = useQuery<AssignmentWeekGroup[]>({
     ...managedAssignmentsQuery(tokenState, partId),
     enabled: isStaff,
   });
@@ -67,7 +71,11 @@ const MyPageAssignmentDetail = () => {
   const activeAssignmentId = activeId ?? assignments[0]?.assignmentId ?? null;
   const activeAssignment = assignments.find((assignment) => assignment.assignmentId === activeAssignmentId);
 
-  const { data: submissionHistory } = useQuery<AssignmentSubmissionHistory>({
+  const {
+    data: submissionHistory,
+    isLoading: isSubmissionsLoading,
+    isError: isSubmissionsError,
+  } = useQuery<AssignmentSubmissionHistory>({
     queryKey: [...ASSIGNMENT_SUBMISSIONS_QUERY_KEY, activeAssignmentId],
     queryFn: () => getAssignmentSubmissions(tokenState, activeAssignmentId as number),
     enabled: isStaff && activeAssignmentId != null,
@@ -211,6 +219,8 @@ const MyPageAssignmentDetail = () => {
 
       <AssignmentSubmissionTable
         members={members}
+        isLoading={isWeekGroupsLoading || isSubmissionsLoading}
+        isError={isWeekGroupsError || isSubmissionsError}
         assignmentEndDate={submissionHistory?.endDate ?? activeAssignment?.endDate}
         onApprove={handleApprove}
         onReject={handleReject}

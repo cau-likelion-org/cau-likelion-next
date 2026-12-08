@@ -1,7 +1,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { BackgroundWhite, Label, Orange } from '@utils/constant/color';
+import EmptyState from '@common/emptyState/EmptyState';
+import { BackgroundWhite, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { captureError } from 'src/lib/errorReporter';
 
@@ -36,8 +37,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
     return (
       <Wrapper>
-        <Title>화면을 불러오지 못했어요</Title>
-        <Description>잠시 후 다시 시도해주세요.</Description>
+        <ErrorState variant="error" message="화면을 불러오지 못했어요." />
         <ReloadButton type="button" onClick={this.handleReload}>
           새로고침
         </ReloadButton>
@@ -59,14 +59,13 @@ const Wrapper = styled.div`
   background-color: ${BackgroundWhite.primary};
 `;
 
-const Title = styled.h2`
-  ${typographyCss(Typography.heading2.bold)}
-  color: ${Label.normal};
-`;
+const ErrorState = styled(EmptyState)`
+  min-height: auto;
+  padding: 0;
 
-const Description = styled.p`
-  ${typographyCss(Typography.body1Normal.regular)}
-  color: ${Label.alternative};
+  @media (max-width: 600px) {
+    padding: 0;
+  }
 `;
 
 const ReloadButton = styled.button`
