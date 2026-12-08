@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /mypage
+Disallow: /login
+Disallow: /signup
+Disallow: /recruit/apply
+Disallow: /recruit/history
+Disallow: /recruit/result
+Disallow: /recruit/reset-password
+Disallow: /project/upload
+Disallow: /project/edit
+
+Sitemap: https://cau-likelion.org/sitemap.xml
