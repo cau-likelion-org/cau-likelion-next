@@ -481,7 +481,7 @@ const TitleRow = styled.div`
   gap: 20px;
 `;
 
-const PageTitle = styled.h1`
+const PageTitle = styled.h2`
   margin: 0;
   color: ${Black.b900};
   ${typographyCss(Typography.display3.bold)}
@@ -507,7 +507,7 @@ const SectionHeader = styled.div`
   justify-content: space-between;
 `;
 
-const SectionTitle = styled.h2`
+const SectionTitle = styled.h3`
   margin: 0;
   color: ${Label.normal};
   ${typographyCss(Typography.title2.bold)}

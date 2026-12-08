@@ -32,7 +32,7 @@ const Wrapper = styled.div<{ $align: 'left' | 'center' }>`
   padding-top: 80px;
 `;
 
-const Title = styled.p`
+const Title = styled.h1`
   margin: 0;
   width: 100%;
   color: ${Orange.o500};
