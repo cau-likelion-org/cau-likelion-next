@@ -58,6 +58,10 @@ const RecruitmentComposeModal = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(modalRef);
 
+  const snapshot = JSON.stringify({ title, content, date, time, recipientIds: recipients.map(({ id }) => id) });
+  const [initialSnapshot] = useState(snapshot);
+  const isDirty = snapshot !== initialSnapshot;
+
   const isScheduleInvalid = !date || !time;
   const isInvalid = recipients.length === 0 || isUnfilled(title) || isUnfilled(content) || isScheduleInvalid;
 
@@ -119,7 +123,7 @@ const RecruitmentComposeModal = ({
             >
               닫기
             </Button>
-            <Button size="large" onClick={handleSubmit} loading={isSubmitting}>
+            <Button size="large" onClick={handleSubmit} loading={isSubmitting} disabled={mode === 'edit' && !isDirty}>
               {submitLabel}
             </Button>
           </ButtonGroup>

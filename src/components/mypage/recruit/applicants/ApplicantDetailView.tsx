@@ -109,12 +109,12 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
   const [duplicatedEmail, setDuplicatedEmail] = useState<string | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { showToast, toastProps } = useToast();
-  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
+  const isDirty =
     isEditing &&
-      (contact.name !== savedContact.name ||
-        contact.phone !== savedContact.phone ||
-        contact.email !== savedContact.email),
-  );
+    (contact.name !== savedContact.name ||
+      contact.phone !== savedContact.phone ||
+      contact.email !== savedContact.email);
+  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const formOptionsQuery = useQuery({
     queryKey: APPLY_FORM_OPTIONS_QUERY_KEY,
@@ -271,7 +271,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
                   >
                     취소
                   </Button>
-                  <Button size="small" loading={updateMutation.isPending} onClick={saveContact}>
+                  <Button size="small" disabled={!isDirty} loading={updateMutation.isPending} onClick={saveContact}>
                     저장
                   </Button>
                 </>

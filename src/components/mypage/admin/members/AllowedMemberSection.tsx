@@ -89,12 +89,16 @@ const AllowedMemberSection = ({
       isUnfilled(item.name) || isUnfilled(item.email) || isEmailFormatInvalid(item.email) || isEmailDuplicate(item),
   );
 
+  const toRequestItems = (list: Pick<LocalAllowedItem, 'id' | 'name' | 'email'>[]) =>
+    list.map(({ id, name, email }) => ({ id, name, email }));
+  const isDirty = JSON.stringify(toRequestItems(draft)) !== JSON.stringify(toRequestItems(items));
+
   const handleSave = async () => {
     if (isDraftInvalid) return;
     setConflictKeys(new Set());
     setSaveError('');
     try {
-      await onSave(draft.map(({ id, name, email }) => ({ id, name, email })));
+      await onSave(toRequestItems(draft));
       setIsEditing(false);
     } catch (error) {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
@@ -135,7 +139,7 @@ const AllowedMemberSection = ({
                 <Button color="assistive" size="small" onClick={cancelEdit} disabled={isSaving}>
                   취소
                 </Button>
-                <Button size="small" onClick={handleSave} loading={isSaving} disabled={isDraftInvalid}>
+                <Button size="small" onClick={handleSave} loading={isSaving} disabled={isDraftInvalid || !isDirty}>
                   저장
                 </Button>
               </ButtonGroup>
