@@ -37,9 +37,7 @@ import { Black } from '@utils/constant/color';
 const AssignmentDeadlineModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentDeadlineModal'), {
   ssr: false,
 });
-const AssignmentRejectModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentRejectModal'), {
-  ssr: false,
-});
+const ReasonModal = dynamic(() => import('@common/reasonModal/ReasonModal'), { ssr: false });
 const AssignmentSubmissionModal = dynamic(() => import('@mypage/assignment/week/status/AssignmentSubmissionModal'), {
   ssr: false,
 });
@@ -246,7 +244,16 @@ const MyPageAssignmentDetail = () => {
         <Toast {...toastProps} />
       </ToastWrapper>
 
-      {rejectTarget != null && <AssignmentRejectModal onClose={() => setRejectTarget(null)} onSubmit={confirmReject} />}
+      {rejectTarget != null && (
+        <ReasonModal
+          title="과제 반려 사유"
+          description="사유를 적어주어야 과제를 반려 처리할 수 있어요."
+          cancelLabel="취소"
+          confirmLabel="반려 처리"
+          onClose={() => setRejectTarget(null)}
+          onConfirm={confirmReject}
+        />
+      )}
     </Page>
   );
 };

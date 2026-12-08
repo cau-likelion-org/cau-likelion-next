@@ -18,7 +18,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
 // 결석 사유 입력 버튼을 눌렀을 때만 렌더되므로, 첫 로드 번들 대신 여는 시점에 받는다
-const AttendanceReasonModal = dynamic(() => import('./AttendanceReasonModal'), { ssr: false });
+const ReasonModal = dynamic(() => import('@common/reasonModal/ReasonModal'), { ssr: false });
 
 const STATUS_LABEL: Record<AttendanceStatus, string> = {
   BEFORE: '출석 전',
@@ -296,10 +296,15 @@ const PartAttendanceTable = ({
       )}
 
       {reasonTarget && (
-        <AttendanceReasonModal
+        <ReasonModal
+          title="출석 수정사유"
+          description="사유를 적어주어야 출석을 수정할 수 있어요."
+          cancelLabel="닫기"
+          confirmLabel="저장"
+          singleLine
           initialReason={edits.get(reasonTarget.record.detailAttendanceId)?.reason ?? reasonTarget.record.reason ?? ''}
           onClose={() => setReasonTarget(null)}
-          onSave={commitReason}
+          onConfirm={commitReason}
         />
       )}
     </Wrapper>
