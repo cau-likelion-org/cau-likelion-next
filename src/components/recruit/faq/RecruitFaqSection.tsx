@@ -1,27 +1,27 @@
 import styled from 'styled-components';
 
-import FAQAccordion from '@common/faqAccordion/FAQAccordion';
+import FaqAccordion from '@common/faqAccordion/FaqAccordion';
 import { Black } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { RecruitFaq } from '@utils/recruitNotice';
 
-export interface RecruitFAQSectionProps {
+export interface RecruitFaqSectionProps {
   faqs: RecruitFaq[];
 }
 
-const RecruitFAQSection = ({ faqs }: RecruitFAQSectionProps) => {
+const RecruitFaqSection = ({ faqs }: RecruitFaqSectionProps) => {
   return (
     <Wrapper>
       <Content>
         <Title>아기사자 모집 FAQ</Title>
-        <FAQAccordion items={faqs.map((faq) => ({ ...faq, question: `Q. ${faq.question}` }))} />
+        <FaqAccordion items={faqs.map((faq) => ({ ...faq, question: `Q. ${faq.question}` }))} />
       </Content>
     </Wrapper>
   );
 };
 
-export default RecruitFAQSection;
+export default RecruitFaqSection;
 
 const Wrapper = styled.div`
   display: flex;

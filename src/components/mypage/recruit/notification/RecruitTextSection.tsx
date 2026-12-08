@@ -22,19 +22,14 @@ export const STATUS_BADGE: Record<
   CANCELLED: { label: '발송 취소', color: 'neutral', variant: 'solid' },
 };
 
-interface RecruitmentTextSectionProps {
+interface RecruitTextSectionProps {
   texts: RecruitmentTextResponse[];
   isLoading?: boolean;
   isError?: boolean;
   onSelect: (text: RecruitmentTextResponse) => void;
 }
 
-const RecruitmentTextSection = ({
-  texts,
-  isLoading = false,
-  isError = false,
-  onSelect,
-}: RecruitmentTextSectionProps) => {
+const RecruitTextSection = ({ texts, isLoading = false, isError = false, onSelect }: RecruitTextSectionProps) => {
   const { currentPage, totalPage, pageItems, setPage } = usePagedItems(texts, PAGE_SIZE);
 
   return (
@@ -91,7 +86,7 @@ const RecruitmentTextSection = ({
   );
 };
 
-export default RecruitmentTextSection;
+export default RecruitTextSection;
 
 const Wrapper = styled.div`
   display: flex;

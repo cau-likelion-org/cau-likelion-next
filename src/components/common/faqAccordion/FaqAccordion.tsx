@@ -6,18 +6,18 @@ import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/col
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-export interface FAQItem {
+export interface FaqAccordionItem {
   id: number;
   question: string;
   answer: string;
 }
 
-export interface FAQAccordionProps {
+export interface FaqAccordionProps {
   className?: string;
-  items: FAQItem[];
+  items: FaqAccordionItem[];
 }
 
-const FAQAccordion = ({ className, items }: FAQAccordionProps) => {
+const FaqAccordion = ({ className, items }: FaqAccordionProps) => {
   const [openIds, setOpenIds] = useState<number[]>([]);
 
   const toggle = (id: number) => {
@@ -42,7 +42,7 @@ const FAQAccordion = ({ className, items }: FAQAccordionProps) => {
   );
 };
 
-export default FAQAccordion;
+export default FaqAccordion;
 
 const List = styled.div`
   width: 100%;

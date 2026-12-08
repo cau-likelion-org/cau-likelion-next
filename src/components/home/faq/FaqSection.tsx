@@ -4,12 +4,12 @@ import { getFaqs } from 'src/apis/faq';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
-import FAQAccordion from '@common/faqAccordion/FAQAccordion';
+import FaqAccordion from '@common/faqAccordion/FaqAccordion';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media, textContainerCss } from '@utils/constant/breakpoint';
 
-const FAQSection = () => {
+const FaqSection = () => {
   const { data: faqs, isLoading, isError } = useQuery({ queryKey: ['faqs'], queryFn: () => getFaqs() });
 
   return (
@@ -22,13 +22,13 @@ const FAQSection = () => {
       ) : isError ? (
         <EmptyState variant="error" />
       ) : (
-        <FAQAccordion items={faqs ?? []} />
+        <FaqAccordion items={faqs ?? []} />
       )}
     </Wrapper>
   );
 };
 
-export default FAQSection;
+export default FaqSection;
 
 const Wrapper = styled.div`
   ${textContainerCss}

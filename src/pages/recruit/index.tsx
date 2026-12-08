@@ -11,7 +11,7 @@ import TalentSection from '@about/talent/TalentSection';
 import CurriculumSection from '@about/curriculum/CurriculumSection';
 import RoadmapSection from '@about/roadmap/RoadmapSection';
 import RecruitHeroSection from '@recruit/hero/RecruitHeroSection';
-import RecruitFAQSection from '@recruit/faq/RecruitFAQSection';
+import RecruitFaqSection from '@recruit/faq/RecruitFaqSection';
 import MainPageHead from 'src/components/meta/MainPageHead';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { media } from '@utils/constant/breakpoint';
@@ -35,7 +35,7 @@ const Recruit = () => {
       <TalentSection />
       <CurriculumSection />
       <RoadmapSection />
-      {recruit && <RecruitFAQSection faqs={recruit.faqs} />}
+      {recruit && <RecruitFaqSection faqs={recruit.faqs} />}
       <BottomAction>
         <ApplyButton disabled={!recruit?.isApplyOpen} onClick={() => router.push('/recruit/apply')}>
           지원하기

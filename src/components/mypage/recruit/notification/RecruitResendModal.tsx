@@ -8,7 +8,7 @@ import SendTargetChipList from './SendTargetChipList';
 import EmailModalLayout, { Field, LargeHeading, LargeRequired } from './EmailModalLayout';
 import { ModalActionArea } from '@common/modal/Modal';
 
-interface RecruitmentResendModalProps {
+interface RecruitResendModalProps {
   title: string;
   content: string;
   recipients: string[];
@@ -17,14 +17,14 @@ interface RecruitmentResendModalProps {
   isSubmitting?: boolean;
 }
 
-const RecruitmentResendModal = ({
+const RecruitResendModal = ({
   title,
   content,
   recipients,
   onClose,
   onConfirm,
   isSubmitting = false,
-}: RecruitmentResendModalProps) => {
+}: RecruitResendModalProps) => {
   return (
     <EmailModalLayout
       ariaLabel="실패건 즉시 재발송"
@@ -68,7 +68,7 @@ const RecruitmentResendModal = ({
   );
 };
 
-export default RecruitmentResendModal;
+export default RecruitResendModal;
 
 const RecipientBox = styled.div`
   display: flex;
