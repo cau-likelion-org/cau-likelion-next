@@ -241,7 +241,7 @@ const MyPageAdminMembers = () => {
       {isCreateModalOpen && (
         <GenerationCreateModal
           onClose={() => setIsCreateModalOpen(false)}
-          onSubmit={(form) => createGenerationMutation.mutateAsync(form)}
+          onSubmit={(form) => createGenerationMutation.mutate(form)}
           isSubmitting={createGenerationMutation.isPending}
         />
       )}

@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
+import EmptyState from '@common/emptyState/EmptyState';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
 import { IcCaretDown } from '@assets/svg';
@@ -57,19 +58,32 @@ const RecruitDashboardSection = () => {
     { label: '면접 합격', count: dashboard?.stages.finalPassed, tooltip: `불합격 ${dashboard?.stages.finalFailed}명` },
   ];
 
+  const titleRow = (
+    <TitleRow>
+      <Title>리크루팅 대시보드</Title>
+      {round && (
+        <TextSelect
+          ariaLabel="모집 기수"
+          options={rounds.map((item) => item.name)}
+          value={round.name}
+          onChange={(name) => setSelectedRoundId(rounds.find((item) => item.name === name)?.id)}
+        />
+      )}
+    </TitleRow>
+  );
+
+  if (roundsQuery.isError || dashboardQuery.isError) {
+    return (
+      <Root>
+        {titleRow}
+        <EmptyState variant="error" />
+      </Root>
+    );
+  }
+
   return (
     <Root>
-      <TitleRow>
-        <Title>리크루팅 대시보드</Title>
-        {round && (
-          <TextSelect
-            ariaLabel="모집 기수"
-            options={rounds.map((item) => item.name)}
-            value={round.name}
-            onChange={(name) => setSelectedRoundId(rounds.find((item) => item.name === name)?.id)}
-          />
-        )}
-      </TitleRow>
+      {titleRow}
       <SummaryCards>
         <SummaryCard>
           <SummaryLabel>전체 지원자</SummaryLabel>
