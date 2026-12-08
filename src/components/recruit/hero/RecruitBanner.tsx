@@ -6,6 +6,7 @@ import { media } from '@utils/constant/breakpoint';
 import { FontFamily, Typography, typographyCss } from '@utils/constant/typography';
 import bannerIllustUrl from '@assets/svg/illustration/illust-recruit-banner.svg?url';
 import bannerIllustMobileUrl from '@assets/svg/illustration/illust-recruit-banner-mobile.svg?url';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
 
 const cafe24Ohsquare = localFont({
   src: '../../../assets/fonts/Cafe24Ohsquare-v2.0.woff2',
@@ -105,13 +106,5 @@ const Subtitle = styled.p`
 
   ${media.xs} {
     ${typographyCss(Typography.body1Normal.medium)}
-  }
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
   }
 `;

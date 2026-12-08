@@ -14,6 +14,7 @@ import { EMAIL_REGEX, isUnfilled } from '@utils/validation';
 import { Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
+import { DesktopBreak, MobileBreak } from '@common/lineBreak/LineBreak';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_HMPxfG';
 
@@ -220,20 +221,4 @@ const PromoText = styled.p`
   word-break: keep-all;
   text-wrap: pretty;
   margin: 0;
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
-  }
-`;
-
-const DesktopBreak = styled.br`
-  display: inline;
-
-  ${media.xs} {
-    display: none;
-  }
 `;

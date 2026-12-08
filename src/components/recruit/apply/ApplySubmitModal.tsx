@@ -4,6 +4,7 @@ import Modal, { ModalActions, ModalInformation, ModalTitle } from '@common/modal
 import TextButton from '@common/textButton/TextButton';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
+import { DesktopBreak, MobileBreak } from '@common/lineBreak/LineBreak';
 
 const ARIA_LABEL = '제출 후에는 수정 및 재제출이 불가합니다. 제출하시겠습니까?';
 const LATE_ARIA_LABEL = '마감 기한이 초과되어 평가 시 불이익이 발생할 수 있습니다. 제출하시겠습니까?';
@@ -78,19 +79,5 @@ const Actions = styled(ModalActions)`
     && {
       padding: 0 28px 20px;
     }
-  }
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
-  }
-`;
-
-const DesktopBreak = styled.br`
-  ${media.xs} {
-    display: none;
   }
 `;

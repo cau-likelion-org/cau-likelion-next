@@ -23,6 +23,7 @@ import { track, newAttemptId } from 'src/lib/amplitude';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
 
 const TOAST_CONFIG_BY_FLAG: Record<string, ToastContent> = {
   [SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY]: {
@@ -175,14 +176,6 @@ const GuideBox = styled.div`
   ${media.xs} {
     align-self: stretch;
     margin: 0 28px;
-  }
-`;
-
-const MobileBreak = styled.br`
-  display: none;
-
-  ${media.xs} {
-    display: inline;
   }
 `;
 
