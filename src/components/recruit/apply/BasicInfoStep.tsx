@@ -8,7 +8,7 @@ import EmptyState from '@common/emptyState/EmptyState';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
@@ -367,7 +367,7 @@ const BasicInfoStep = (props: BasicInfoStepProps) => {
   if (formOptionsQuery.isPending || interviewQuery.isPending) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }

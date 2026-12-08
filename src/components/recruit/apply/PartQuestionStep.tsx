@@ -7,7 +7,7 @@ import CharCount from '@common/charCount/CharCount';
 import Checkbox from '@common/checkbox/Checkbox';
 import EmptyState from '@common/emptyState/EmptyState';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import Radio from '@common/radio/Radio';
 import Textarea from '@common/textarea/Textarea';
@@ -351,7 +351,7 @@ const PartQuestionStep = ({ roundPartId, ...props }: PartQuestionStepProps) => {
   if (questionsQuery.isPending) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }
