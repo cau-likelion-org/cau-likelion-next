@@ -18,7 +18,7 @@ import ActivitySection, {
   PAGE_NAVIGATION_BY_LABEL,
 } from '@mypage/admin/landing/ActivitySection';
 import ProjectSection, { FeaturedProject, isProjectSelectionInvalid } from '@mypage/admin/landing/ProjectSection';
-import FAQSection from '@mypage/admin/landing/FAQSection';
+import FaqSection from '@mypage/admin/landing/FaqSection';
 import { FaqItem, isFaqItemInvalid } from '@mypage/FaqCardList';
 import { syncListSection } from '@utils/listSync';
 import { resizeImageFile } from '@utils/resizeImage';
@@ -311,7 +311,7 @@ const MyPageAdminLanding = () => {
           showErrors={showErrors}
           disabled={!isEditing}
         />
-        <FAQSection items={faqItems} onChange={setFaqItems} showErrors={showErrors} disabled={!isEditing} />
+        <FaqSection items={faqItems} onChange={setFaqItems} showErrors={showErrors} disabled={!isEditing} />
       </AdminEditLayout>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
       <ToastWrapper>

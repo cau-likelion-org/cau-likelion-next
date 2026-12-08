@@ -4,7 +4,7 @@ import FaqCardList, { FaqItem } from '@mypage/FaqCardList';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-const FAQSection = ({
+const FaqSection = ({
   items,
   onChange,
   showErrors,
@@ -23,7 +23,7 @@ const FAQSection = ({
   );
 };
 
-export default FAQSection;
+export default FaqSection;
 
 const Section = styled.div`
   display: flex;

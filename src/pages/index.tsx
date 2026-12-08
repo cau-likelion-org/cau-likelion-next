@@ -5,7 +5,7 @@ import MainSection from '@home/main/MainSection';
 import IntroduceSection from '@home/introduction/IntroduceSection';
 import TrackSection from '@home/track/TrackSection';
 import ActivitySection from '@home/activity/ActivitySection';
-import FAQSection from '@home/faq/FAQSection';
+import FaqSection from '@home/faq/FaqSection';
 import LayoutLanding from '@common/layout/LayoutLanding';
 import MainPageHead from 'src/components/meta/MainPageHead';
 import Toast from '@common/toast/Toast';
@@ -38,7 +38,7 @@ function Landing() {
         <TrackSection />
         <ActivitySection />
         <ProjectSection />
-        <FAQSection />
+        <FaqSection />
       </SectionWrapper>
     </>
   );
