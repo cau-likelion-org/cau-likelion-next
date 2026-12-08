@@ -201,7 +201,9 @@ const ApplicantListSection = () => {
               onChange={(event) => changeKeyword(event.target.value)}
             />
           </Filters>
-          {applicantsQuery.isPending ? null : applicants.length === 0 ? (
+          {applicantsQuery.isPending ? null : applicantsQuery.isError ? (
+            <Empty variant="error" />
+          ) : applicants.length === 0 ? (
             <Empty message="아직 지원자가 없습니다" />
           ) : filtered.length === 0 ? (
             <Empty message="검색 결과가 없습니다" />

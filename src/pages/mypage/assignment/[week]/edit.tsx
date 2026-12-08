@@ -2,6 +2,7 @@ import { ReactElement, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
@@ -47,7 +48,7 @@ const AssignmentEditPage = () => {
   }, [isOtherPart, partId, week, router]);
 
   const assignmentsQuery = managedAssignmentsQuery(tokenState, partId);
-  const { data: weekGroups } = useQuery<AssignmentWeekGroup[]>({
+  const { data: weekGroups, isError: isWeekGroupsError } = useQuery<AssignmentWeekGroup[]>({
     ...assignmentsQuery,
     enabled: isStaff,
   });
@@ -55,7 +56,7 @@ const AssignmentEditPage = () => {
 
   // 목록 API에는 설명/제출형식이 없어 주차의 과제를 단건 조회로 함께 불러온다
   const assignmentIds = assignments.map((assignment) => assignment.assignmentId);
-  const { data: fetchedDetails } = useQuery<AssignmentDetail[]>({
+  const { data: fetchedDetails, isError: isDetailsError } = useQuery<AssignmentDetail[]>({
     queryKey: ['assignmentDetails', assignmentIds],
     queryFn: () => Promise.all(assignmentIds.map((id) => getAssignment(tokenState, id))),
     enabled: assignmentIds.length > 0,
@@ -120,6 +121,7 @@ const AssignmentEditPage = () => {
 
   // 운영진이 아니면 훅이 리다이렉트하므로 그동안 아무것도 그리지 않는다.
   // weekGroups는 아직 안 왔을 때만 대기 (주차에 과제가 없어도 폼은 열려야 함)
+  if (isWeekGroupsError || isDetailsError) return <EmptyState variant="error" />;
   if (!userProfile || !isStaff || isOtherPart || !weekGroups || !details) return null;
 
   return (
