@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { IcCircleExclamation, IcFailure } from '@assets/svg';
-import { CoolNeutral, Label } from '@utils/constant/color';
+import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import styled from 'styled-components';
 
@@ -52,7 +52,7 @@ const Wrapper = styled.div`
 
 const IconWrapper = styled.div`
   display: flex;
-  color: ${CoolNeutral.neutral70};
+  color: ${Label.assistive};
 `;
 
 const Message = styled.p`
