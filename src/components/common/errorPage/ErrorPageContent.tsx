@@ -22,7 +22,7 @@ const ErrorPageContent = ({ variant, message, canRetry = false }: ErrorPageConte
         <meta name="robots" content="noindex" />
       </Head>
       <ErrorState variant={variant} message={message} />
-      <ButtonRow>
+      <ButtonGroup>
         {canRetry && (
           <Button variant="outlined" color="assistive" size="large" onClick={() => router.reload()}>
             다시 시도
@@ -31,7 +31,7 @@ const ErrorPageContent = ({ variant, message, canRetry = false }: ErrorPageConte
         <Button size="large" onClick={() => router.push('/')}>
           홈으로
         </Button>
-      </ButtonRow>
+      </ButtonGroup>
     </Wrapper>
   );
 };
@@ -58,7 +58,7 @@ const ErrorState = styled(EmptyState)`
   }
 `;
 
-const ButtonRow = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   gap: 12px;
 `;

@@ -48,7 +48,7 @@ const AdminEditLayout = ({
     <>
       <TitleRow>
         <PageTitle>{title}</PageTitle>
-        <ButtonRow>
+        <ButtonGroup>
           {isEditing ? (
             <>
               <Button variant="outlined" color="assistive" size="small" onClick={onCancel}>
@@ -61,7 +61,7 @@ const AdminEditLayout = ({
           ) : (
             <EditButton onClick={onEdit} disabled={!isDataLoaded || isDataError} />
           )}
-        </ButtonRow>
+        </ButtonGroup>
       </TitleRow>
       {isDataError ? (
         <EmptyState variant="error" />
@@ -89,7 +89,7 @@ const PageTitle = styled.p`
   ${typographyCss(Typography.heading2.bold)}
 `;
 
-const ButtonRow = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;

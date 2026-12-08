@@ -52,14 +52,14 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
   const actions = (() => {
     if (recruit.phase === 'APPLYING') {
       return (
-        <ButtonRow>
+        <ButtonGroup>
           <ApplyButton size="medium" onClick={() => router.push('/recruit/apply')}>
             지원하기
           </ApplyButton>
           <Button size="medium" variant="outlined" onClick={() => router.push('/recruit/history')}>
             지원 내역 확인하기
           </Button>
-        </ButtonRow>
+        </ButtonGroup>
       );
     }
     if (recruit.phase === 'BEFORE_APPLY') {
@@ -177,7 +177,7 @@ const StatusBadge = styled(ContentBadge)`
   }
 `;
 
-const ButtonRow = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 20px;
