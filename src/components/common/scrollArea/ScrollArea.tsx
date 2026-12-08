@@ -19,10 +19,10 @@ export interface ScrollAreaProps {
  * `flex: 1 1 auto`(또는 height/max-height)를 지정해 구체적인 높이를 부여해야 한다
  * (예: styled(ScrollArea)`flex: 1 1 auto;`).
  *
- * 트랙(Track)은 스크롤 요소와 정확히 같은 범위를 감싸는 Root를 기준으로 위치한다 — 부모 카드에
+ * 트랙(Track)은 스크롤 요소와 정확히 같은 범위를 감싸는 Wrapper를 기준으로 위치한다 — 부모 카드에
  * 스크롤 영역 밖의 다른 형제(예: 하단 고정 Actions 푸터)가 있으면, 트랙이 부모 카드 전체를
  * 기준으로 위치할 경우 실제 스크롤 가능 높이보다 트랙이 더 길어져 썸이 끝까지 내려가지 않는다.
- * Root 내부는 height:100% 퍼센트 트릭 대신 중첩 flex로 크기를 전달한다(퍼센트 높이는 부모의
+ * Wrapper 내부는 height:100% 퍼센트 트릭 대신 중첩 flex로 크기를 전달한다(퍼센트 높이는 부모의
  * height가 CSS상 명시값이 아니면 해석되지 않기 때문).
  */
 const ScrollArea = ({ className, children, deps = [] }: ScrollAreaProps) => {
@@ -31,7 +31,7 @@ const ScrollArea = ({ className, children, deps = [] }: ScrollAreaProps) => {
   const scrollbar = useCustomScrollbar(scrollRef, contentRef, deps);
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       <Scrollable ref={scrollRef}>
         <div ref={contentRef}>{children}</div>
       </Scrollable>
@@ -40,13 +40,13 @@ const ScrollArea = ({ className, children, deps = [] }: ScrollAreaProps) => {
           <Thumb style={{ height: scrollbar.thumbHeight, transform: `translateY(${scrollbar.thumbTop}px)` }} />
         </Track>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default ScrollArea;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;

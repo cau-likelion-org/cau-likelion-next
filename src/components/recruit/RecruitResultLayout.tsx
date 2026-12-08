@@ -25,7 +25,7 @@ const RecruitResultLayout = ({
   onAction,
   children,
 }: RecruitResultLayoutProps) => (
-  <Root>
+  <Wrapper>
     <Header align="center" title={title} subtitle={subtitle} $hasGraphic={!!graphic} />
     {graphic && <Graphic>{graphic}</Graphic>}
     <Content $actionGap={actionGap} $hasGraphic={!!graphic}>
@@ -34,12 +34,12 @@ const RecruitResultLayout = ({
     <ActionButton $hasGraphic={!!graphic} onClick={onAction}>
       {actionLabel}
     </ActionButton>
-  </Root>
+  </Wrapper>
 );
 
 export default RecruitResultLayout;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -76,26 +76,26 @@ const RecruitDashboardSection = () => {
 
   if (roundsQuery.isError || dashboardQuery.isError) {
     return (
-      <Root>
+      <Wrapper>
         {titleRow}
         <EmptyState variant="error" />
-      </Root>
+      </Wrapper>
     );
   }
 
   if (roundsQuery.isPending || (round && dashboardQuery.isPending)) {
     return (
-      <Root>
+      <Wrapper>
         {titleRow}
         <LoadingArea minHeight={300}>
           <CircularLoading size={32} />
         </LoadingArea>
-      </Root>
+      </Wrapper>
     );
   }
 
   return (
-    <Root>
+    <Wrapper>
       {titleRow}
       <SummaryCards>
         <SummaryCard>
@@ -145,13 +145,13 @@ const RecruitDashboardSection = () => {
         <SectionTitle>지원 경로 분포</SectionTitle>
         <ReferralBarChart referrals={dashboard?.sources ?? []} />
       </Section>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default RecruitDashboardSection;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 38px;

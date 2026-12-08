@@ -150,6 +150,7 @@ import { getAttendanceList } from 'src/apis/attendance';
 - `console.log` 커밋 금지 (`console.warn`/`console.error`만 허용)
 - Prettier 설정 그대로 따름: `singleQuote`, `semi`, `trailingComma: all`, `printWidth: 120`, `arrowParens: always`
 - ESLint: `next/core-web-vitals` 기준
+- styled 이름: 컴포넌트 최상위 요소는 `Wrapper`로 한다. 안쪽 요소나 요소가 실제로 그 역할일 때는 `Card`·`Overlay`·`Info` 같은 역할 이름을 쓰고, 뜻이 모호한 `Container`·`Root`는 쓰지 않는다 (단, 최대 폭으로 내용을 가운데 모으는 레이아웃 틀은 `Container`/`containerCss` 그대로)
 
 ---
 

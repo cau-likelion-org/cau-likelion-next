@@ -12,7 +12,7 @@ export interface SwitchProps {
 
 const Switch = ({ className, checked, onChange, disabled = false, 'aria-label': ariaLabel }: SwitchProps) => {
   return (
-    <Root
+    <Wrapper
       className={className}
       type="button"
       role="switch"
@@ -24,13 +24,13 @@ const Switch = ({ className, checked, onChange, disabled = false, 'aria-label': 
       <Track $on={checked}>
         <Thumb />
       </Track>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default Switch;
 
-const Root = styled.button`
+const Wrapper = styled.button`
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;

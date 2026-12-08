@@ -55,7 +55,7 @@ const SubmissionTrendChart = ({ dailySubmissions, isEmpty }: SubmissionTrendChar
   const columnWidth = points.length > 1 ? points[1].x - points[0].x : X_ITEM_WIDTH;
 
   return (
-    <Root>
+    <Wrapper>
       <Svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`일자별 서류 제출 인원: ${summary}`}>
         <AxisTitle x={0} y={11}>
           제출 인원 수 (명)
@@ -153,13 +153,13 @@ const SubmissionTrendChart = ({ dailySubmissions, isEmpty }: SubmissionTrendChar
           <PointTooltip position="top" align="center" text={`${dailySubmissions[hoveredIndex].count}명`} />
         </TooltipAnchor>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default SubmissionTrendChart;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   position: relative;
   width: 100%;
   max-width: ${WIDTH}px;

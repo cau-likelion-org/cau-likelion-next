@@ -24,7 +24,7 @@ const BlogCard = ({ title, description, badges, date, url, thumbnailUrl, thumbna
 
   return (
     <Wrapper href={url} target="_blank" rel="noopener noreferrer" onClick={onClick}>
-      <Container>
+      <Info>
         <TextGroup>
           <Title>{title}</Title>
           <Description>{description}</Description>
@@ -37,7 +37,7 @@ const BlogCard = ({ title, description, badges, date, url, thumbnailUrl, thumbna
           </BadgeRow>
           <Date>{date}</Date>
         </BottomRow>
-      </Container>
+      </Info>
       <ThumbnailSlot>
         {showThumbnail ? (
           <Thumbnail
@@ -77,7 +77,7 @@ const Wrapper = styled.a`
   text-decoration: none;
 `;
 
-const Container = styled.div`
+const Info = styled.div`
   flex: 1 0 0;
   min-width: 0;
   display: flex;

@@ -17,19 +17,19 @@ export interface StatCountsProps {
 const toneColor = { normal: Label.alternative, strong: Label.normal, accent: Orange.o500 };
 
 const StatCounts = ({ className, items }: StatCountsProps) => (
-  <Root className={className}>
+  <Wrapper className={className}>
     {items.map(({ label, count, tone = 'normal' }) => (
       <Item key={label} $color={toneColor[tone]}>
         <span>{label}</span>
         <span>{count}명</span>
       </Item>
     ))}
-  </Root>
+  </Wrapper>
 );
 
 export default StatCounts;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   ${typographyCss(Typography.body2Normal.medium)}
 `;

@@ -48,13 +48,13 @@ const ProjectCard = ({ title, generationNumber, category, banner, thumbnail, hre
             </AwardBanner>
           )}
         </ThumbnailArea>
-        <Container>
+        <Info>
           <Name>{title}</Name>
           <BadgeRow>
             <ContentBadge text={`${generationNumber}기`} color="accent" size="medium" />
             <ContentBadge text={PROJECT_CATEGORY_LABEL[category]} color="accent" size="medium" />
           </BadgeRow>
-        </Container>
+        </Info>
       </Wrapper>
     </Link>
   );
@@ -126,7 +126,7 @@ const BadgeRow = styled.div`
   flex-wrap: wrap;
 `;
 
-const Container = styled.div`
+const Info = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -89,7 +89,7 @@ const Toast = ({
   const status = variant === 'normal' ? null : statusIcon[variant];
 
   return (
-    <Container
+    <Wrapper
       className={className}
       role={variant === 'negative' ? 'alert' : 'status'}
       $visible={isVisible}
@@ -102,13 +102,13 @@ const Toast = ({
       )}
       {variant === 'normal' && icon && <IconWrapper>{icon}</IconWrapper>}
       <Text>{text}</Text>
-    </Container>
+    </Wrapper>
   );
 };
 
 export default Toast;
 
-const Container = styled.div<{ $visible: boolean; $width: number }>`
+const Wrapper = styled.div<{ $visible: boolean; $width: number }>`
   position: relative;
   display: flex;
   align-items: center;

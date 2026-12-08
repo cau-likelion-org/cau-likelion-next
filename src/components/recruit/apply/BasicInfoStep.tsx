@@ -235,7 +235,7 @@ const BasicInfoForm = ({
   };
 
   return (
-    <Root ref={rootRef}>
+    <Wrapper ref={rootRef}>
       <Fields>
         <ProfileGroup>
           <ProfileField heading="이름" value={applicant.name} disabled />
@@ -350,7 +350,7 @@ const BasicInfoForm = ({
           ]}
         />
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
@@ -404,7 +404,7 @@ const BasicInfoStep = (props: BasicInfoStepProps) => {
 
 export default BasicInfoStep;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 78px;

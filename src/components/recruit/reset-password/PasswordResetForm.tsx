@@ -41,7 +41,7 @@ const PasswordResetForm = () => {
 
   if (step === 'verify') {
     return (
-      <Root>
+      <Wrapper>
         <RecruitPageHeader
           align="center"
           title="비밀번호 재설정"
@@ -61,12 +61,12 @@ const PasswordResetForm = () => {
             다음
           </FullWidthButton>
         </Fields>
-      </Root>
+      </Wrapper>
     );
   }
 
   return (
-    <Root>
+    <Wrapper>
       <RecruitPageHeader align="center" title="비밀번호 재설정" subtitle="새로 사용할 비밀번호를 입력해 주세요." />
       <Fields>
         <PasswordFields
@@ -92,13 +92,13 @@ const PasswordResetForm = () => {
           onHidden={() => resetMutation.reset()}
         />
       </ToastWrapper>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default PasswordResetForm;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;

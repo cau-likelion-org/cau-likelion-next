@@ -43,7 +43,7 @@ const ListCell = ({
 
   return (
     <Wrapper className={className} divider={divider}>
-      <Container
+      <Cell
         as={onClick ? 'button' : 'div'}
         type={onClick ? 'button' : undefined}
         onClick={disabled ? undefined : onClick}
@@ -71,7 +71,7 @@ const ListCell = ({
             </Trailing>
           )}
         </Content>
-      </Container>
+      </Cell>
     </Wrapper>
   );
 };
@@ -83,7 +83,7 @@ const Wrapper = styled.div<{ divider: boolean }>`
   border-bottom: ${(props) => (props.divider ? `1px solid ${Line.subtle}` : 'none')};
 `;
 
-const Container = styled.div<{ disabled: boolean; interactive: boolean; paddingY: number; align: 'top' | 'center' }>`
+const Cell = styled.div<{ disabled: boolean; interactive: boolean; paddingY: number; align: 'top' | 'center' }>`
   position: relative;
   display: flex;
   align-items: ${(props) => (props.align === 'center' ? 'center' : 'flex-start')};

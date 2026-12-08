@@ -67,7 +67,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
   };
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       {heading && (
         <Heading>
           <HeadingLabel htmlFor={textareaId}>{heading}</HeadingLabel>
@@ -102,13 +102,13 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
           {description}
         </FieldDescription>
       )}
-    </Root>
+    </Wrapper>
   );
 });
 
 export default Textarea;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

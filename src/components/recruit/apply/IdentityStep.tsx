@@ -102,7 +102,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
     isAgreed;
 
   return (
-    <Root>
+    <Wrapper>
       <Fields>
         <ApplyTextField
           heading="이름"
@@ -208,13 +208,13 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
       <ToastWrapper>
         <Toast {...toastProps} />
       </ToastWrapper>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default IdentityStep;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-end;

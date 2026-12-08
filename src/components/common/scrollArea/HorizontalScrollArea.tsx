@@ -58,7 +58,7 @@ const HorizontalScrollArea = ({ className, trackGap = 28, children }: Horizontal
   };
 
   return (
-    <Root className={className} $trackGap={trackGap}>
+    <Wrapper className={className} $trackGap={trackGap}>
       <Scrollable ref={scrollRef}>
         <Content ref={contentRef}>{children}</Content>
       </Scrollable>
@@ -72,13 +72,13 @@ const HorizontalScrollArea = ({ className, trackGap = 28, children }: Horizontal
           />
         </Track>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default HorizontalScrollArea;
 
-const Root = styled.div<{ $trackGap: number }>`
+const Wrapper = styled.div<{ $trackGap: number }>`
   display: flex;
   flex-direction: column;
   gap: ${(props) => props.$trackGap}px;

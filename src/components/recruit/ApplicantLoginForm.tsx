@@ -92,7 +92,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory, loading = 
   const closeNoHistory = () => setIsNoHistoryOpen(false);
 
   return (
-    <Root>
+    <Wrapper>
       <RecruitPageHeader
         align="center"
         title={title}
@@ -173,13 +173,13 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory, loading = 
           onHidden={() => loginMutation.reset()}
         />
       </ToastWrapper>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default ApplicantLoginForm;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;

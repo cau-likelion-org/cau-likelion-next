@@ -56,7 +56,7 @@ const Radio = ({
   const box = sizeConfig[size];
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       <ControlWrapper $tight={tight}>
         <Box
           as="input"
@@ -79,13 +79,13 @@ const Radio = ({
           {label}
         </LabelText>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default Radio;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;

@@ -28,7 +28,7 @@ const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
   const modalRows = part === ALL_PARTS ? majors : (majorsByPart[part] ?? []);
 
   return (
-    <Root>
+    <Wrapper>
       <Box>
         {topRows.map((row, index) => (
           <Row key={`${row.name}-${index}`}>
@@ -78,13 +78,13 @@ const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
           </ModalActionArea>
         </RankingModal>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default MajorRanking;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   flex-shrink: 0;

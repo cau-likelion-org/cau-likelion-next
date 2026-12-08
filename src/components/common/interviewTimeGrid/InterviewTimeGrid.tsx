@@ -86,7 +86,7 @@ const InterviewTimeGrid = ({ className, schedule, selectedSlots = [], onToggleSl
   if (!hasGrid) return null;
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       <GridScroll ref={scrollRef} onScroll={(event) => setScrollThumb(getScrollThumb(event.currentTarget))}>
         <Grid ref={gridRef} $columns={dates.length}>
           <HeaderCellBox />
@@ -122,13 +122,13 @@ const InterviewTimeGrid = ({ className, schedule, selectedSlots = [], onToggleSl
           <ScrollThumbBar style={{ width: `${scrollThumb.widthPercent}%`, left: `${scrollThumb.leftPercent}%` }} />
         </ScrollTrack>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default InterviewTimeGrid;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
