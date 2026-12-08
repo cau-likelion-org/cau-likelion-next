@@ -21,6 +21,7 @@ import ProjectSection, { FeaturedProject, isProjectSelectionInvalid } from '@myp
 import FAQSection from '@mypage/admin/landing/FAQSection';
 import { FaqItem, isFaqItemInvalid } from '@mypage/FaqCardList';
 import { syncListSection } from '@utils/listSync';
+import { resizeImageFile } from '@utils/resizeImage';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
@@ -75,6 +76,8 @@ const activityToRequest = (item: ActivityIntroItem) => ({
 
 const faqToLocal = (faq: FaqResponse): FaqItem => ({ id: String(faq.id), question: faq.question, answer: faq.answer });
 const faqToRequest = (item: FaqItem) => ({ question: item.question, answer: item.answer });
+
+const ACTIVITY_IMAGE_MAX_DIMENSION = 1200;
 
 const DEFAULT_INTRODUCE_METRICS: LandingMetrics = { generationCount: '', graduateCount: '', projectCount: '' };
 const introduceToLocal = (introduce: IntroduceResponse): LandingMetrics => ({
@@ -206,7 +209,11 @@ const MyPageAdminLanding = () => {
         activityItems.map(async (item) => {
           const file = pendingImagesRef.current.get(item.imageName);
           if (!file) return item;
-          const { url } = await uploadFile(tokenState, 'ACTIVITY', file);
+          const { url } = await uploadFile(
+            tokenState,
+            'ACTIVITY',
+            await resizeImageFile(file, 'image/webp', ACTIVITY_IMAGE_MAX_DIMENSION),
+          );
           return { ...item, imageName: url };
         }),
       );

@@ -19,6 +19,7 @@ import CurriculumSection, {
 import RoadmapSection from '@mypage/admin/about/RoadmapSection';
 import { getFileNameFromUrl } from '@utils/index';
 import { syncListSection } from '@utils/listSync';
+import { resizeImageFile } from '@utils/resizeImage';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
@@ -189,7 +190,7 @@ const MyPageAdminAbout = () => {
       const pending = pendingRoadmapRef.current;
       const roadmapUrl =
         pending?.localUrl === roadmapFile.url
-          ? (await uploadFile(tokenState, 'ROADMAP', pending.file)).url
+          ? (await uploadFile(tokenState, 'ROADMAP', await resizeImageFile(pending.file, 'image/webp'))).url
           : roadmapFile.url;
       const savePromises: Promise<unknown>[] = [
         syncListSection({
