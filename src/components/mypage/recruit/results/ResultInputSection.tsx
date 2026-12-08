@@ -169,7 +169,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
           </Button>
         </GrayBox>
         {filtered.length === 0 ? (
-          <Empty message={applicants.length === 0 ? '결과를 입력할 지원자가 없습니다' : '검색 결과가 없습니다'} />
+          <Empty message={applicants.length === 0 ? '결과를 입력할 지원자가 없습니다.' : '검색 결과가 없습니다.'} />
         ) : (
           <TableArea>
             <Table role="table" aria-label={title}>

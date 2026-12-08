@@ -65,7 +65,7 @@ const MyPageRecruitResults = () => {
       {screeningQuery.isError && <Empty variant="error" />}
       {screeningQuery.data &&
         (screeningQuery.data.applicants.length === 0 ? (
-          <Empty message="아직 지원자가 없습니다" />
+          <Empty message="아직 지원자가 없습니다." />
         ) : (
           <ScreeningStageView
             key={stage}

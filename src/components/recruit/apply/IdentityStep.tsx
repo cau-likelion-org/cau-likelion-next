@@ -64,13 +64,13 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
       setDialog(null);
       // 인증 후 30분이 지나 토큰이 만료되면 이메일 인증부터 다시 받는다
       if (errorCode === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') return expireVerification();
-      showToast('negative', '계정을 생성하지 못했습니다. 다시 시도해 주세요.');
+      showToast('negative', '계정을 생성하지 못했습니다.\n다시 시도해 주세요.');
     },
   });
 
   const expireVerification = () => {
     setVerificationToken(null);
-    showToast('negative', '이메일 인증이 만료되었습니다. 다시 인증해 주세요.');
+    showToast('negative', '이메일 인증이 만료되었습니다.\n다시 인증해 주세요.');
   };
 
   // 계정을 만들기 전에 이미 작성 중이거나 제출한 지원자인지 먼저 확인한다
@@ -84,7 +84,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
     },
     onError: (error) => {
       if (getServerErrorCode(error) === 'RECRUITMENT_INVALID_VERIFICATION_TOKEN') return expireVerification();
-      showToast('negative', '지원 상태를 확인하지 못했습니다. 다시 시도해 주세요.');
+      showToast('negative', '지원 상태를 확인하지 못했습니다.\n다시 시도해 주세요.');
     },
   });
 

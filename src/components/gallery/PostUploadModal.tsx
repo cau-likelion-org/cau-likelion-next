@@ -221,7 +221,7 @@ const PostUploadModal = ({
       await onSubmit({ title, content, generation, category, week, date, dateRange, imageUrls, thumbnailUrl });
       onClose();
     } catch {
-      showToast('negative', '저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '저장에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSubmitting(false);
     }
@@ -235,7 +235,7 @@ const PostUploadModal = ({
       await onDelete();
       onClose();
     } catch {
-      showToast('negative', '삭제에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '삭제에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
       setIsSubmitting(false);
     }
   };

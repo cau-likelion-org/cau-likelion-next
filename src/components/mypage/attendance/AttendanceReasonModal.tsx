@@ -23,7 +23,7 @@ const AttendanceReasonModal = ({ initialReason = '', onClose, onSave }: Attendan
     <Modal ariaLabel="출석 수정사유" onClose={onClose}>
       <Information>
         <ModalTitle>출석 수정사유</ModalTitle>
-        <ModalDescription>사유를 적어주어야 출석을 수정할 수 있어요</ModalDescription>
+        <ModalDescription>사유를 적어주어야 출석을 수정할 수 있어요.</ModalDescription>
         <ReasonInput
           value={reason}
           placeholder="텍스트를 입력해 주세요."

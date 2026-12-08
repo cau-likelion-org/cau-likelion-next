@@ -59,8 +59,8 @@ const MakeAttendanceCard = () => {
       errorToast.showToast(
         'negative',
         isDuplicate
-          ? `${weekNumber}주차 출석부가 이미 있어요. 주차 구분을 확인해 주세요.`
-          : '출석부 생성에 실패했어요.',
+          ? `${weekNumber}주차 출석부가 이미 있습니다.\n주차 구분을 확인해 주세요.`
+          : '출석부 생성에 실패했습니다.',
       );
     },
   });

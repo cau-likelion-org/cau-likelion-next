@@ -7,7 +7,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import BackHeader from '@common/header/BackHeader';
 import Button from '@common/button/Button';
 import Toast from '@common/toast/Toast';
-import { ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
+import { ToastWrapper } from '@common/toast/toastLayout';
 import AssignmentSubmitCard, {
   AssignmentSubmitItem,
   AssignmentSubmitValue,
@@ -220,7 +220,7 @@ const AssignmentSubmit = () => {
       </SubmitPageContent>
 
       <ToastWrapper>
-        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
+        <Toast {...toastProps} />
       </ToastWrapper>
     </Wrapper>
   );

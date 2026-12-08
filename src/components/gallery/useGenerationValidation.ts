@@ -7,7 +7,7 @@ export const GENERATION_VALIDATION_DELAY = 1500;
 // 2021년(9기)부터의 활동만 아카이빙 대상
 const MIN_ALLOWED_GENERATION_NUMBER = 9;
 export const GENERATION_BEFORE_CUTOFF_MESSAGE = '2021년 이후 사진만 등록이 가능합니다.';
-export const GENERATION_NOT_FOUND_MESSAGE = '활동 이력이 없는 기수입니다. 다시 입력해주세요.';
+export const GENERATION_NOT_FOUND_MESSAGE = '활동 이력이 없는 기수입니다.\n다시 입력해 주세요.';
 
 // onInvalid는 입력이 멈춘 뒤 새로 오류가 생길 때마다 한 번씩 호출된다
 const useGenerationValidation = (

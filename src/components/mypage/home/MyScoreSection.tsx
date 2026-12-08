@@ -34,7 +34,7 @@ const MyScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
     <Section>
       <SectionTitle>상벌점내역표</SectionTitle>
       {!isActiveGeneration ? (
-        <EmptyCard>올해 활동 내역이 없습니다</EmptyCard>
+        <EmptyCard>올해 활동 내역이 없습니다.</EmptyCard>
       ) : isLoading ? (
         <LoadingArea minHeight={164}>
           <LinearLoading />

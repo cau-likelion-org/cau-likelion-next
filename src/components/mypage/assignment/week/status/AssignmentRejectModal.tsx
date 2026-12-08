@@ -19,7 +19,7 @@ const AssignmentRejectModal = ({ onClose, onSubmit }: AssignmentRejectModalProps
     <Modal ariaLabel="과제 반려 사유" onClose={onClose}>
       <Information>
         <ModalTitle>과제 반려 사유</ModalTitle>
-        <ModalDescription>사유를 적어주어야 과제를 반려 처리할 수 있어요</ModalDescription>
+        <ModalDescription>사유를 적어주어야 과제를 반려 처리할 수 있어요.</ModalDescription>
         <ReasonInput
           value={reason}
           placeholder="텍스트를 입력해 주세요."

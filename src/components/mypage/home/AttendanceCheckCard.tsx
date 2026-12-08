@@ -19,7 +19,7 @@ import { BackgroundWhite, Black, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
-const INVALID_INPUT_SERVER_MESSAGE = '입력값이 올바르지 않습니다';
+const INVALID_INPUT_SERVER_MESSAGE = '입력값이 올바르지 않습니다.';
 const WRONG_PASSWORD_MESSAGE = '비밀번호가 올바르지 않습니다.';
 
 const classifyFailureReason = (error: unknown): 'wrong_password' | 'network_error' | 'server_error' => {
@@ -101,15 +101,15 @@ const AttendanceCheckCard = ({ isTarget = true }: { isTarget?: boolean }) => {
 
   // 체크할 수 없는 이유(조회 실패 / 출석부 미개설 / 마감 / 이미 처리됨)를 구분해서 안내한다
   const placeholder = (() => {
-    if (!isTarget) return '출석체크 대상이 아니에요';
+    if (!isTarget) return '출석체크 대상이 아니에요.';
     if (isLoading) return '';
     if (isError) return '출석 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
     if (isAvailable) return '비밀번호를 입력해 주세요.';
     if (todayRecord)
       return todayRecord.statusDescription
         ? `${todayRecord.statusDescription} 처리되었습니다.`
-        : '아직 출석체크 시간이 아니에요';
-    return '아직 출석체크 시간이 아니에요';
+        : '아직 출석체크 시간이 아니에요.';
+    return '아직 출석체크 시간이 아니에요.';
   })();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {

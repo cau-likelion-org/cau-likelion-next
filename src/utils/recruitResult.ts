@@ -46,9 +46,9 @@ const toMinutes = (time: string) => {
 };
 
 export const INTERVIEW_WARNING = {
-  notSelected: '지원자가 선택하지 않은 시간입니다',
-  outOfPeriod: '면접 기간 밖의 일시입니다',
-  duplicated: (count: number) => `같은 일시에 ${count}명이 배정되었습니다`,
+  notSelected: '지원자가 선택하지 않은 시간입니다.',
+  outOfPeriod: '면접 기간 밖의 일시입니다.',
+  duplicated: (count: number) => `같은 일시에 ${count}명이 배정되었습니다.`,
 };
 
 export const getInterviewWarnings = ({

@@ -42,9 +42,9 @@ const PORTFOLIO_FILE_TYPE = 'application/pdf';
 const PORTFOLIO_FILE_MAX_BYTES = 30 * 1024 * 1024;
 const LINK_REGEX = /^https?:\/\/\S+\.\S+$/;
 
-const LINK_ERROR_MESSAGE = '올바른 URL을 입력해주세요';
-const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해주세요';
-const SUBMIT_ERROR_MESSAGE = '제출에 실패했습니다. 다시 시도해주세요';
+const LINK_ERROR_MESSAGE = '올바른 URL을 입력해주세요.';
+const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해 주세요.';
+const SUBMIT_ERROR_MESSAGE = '제출에 실패했습니다.\n다시 시도해 주세요.';
 
 // 고쳐서 다시 낼 수 있는 실패는 서버 안내 문구를 그대로 보여준다
 const SUBMIT_ERROR_CODES_WITH_MESSAGE = [

@@ -196,13 +196,13 @@ const RecruitApply = () => {
       <ToastWrapper>
         <Toast
           variant="positive"
-          text="이전에 작성하던 지원서를 불러왔습니다. 첨부 파일은 다시 업로드 해주세요."
+          text={'이전에 작성하던 지원서를 불러왔습니다.\n첨부 파일은 다시 업로드해 주세요.'}
           show={!!restoredDraft?.hasFiles && !isFileNoticeDismissed}
           onHidden={() => setIsFileNoticeDismissed(true)}
         />
         <Toast
           variant="negative"
-          text="브라우저에 임시 저장하지 못했습니다. 저장 공간을 확인해 주세요."
+          text={'브라우저 임시 저장에 실패했습니다.\n저장 공간을 확인해 주세요.'}
           show={isSaveFailed}
           onHidden={dismissSaveFailed}
         />

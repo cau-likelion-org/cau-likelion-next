@@ -168,6 +168,7 @@ const Text = styled.p`
   min-width: 0;
   padding: 5px 2px;
   word-break: break-word;
+  white-space: pre-line;
   color: ${BackgroundColor};
   opacity: 0.88;
 

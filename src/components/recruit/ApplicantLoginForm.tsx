@@ -167,7 +167,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: Applican
       <ToastWrapper>
         <Toast
           variant="negative"
-          text="로그인에 실패했습니다. 다시 시도해주세요"
+          text={'로그인에 실패했습니다.\n다시 시도해 주세요.'}
           show={isRequestFailed}
           onHidden={() => loginMutation.reset()}
         />

@@ -42,7 +42,7 @@ const RecruitResultPage = () => {
         <ToastWrapper>
           <Toast
             variant="negative"
-            text="결과를 불러오지 못했습니다. 다시 시도해주세요"
+            text={'결과를 불러오지 못했습니다.\n다시 시도해 주세요.'}
             show={resultQuery.isError && !resultQuery.isFetching}
           />
         </ToastWrapper>
