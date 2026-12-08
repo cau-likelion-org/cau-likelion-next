@@ -104,7 +104,7 @@ const Box = styled.div<{ $size: ModalSize }>`
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-width: 320px;
+  min-width: min(320px, 100%);
   max-width: 400px;
   border-radius: ${(props) => SIZE_STYLE[props.$size].radius}px;
   overflow: hidden;
