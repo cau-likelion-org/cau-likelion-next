@@ -203,7 +203,8 @@ const MyPageAdminLanding = () => {
     setIsSaving(true);
     try {
       await Promise.all([
-        updateIntroduce(tokenState, introduceToRequest(introduceMetrics)),
+        JSON.stringify(introduceMetrics) !== JSON.stringify(introduceDraft.getSaved()) &&
+          updateIntroduce(tokenState, introduceToRequest(introduceMetrics)),
         syncListSection({
           currentItems: trackItems,
           originalItems: tracks ?? [],
@@ -222,10 +223,11 @@ const MyPageAdminLanding = () => {
           update: (id, form) => updateActivity(tokenState, id, form),
           remove: (id) => deleteActivity(tokenState, id),
         }),
-        updateProjectExposure(
-          tokenState,
-          projectItems.filter((project) => project.selected).map((project) => Number(project.id)),
-        ),
+        JSON.stringify(projectItems) !== JSON.stringify(projectDraft.getSaved()) &&
+          updateProjectExposure(
+            tokenState,
+            projectItems.filter((project) => project.selected).map((project) => Number(project.id)),
+          ),
         syncListSection({
           currentItems: faqItems,
           originalItems: faqs ?? [],

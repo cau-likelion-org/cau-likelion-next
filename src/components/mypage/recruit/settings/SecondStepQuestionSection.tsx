@@ -139,7 +139,7 @@ const SecondStepQuestionForm = ({
     onSuccess: (nextValues) => {
       finishSave(nextValues);
       setHasSaved(true);
-      queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY });
+      queryClient.invalidateQueries({ queryKey: ALL_PART_QUESTIONS_KEY, refetchType: 'none' });
       onSaved(hasSaved);
     },
     // 앞 파트만 저장되고 뒤 파트에서 실패했을 수 있어, 서버 상태로 다시 연다
