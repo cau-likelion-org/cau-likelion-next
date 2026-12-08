@@ -125,7 +125,7 @@ const Content = styled.div`
   gap: 52px;
 `;
 
-const Title = styled.p`
+const Title = styled.h2`
   ${typographyCss(Typography.display2.bold)}
   color: ${Black.b900};
   margin: 0;

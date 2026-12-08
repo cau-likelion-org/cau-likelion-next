@@ -104,7 +104,7 @@ const TextGroup = styled.div`
   }
 `;
 
-const Title = styled.p`
+const Title = styled.h1`
   ${typographyCss(Typography.display2.bold)}
   width: 100%;
   margin: 0;
