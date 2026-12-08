@@ -6,7 +6,7 @@ import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import ListboxSelect from '@common/select/ListboxSelect';
 import TextField from '@common/textField/TextField';
 import AddCardButton from '@mypage/AddCardButton';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import CharCount from '@common/charCount/CharCount';
 import { getFileNameFromUrl, invertRecord } from '@utils/index';
 import useListItems from 'src/hooks/useListItems';
@@ -219,9 +219,9 @@ const ActivityCard = ({
         />
       </Row>
       {!disabled && (
-        <ButtonRow>
+        <RemoveCardButtonRow>
           <RemoveCardButton onClick={onRemove} />
-        </ButtonRow>
+        </RemoveCardButtonRow>
       )}
     </Card>
   );
@@ -274,12 +274,6 @@ const PageLinkSelect = styled(ListboxSelect)`
   flex: 1 0 0;
   min-width: 0;
   width: auto;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;
 
 const ImageFieldHeading = styled.p`

@@ -4,7 +4,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import { createId } from '@utils/listSync';
 import { IcHandleDesktop } from '@assets/svg';
 import useDragReorder from 'src/hooks/useDragReorder';
@@ -75,9 +75,9 @@ const FaqCardList = ({
               description={showErrors && isUnfilled(item.answer) ? '답변 내용을 입력해 주세요.' : undefined}
             />
             {!disabled && (
-              <ButtonRow>
+              <RemoveCardButtonRow>
                 <RemoveCardButton onClick={() => removeItem(item.id)} disabled={items.length <= minItems} />
-              </ButtonRow>
+              </RemoveCardButtonRow>
             )}
           </Body>
         </Card>
@@ -113,10 +113,4 @@ const Body = styled.div`
   flex-direction: column;
   gap: 20px;
   min-width: 0;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;

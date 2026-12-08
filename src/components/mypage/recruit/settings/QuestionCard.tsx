@@ -5,7 +5,7 @@ import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Switch from '@common/switch/Switch';
 import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import { createId } from '@utils/listSync';
 import { IcCircleClose, IcHandleDesktop, IcPlus } from '@assets/svg';
 import useDragReorder from 'src/hooks/useDragReorder';
@@ -170,9 +170,9 @@ const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemov
         </>
       )}
       {!readOnly && (
-        <ButtonRow>
+        <RemoveCardButtonRow>
           <RemoveCardButton onClick={onRemove} />
-        </ButtonRow>
+        </RemoveCardButtonRow>
       )}
     </Card>
   );
@@ -261,10 +261,4 @@ const ChoiceError = styled(FieldDescription)`
 
 const AddChoiceButton = styled(Button)`
   align-self: flex-start;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;

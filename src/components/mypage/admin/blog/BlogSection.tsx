@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import Button from '@common/button/Button';
 import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import { IcAdd, IcCircleClose, IcLink, IcSearch } from '@assets/svg';
 import useListItems from 'src/hooks/useListItems';
 import { BlogCategory } from 'src/apis/blog';
@@ -206,9 +206,9 @@ const BlogCard = ({
         description={showErrors && isUnfilled(item.url) ? '링크를 입력해 주세요.' : undefined}
       />
       {!disabled && (
-        <ButtonRow>
+        <RemoveCardButtonRow>
           <RemoveCardButton onClick={onRemove} />
-        </ButtonRow>
+        </RemoveCardButtonRow>
       )}
     </Card>
   );
@@ -257,12 +257,6 @@ const FieldWrapper = styled.div`
 
 const CategorySelect = styled(ListboxSelect)`
   flex: 0 0 160px;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;
 
 const ClearButton = styled.button`
