@@ -143,10 +143,6 @@ const AttachedRow = styled.div`
 const AttachedFileName = styled(TextField)`
   flex: 1 0 0;
   min-width: 0;
-
-  input {
-    text-decoration: underline;
-  }
 `;
 
 const AttachedRemove = styled.div`
