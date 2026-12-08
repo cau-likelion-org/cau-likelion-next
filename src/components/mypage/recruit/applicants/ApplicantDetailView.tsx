@@ -152,7 +152,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
         setShowErrors(true);
         return;
       }
-      showToast('negative', '변경사항을 저장하지 못했습니다. 다시 시도해 주세요.');
+      showToast('negative', '변경사항을 저장하지 못했습니다.\n다시 시도해 주세요.');
     },
   });
 
@@ -164,14 +164,14 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
     },
     onError: () => {
       setIsDeleteOpen(false);
-      showToast('negative', '지원서를 삭제하지 못했습니다. 다시 시도해 주세요.');
+      showToast('negative', '지원서를 삭제하지 못했습니다.\n다시 시도해 주세요.');
     },
   });
 
   const downloadMutation = useMutation({
     mutationFn: downloadFile,
     networkMode: 'always',
-    onError: () => showToast('negative', '파일을 불러올 수 없습니다'),
+    onError: () => showToast('negative', '파일을 불러올 수 없습니다.'),
   });
 
   const viewMutation = useMutation({
@@ -179,7 +179,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
     networkMode: 'always',
     onError: (_, { tab }) => {
       tab?.close();
-      showToast('negative', '파일을 불러올 수 없습니다');
+      showToast('negative', '파일을 불러올 수 없습니다.');
     },
   });
 

@@ -30,7 +30,7 @@ const MyPageRecruitSettings = () => {
 
   const [activeTab, setActiveTab] = useState(TAB_ITEMS[0].key);
   const { showToast, toastProps } = useToast();
-  const showSaveFailed = () => showToast('negative', '저장에 실패했습니다. 다시 시도해 주세요.');
+  const showSaveFailed = () => showToast('negative', '저장에 실패했습니다.\n다시 시도해 주세요.');
   const [isDirty, setIsDirty] = useState(false);
   const { isConfirmOpen, requestLeave, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 

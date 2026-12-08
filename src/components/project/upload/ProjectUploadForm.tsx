@@ -213,7 +213,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
     try {
       payload.images = await buildImagesPayload();
     } catch {
-      showToast('negative', '이미지 업로드에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      showToast('negative', '이미지 업로드에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
       setIsUploadingImages(false);
       return;
     }
@@ -229,7 +229,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
         allowLeave();
         router.push('/project');
       },
-      onError: () => showToast('negative', '저장에 실패했어요. 잠시 후 다시 시도해 주세요.'),
+      onError: () => showToast('negative', '저장에 실패했습니다.\n잠시 후 다시 시도해 주세요.'),
     });
   };
 
@@ -246,7 +246,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
         allowLeave();
         router.push('/project');
       },
-      onError: () => showToast('negative', '삭제에 실패했어요. 잠시 후 다시 시도해 주세요.'),
+      onError: () => showToast('negative', '삭제에 실패했습니다.\n잠시 후 다시 시도해 주세요.'),
     });
   };
 
@@ -447,7 +447,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
             </EditActionGroup>
           ) : (
             <>
-              <ActionDescription>등록 후 수정할 수 있어요</ActionDescription>
+              <ActionDescription>등록 후 수정할 수 있어요.</ActionDescription>
               <Button variant="solid" color="primary" size="large" onClick={handleSubmit} loading={isSubmitting}>
                 등록하기
               </Button>

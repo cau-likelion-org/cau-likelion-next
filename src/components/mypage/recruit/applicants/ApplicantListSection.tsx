@@ -134,7 +134,7 @@ const ApplicantListSection = () => {
       ),
     onSuccess: (blob) =>
       downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toKstDateString(new Date()).replace(/-/g, '')}.csv`, blob),
-    onError: () => showToast('negative', 'CSV 다운로드에 실패했습니다. 다시 시도해 주세요.'),
+    onError: () => showToast('negative', 'CSV 다운로드에 실패했습니다.\n다시 시도해 주세요.'),
   });
 
   return (
@@ -204,9 +204,9 @@ const ApplicantListSection = () => {
           {applicantsQuery.isPending ? null : applicantsQuery.isError ? (
             <Empty variant="error" />
           ) : applicants.length === 0 ? (
-            <Empty message="아직 지원자가 없습니다" />
+            <Empty message="아직 지원자가 없습니다." />
           ) : filtered.length === 0 ? (
-            <Empty message="검색 결과가 없습니다" />
+            <Empty message="검색 결과가 없습니다." />
           ) : (
             <TableArea>
               <HorizontalScrollArea>

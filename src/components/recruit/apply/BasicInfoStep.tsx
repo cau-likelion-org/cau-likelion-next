@@ -46,7 +46,7 @@ const getPortalImageError = (file: File) => {
   return undefined;
 };
 
-const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해주세요';
+const UPLOAD_ERROR_MESSAGE = '업로드에 실패했습니다. 다시 시도해 주세요.';
 
 const toDigits = (value: string, maxLength: number) => value.replace(/\D/g, '').slice(0, maxLength);
 
@@ -272,7 +272,7 @@ const BasicInfoForm = ({
           options={options.grades}
           value={grade}
           status={toFieldStatus(errors.grade)}
-          description={errors.grade ?? '3월 기준으로 선택해주세요'}
+          description={errors.grade ?? '3월 기준으로 선택해주세요.'}
           onChange={setGrade}
         />
         <ApplyTextarea
@@ -290,7 +290,7 @@ const BasicInfoForm = ({
           options={options.enrollments}
           value={enrollmentStatus}
           status={toFieldStatus(errors.enrollmentStatus)}
-          description={errors.enrollmentStatus ?? '3월 기준으로 선택해주세요'}
+          description={errors.enrollmentStatus ?? '3월 기준으로 선택해주세요.'}
           onChange={setEnrollmentStatus}
         />
         <ApplyFileField

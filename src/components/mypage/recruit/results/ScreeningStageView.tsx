@@ -233,7 +233,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
 
   const documentPublished = data.publish.DOCUMENT.status === 'PUBLISHED';
   if (stage === 'FINAL' && !documentPublished) {
-    return <StageEmpty message="면접 전형은 서류 결과 공개 후 입력할 수 있습니다" />;
+    return <StageEmpty message="면접 전형은 서류 결과 공개 후 입력할 수 있습니다." />;
   }
 
   const eligible =

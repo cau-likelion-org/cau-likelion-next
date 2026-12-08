@@ -31,7 +31,7 @@ const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
       await navigator.clipboard.writeText(EMAIL);
       setIsEmailModalOpen(true);
     } catch {
-      showToast('negative', '이메일 복사에 실패했습니다. 다시 시도해주세요');
+      showToast('negative', '이메일 복사에 실패했습니다.\n다시 시도해 주세요.');
     }
   };
 
@@ -67,7 +67,7 @@ const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
         <EmailCopyModal
           email={EMAIL}
           onClose={() => setIsEmailModalOpen(false)}
-          onCopyFailed={() => showToast('negative', '이메일 복사에 실패했습니다. 다시 시도해주세요')}
+          onCopyFailed={() => showToast('negative', '이메일 복사에 실패했습니다.\n다시 시도해 주세요.')}
         />
       )}
       <ToastWrapper>

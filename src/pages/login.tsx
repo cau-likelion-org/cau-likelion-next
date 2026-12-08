@@ -38,7 +38,7 @@ const TOAST_CONFIG_BY_FLAG: Record<string, ToastContent> = {
 };
 const TOAST_FLAG_KEYS = Object.keys(TOAST_CONFIG_BY_FLAG);
 
-const GOOGLE_LOGIN_FAILED_MESSAGE = '로그인에 실패했어요. 새로고침 후 다시 시도해주세요.';
+const GOOGLE_LOGIN_FAILED_MESSAGE = '로그인에 실패했습니다.\n새로고침 후 다시 시도해 주세요.';
 
 const Login = () => {
   useAuthRedirect();
@@ -127,7 +127,7 @@ const Login = () => {
         </GuideText>
         <GuideText>
           신규모집 지원자의 경우 ‘지원하기’ 페이지를
-          <MobileBreak /> 이용해주세요
+          <MobileBreak /> 이용해주세요.
         </GuideText>
       </GuideBox>
     </Wrapper>

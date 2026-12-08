@@ -71,7 +71,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
     >
       <Inset>
         {applicants.length === 0 ? (
-          <Empty message="서류 합격자가 없습니다" />
+          <Empty message="서류 합격자가 없습니다." />
         ) : (
           <TableArea>
             <HorizontalScrollArea trackGap={40}>

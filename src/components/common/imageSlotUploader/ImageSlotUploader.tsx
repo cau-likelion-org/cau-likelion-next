@@ -54,7 +54,7 @@ const ImageSlotUploader = ({ slots, maxCount, addable = false }: ImageSlotUpload
             <UploadGuide>
               사진을 {maxCount}장까지 업로드하고
               <br />
-              표지가 되는 대표사진을 선택해주세요
+              표지가 되는 대표사진을 선택해주세요.
             </UploadGuide>
             <HiddenFileInput
               type="file"

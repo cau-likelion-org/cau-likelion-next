@@ -132,7 +132,7 @@ const MyPageAttendance = () => {
   const saveMutation = useMutation({
     mutationFn: (updates: AttendanceStatusUpdate[]) => updateAttendanceBatch(tokenState, updates),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: attendanceQueryKey }),
-    onError: () => showToast('negative', '출결 저장에 실패했습니다. 다시 시도해 주세요.'),
+    onError: () => showToast('negative', '출결 저장에 실패했습니다.\n다시 시도해 주세요.'),
   });
 
   const handleSave = (updates: AttendanceStatusUpdate[]) => {

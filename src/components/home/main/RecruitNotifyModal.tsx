@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
@@ -25,15 +25,19 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
   const [email, setEmail] = useState('');
   const [showEmailError, setShowEmailError] = useState(false);
   const closeWithToast = useRecruitModalStore((state) => state.closeWithToast);
+  const showToast = useRecruitModalStore((state) => state.showToast);
 
   const titleId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
   useFocusTrap(modalRef, onClose);
 
-  const { data: availableParts } = useQuery({
+  const { data: availableParts, isError: isPartsError } = useQuery({
     queryKey: ['recruitment-available-parts'],
     queryFn: getAvailableParts,
   });
+  useEffect(() => {
+    if (isPartsError) showToast('negative', '파트 정보를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.');
+  }, [isPartsError, showToast]);
   const visibleParts = useMemo(() => excludeCommonPart(availableParts ?? []), [availableParts]);
   const departmentOptions = useMemo(() => visibleParts.map((part) => part.name), [visibleParts]);
   const selectedPart = useMemo(() => visibleParts.find((part) => part.name === department), [visibleParts, department]);
@@ -47,7 +51,7 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
       closeWithToast('positive', '사전 알림 신청이 완료되었습니다.');
     },
     onError: () => {
-      closeWithToast('negative', '알림 신청에 실패했습니다. 잠시 후 다시 시도해주세요.');
+      closeWithToast('negative', '사전 알림 신청에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
     },
   });
 
@@ -94,7 +98,7 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               status={isEmailInvalid ? 'negative' : 'normal'}
-              description={isEmailInvalid ? '이메일 형식이 맞지 않습니다' : undefined}
+              description={isEmailInvalid ? '이메일 형식이 맞지 않습니다.' : undefined}
             />
             <Promo>
               <PromoText>

@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
-import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
+import { ToastWrapper } from '@common/toast/toastLayout';
 import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
 import { AssignmentCreateRequest, MANAGED_ASSIGNMENTS_QUERY_KEY, createAssignments } from 'src/apis/assignment';
 import useStaffOnly from 'src/hooks/useStaffOnly';
@@ -32,7 +32,8 @@ const AssignmentCreatePage = () => {
       showToast(
         'negative',
         <>
-          과제 생성에 실패했습니다. <NarrowBreak />
+          과제 생성에 실패했습니다.
+          <br />
           잠시 후 다시 시도해 주세요.
         </>,
       ),
@@ -44,7 +45,7 @@ const AssignmentCreatePage = () => {
   return (
     <>
       <ToastWrapper>
-        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       <AssignmentCreateForm
         partName={userProfile.partName}

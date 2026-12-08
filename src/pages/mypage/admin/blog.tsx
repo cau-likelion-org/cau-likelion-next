@@ -112,7 +112,7 @@ const MyPageAdminBlog = () => {
       showToast('positive', '변경사항이 저장되었습니다.');
       setIsEditing(false);
     } catch (error) {
-      showToast('negative', getServerMessage(error) ?? '저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      showToast('negative', getServerMessage(error) ?? '저장 중 오류가 발생했습니다.\n다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }

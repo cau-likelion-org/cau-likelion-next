@@ -10,7 +10,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
-import { NarrowBreak, ToastWrapper, WIDE_TOAST_WIDTH } from '@common/toast/toastLayout';
+import { ToastWrapper } from '@common/toast/toastLayout';
 import AssignmentInfoCard from '@mypage/assignment/week/status/AssignmentInfoCard';
 import AssignmentSubmissionTable from '@mypage/assignment/week/status/AssignmentSubmissionTable';
 import {
@@ -88,7 +88,8 @@ const MyPageAssignmentDetail = () => {
 
   const failureText = (action: string) => (
     <>
-      {action}에 실패했습니다. <NarrowBreak />
+      {action}에 실패했습니다.
+      <br />
       잠시 후 다시 시도해 주세요.
     </>
   );
@@ -118,7 +119,7 @@ const MyPageAssignmentDetail = () => {
 
   const blockBeforeDeadline = (deadline: string) => {
     if (Date.now() >= new Date(deadline).getTime()) return false;
-    showToast('negative', '과제 마감일 이전 승인/반려 처리는 불가능합니다.');
+    showToast('negative', '과제 마감일 이전 승인/반려 처리는\n불가능합니다.');
     return true;
   };
 
@@ -232,7 +233,7 @@ const MyPageAssignmentDetail = () => {
       )}
 
       <ToastWrapper>
-        <Toast {...toastProps} width={WIDE_TOAST_WIDTH} />
+        <Toast {...toastProps} />
       </ToastWrapper>
 
       {rejectTarget != null && <AssignmentRejectModal onClose={() => setRejectTarget(null)} onSubmit={confirmReject} />}

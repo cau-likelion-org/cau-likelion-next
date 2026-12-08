@@ -92,7 +92,7 @@ const MyPageAdminMembers = () => {
       const status = error instanceof AxiosError ? error.response?.status : undefined;
       // 400(형식 오류)/409(중복 이메일)는 AllowedMemberSection이 행 단위로 안내하므로 별도 토스트를 띄우지 않는다.
       if (status === 400 || status === 409) return;
-      showToast('negative', '예비 회원 목록 저장에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '예비 회원 목록 저장에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 
@@ -104,7 +104,7 @@ const MyPageAdminMembers = () => {
       setIsCreateModalOpen(false);
       showToast('positive', '기수/파트가 생성되었습니다.');
     },
-    onError: () => showToast('negative', '기수/파트 생성에 실패했습니다. 다시 시도해 주세요.'),
+    onError: () => showToast('negative', '기수/파트 생성에 실패했습니다.\n다시 시도해 주세요.'),
   });
 
   const setCurrentGenerationMutation = useMutation({
@@ -112,7 +112,7 @@ const MyPageAdminMembers = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: GENERATIONS_QUERY_KEY });
     },
-    onError: () => showToast('negative', '현재 활동 기수 전환에 실패했습니다. 다시 시도해 주세요.'),
+    onError: () => showToast('negative', '현재 활동 기수 전환에 실패했습니다.\n다시 시도해 주세요.'),
   });
 
   // 기수 전환 시, 직전까지 활동하던 기수의 아기사자는 이제 활동 기수가 아니므로 어른사자로 함께 전환한다
@@ -147,7 +147,7 @@ const MyPageAdminMembers = () => {
       }
       showToast('positive', '기수 전환, 권한 변경이 완료되었습니다.');
     } catch {
-      showToast('negative', '기수 전환에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '기수 전환에 실패했습니다.\n다시 시도해 주세요.');
     }
   };
 
@@ -190,7 +190,7 @@ const MyPageAdminMembers = () => {
     onError: (error) => {
       // 회원별 실패는 MemberSection이 행 단위로 안내하므로 별도 토스트를 띄우지 않는다.
       if (error instanceof MemberSaveError) return;
-      showToast('negative', '회원 정보 저장에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '회원 정보 저장에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 

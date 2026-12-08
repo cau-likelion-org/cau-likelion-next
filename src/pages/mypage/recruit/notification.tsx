@@ -118,7 +118,7 @@ const MyPageRecruitNotification = () => {
       }
     },
     onError: () => {
-      showToast('negative', '메일 예약 발송에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '메일 예약 발송에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 
@@ -131,7 +131,7 @@ const MyPageRecruitNotification = () => {
       showToast('positive', '발송 실패건을 재발송했습니다.');
     },
     onError: () => {
-      showToast('negative', '재발송에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '재발송에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 
@@ -145,7 +145,7 @@ const MyPageRecruitNotification = () => {
       showToast('positive', '메일을 수정했습니다.');
     },
     onError: () => {
-      showToast('negative', '메일 수정에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '메일 수정에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 
@@ -158,7 +158,7 @@ const MyPageRecruitNotification = () => {
       showToast('positive', '발송을 취소했습니다.');
     },
     onError: () => {
-      showToast('negative', '발송 취소에 실패했습니다. 다시 시도해 주세요.');
+      showToast('negative', '발송 취소에 실패했습니다.\n다시 시도해 주세요.');
     },
   });
 
