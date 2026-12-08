@@ -5,7 +5,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import useListItems from 'src/hooks/useListItems';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
@@ -119,9 +119,9 @@ const CurriculumSection = ({
             onChange={(event) => updateWeek(week.id, { description: event.target.value })}
           />
           {!disabled && (
-            <ButtonRow>
+            <RemoveCardButtonRow>
               <RemoveCardButton onClick={() => removeWeek(week.id)} />
-            </ButtonRow>
+            </RemoveCardButtonRow>
           )}
         </Card>
       ))}
@@ -176,10 +176,4 @@ const WeekFieldWrapper = styled.div`
 const TitleFieldWrapper = styled.div`
   flex: 1 0 0;
   min-width: 0;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;

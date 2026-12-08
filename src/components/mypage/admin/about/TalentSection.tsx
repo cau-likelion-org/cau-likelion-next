@@ -4,7 +4,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
-import RemoveCardButton from '@mypage/RemoveCardButton';
+import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import useListItems from 'src/hooks/useListItems';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Black, Line } from '@utils/constant/color';
@@ -66,9 +66,9 @@ const TalentSection = ({
             description={showErrors && isUnfilled(item.content) ? '인재상을 입력해 주세요.' : undefined}
           />
           {!disabled && (
-            <ButtonRow>
+            <RemoveCardButtonRow>
               <RemoveCardButton onClick={() => removeItem(item.id)} />
-            </ButtonRow>
+            </RemoveCardButtonRow>
           )}
         </Card>
       ))}
@@ -101,12 +101,6 @@ const Card = styled.div`
   border: 1px solid ${Line.subtle};
   border-radius: 14px;
   background-color: ${BackgroundWhite.secondary};
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
 `;
 
 const Row = styled.div`
