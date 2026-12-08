@@ -13,7 +13,6 @@ export interface ThumbnailProps {
   border?: boolean;
   overlay?: ReactNode;
   sizes?: string;
-  unoptimized?: boolean;
   priority?: boolean;
   onError?: () => void;
   onLoad?: () => void;
@@ -28,7 +27,6 @@ const Thumbnail = ({
   border = false,
   overlay,
   sizes = '100vw',
-  unoptimized = false,
   priority = false,
   onError,
   onLoad,
@@ -41,7 +39,7 @@ const Thumbnail = ({
         alt={alt}
         fill
         sizes={sizes}
-        unoptimized={unoptimized}
+        unoptimized
         priority={priority}
         style={{ objectFit: 'cover' }}
         referrerPolicy="no-referrer"
