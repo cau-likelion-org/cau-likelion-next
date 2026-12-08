@@ -10,7 +10,8 @@ const useEditableSetting = <T>(
   const [values, setValues] = useState(initialValues);
   const [savedValues, setSavedValues] = useState(initialValues);
   const [isEditing, setIsEditing] = useState(startEditing);
-  useNotifyDirtyChange(JSON.stringify(values) !== JSON.stringify(savedValues), onDirtyChange);
+  const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
+  useNotifyDirtyChange(isDirty, onDirtyChange);
 
   const startEdit = () => setIsEditing(true);
 
@@ -25,7 +26,7 @@ const useEditableSetting = <T>(
     setIsEditing(false);
   };
 
-  return { values, setValues, savedValues, isEditing, startEdit, finishSave, cancelEdit };
+  return { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit };
 };
 
 export default useEditableSetting;

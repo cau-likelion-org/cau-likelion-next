@@ -88,7 +88,7 @@ const SecondStepQuestionForm = ({
   const queryClient = useQueryClient();
   const hasQuestions = initialValues.parts.some((part) => part.questions.length > 0);
   const [hasSaved, setHasSaved] = useState(hasQuestions);
-  const { values, setValues, savedValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
     initialValues,
     { startEditing: !initialValues.isLocked && !hasQuestions, onDirtyChange },
   );
@@ -205,7 +205,7 @@ const SecondStepQuestionForm = ({
                 취소
               </Button>
             )}
-            <Button disabled={!hasSaved && !isValid} loading={saveMutation.isPending} onClick={requestSave}>
+            <Button disabled={hasSaved && !isDirty} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
