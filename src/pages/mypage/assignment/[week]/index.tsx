@@ -6,6 +6,9 @@ import styled from 'styled-components';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import BackHeader from '@common/header/BackHeader';
 import Button from '@common/button/Button';
+import EmptyState from '@common/emptyState/EmptyState';
+import CircularLoading from '@common/loading/CircularLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import AssignmentSubmitCard, {
@@ -59,7 +62,11 @@ const AssignmentSubmit = () => {
 
   useLoginRequired();
 
-  const { data: weekGroups } = useQuery<MyAssignmentHistoryWeekGroup[]>({
+  const {
+    data: weekGroups,
+    isPending: isWeekGroupsPending,
+    isError: isWeekGroupsError,
+  } = useQuery<MyAssignmentHistoryWeekGroup[]>({
     queryKey: [...MY_ASSIGNMENT_HISTORY_QUERY_KEY, week],
     queryFn: () => getMyAssignmentHistory(tokenState, week),
     enabled: !!tokenState.access && Number.isFinite(week),
@@ -193,6 +200,12 @@ const AssignmentSubmit = () => {
               </DueDate>
             )}
           </SessionRow>
+          {isWeekGroupsPending && (
+            <LoadingArea minHeight={300}>
+              <CircularLoading size={32} />
+            </LoadingArea>
+          )}
+          {isWeekGroupsError && <EmptyState variant="error" />}
           {entries.map(({ item, submission, canSubmit }) => (
             <AssignmentSubmitCard
               key={item.id}

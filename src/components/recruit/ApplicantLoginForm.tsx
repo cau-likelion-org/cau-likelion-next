@@ -47,9 +47,10 @@ export interface ApplicantLoginFormProps {
   title: string;
   isApplyOpen: boolean;
   onSubmittedHistory: (history: SubmittedHistory) => void;
+  loading?: boolean;
 }
 
-const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: ApplicantLoginFormProps) => {
+const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory, loading = false }: ApplicantLoginFormProps) => {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -130,7 +131,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory }: Applican
           }}
         />
         <Actions>
-          <LoginButton type="submit" disabled={!canLogin} loading={loginMutation.isPending}>
+          <LoginButton type="submit" disabled={!canLogin} loading={loginMutation.isPending || loading}>
             로그인
           </LoginButton>
           <ResetPasswordButton onClick={() => router.push('/recruit/reset-password')}>

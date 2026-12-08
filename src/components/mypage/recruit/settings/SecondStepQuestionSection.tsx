@@ -6,7 +6,7 @@ import Alert from '@common/alert/Alert';
 import Button from '@common/button/Button';
 import Category from '@common/category/Category';
 import EmptyState from '@common/emptyState/EmptyState';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import { createId } from '@utils/listSync';
 import { IcPlus } from '@assets/svg';
@@ -254,7 +254,7 @@ const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuest
   if (queries.some((query) => query.isPending)) {
     return (
       <LoadingArea minHeight={300}>
-        <LinearLoading />
+        <CircularLoading size={32} />
       </LoadingArea>
     );
   }

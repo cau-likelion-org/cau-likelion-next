@@ -8,7 +8,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/AdminEditLayout';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import IntroduceSection, { LandingMetrics, isMetricsInvalid } from '@mypage/admin/landing/IntroduceSection';
 import TrackSection, { TrackIntroItem, isTrackItemInvalid } from '@mypage/admin/landing/TrackSection';
 import ActivitySection, {
@@ -139,9 +139,6 @@ const MyPageAdminLanding = () => {
     projects !== undefined &&
     faqs !== undefined;
   const isDataError = isIntroduceError || isTracksError || isActivitiesError || isProjectsError || isFaqsError;
-  const dataLoadProgress =
-    [introduce, tracks, activities, projects, faqs].filter((item) => item !== undefined).length / 5;
-
   const [isEditing, setIsEditing] = useState(false);
   const [introduceMetrics, setIntroduceMetrics, introduceDraft] = useServerDraft(
     [introduce],
@@ -291,7 +288,7 @@ const MyPageAdminLanding = () => {
         onSave={handleSave}
         isDataError={isDataError}
         isDataLoaded={isDataLoaded}
-        loadingIndicator={<LinearLoading progress={dataLoadProgress} />}
+        loadingIndicator={<CircularLoading size={32} />}
         contentRef={contentRef}
       >
         <IntroduceSection

@@ -5,6 +5,8 @@ import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
+import CircularLoading from '@common/loading/CircularLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
@@ -201,7 +203,11 @@ const ApplicantListSection = () => {
               onChange={(event) => changeKeyword(event.target.value)}
             />
           </Filters>
-          {applicantsQuery.isPending ? null : applicantsQuery.isError ? (
+          {applicantsQuery.isPending ? (
+            <LoadingArea minHeight={300}>
+              <CircularLoading size={32} />
+            </LoadingArea>
+          ) : applicantsQuery.isError ? (
             <Empty variant="error" />
           ) : applicants.length === 0 ? (
             <Empty message="아직 지원자가 없습니다." />

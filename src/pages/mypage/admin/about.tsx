@@ -8,7 +8,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/AdminEditLayout';
-import LinearLoading from '@common/loading/LinearLoading';
+import CircularLoading from '@common/loading/CircularLoading';
 import TalentSection, { TalentItem, isTalentItemsInvalid } from '@mypage/admin/about/TalentSection';
 import CurriculumSection, {
   CurriculumTrackItems,
@@ -122,8 +122,6 @@ const MyPageAdminAbout = () => {
   const isDataLoaded =
     talents !== undefined && tracks !== undefined && curriculums !== undefined && roadmap !== undefined;
   const isDataError = isTalentsError || isTracksError || isCurriculumsError || isRoadmapError;
-  const dataLoadProgress = [talents, tracks, curriculums, roadmap].filter((item) => item !== undefined).length / 4;
-
   const [isEditing, setIsEditing] = useState(false);
   const [talentItems, setTalentItems, talentDraft] = useServerDraft<TalentItem[]>(
     [talents],
@@ -244,7 +242,7 @@ const MyPageAdminAbout = () => {
         onSave={handleSave}
         isDataError={isDataError}
         isDataLoaded={isDataLoaded}
-        loadingIndicator={<LinearLoading progress={dataLoadProgress} />}
+        loadingIndicator={<CircularLoading size={32} />}
         contentRef={contentRef}
       >
         <TalentSection items={talentItems} onChange={setTalentItems} showErrors={showErrors} disabled={!isEditing} />
