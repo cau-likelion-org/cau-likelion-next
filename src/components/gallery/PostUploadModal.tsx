@@ -130,7 +130,18 @@ const PostUploadModal = ({
   // 다시 뜨지 않는다. key를 바꿔 Toast를 강제로 새로 마운트시켜 항상 다시 노출되게 한다.
   const [toastKey, setToastKey] = useState(0);
 
-  const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
+  const { data: generations, isError: isGenerationsError } = useQuery({
+    queryKey: GENERATIONS_QUERY_KEY,
+    queryFn: getGenerations,
+  });
+  const [prevGenerationsError, setPrevGenerationsError] = useState(false);
+  if (isGenerationsError !== prevGenerationsError) {
+    setPrevGenerationsError(isGenerationsError);
+    if (isGenerationsError) {
+      showToast('negative', '기수 정보를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.');
+      setToastKey((prev) => prev + 1);
+    }
+  }
 
   const { matchedGeneration, generationError } = useGenerationValidation(generation, generations, (message) => {
     showToast('negative', message);
