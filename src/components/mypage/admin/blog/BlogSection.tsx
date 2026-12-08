@@ -214,7 +214,7 @@ const BlogCard = ({
   );
 };
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   gap: 20px;

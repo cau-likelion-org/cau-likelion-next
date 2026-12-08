@@ -142,7 +142,7 @@ const CountCell = ({ width, value }: { width: number; value: number }) => (
   </Value>
 );
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -151,7 +151,7 @@ const Section = styled.div`
   min-width: 0;
 `;
 
-const SectionTitle = styled.p`
+const SectionTitle = styled.h2`
   margin: 0;
   width: 100%;
   color: ${Label.normal};

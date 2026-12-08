@@ -85,7 +85,7 @@ const TotalScoreCard = ({ score }: { score: number }) => (
   </TotalCardWrapper>
 );
 
-const Section = styled.div`
+const Section = styled.section`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -93,7 +93,7 @@ const Section = styled.div`
   width: 100%;
 `;
 
-const SectionTitle = styled.p`
+const SectionTitle = styled.h2`
   margin: 0;
   width: 100%;
   color: ${Label.normal};

@@ -83,7 +83,7 @@ const TitleRow = styled.div`
   width: 100%;
 `;
 
-const PageTitle = styled.p`
+const PageTitle = styled.h2`
   margin: 0;
   color: ${Label.normal};
   ${typographyCss(Typography.heading2.bold)}
