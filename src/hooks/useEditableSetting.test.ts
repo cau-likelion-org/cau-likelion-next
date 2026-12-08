@@ -24,10 +24,21 @@ describe('useEditableSetting', () => {
 
   it('값을 바꾸면 미저장 변경을 알린다', () => {
     const { result, onDirtyChange } = setup(true);
+    expect(result.current.isDirty).toBe(false);
 
     act(() => result.current.setValues({ title: '수정한 공고' }));
 
+    expect(result.current.isDirty).toBe(true);
     expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('바꾼 값을 저장된 값과 같게 되돌리면 미저장 변경이 없다', () => {
+    const { result } = setup(true);
+    act(() => result.current.setValues({ title: '수정한 공고' }));
+
+    act(() => result.current.setValues({ title: '공고' }));
+
+    expect(result.current.isDirty).toBe(false);
   });
 
   it('저장하면 그 값을 저장된 값으로 삼고 편집을 끝낸다', () => {

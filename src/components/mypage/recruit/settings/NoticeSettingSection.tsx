@@ -128,7 +128,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const queryClient = useQueryClient();
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
   const [hasSaved, setHasSaved] = useState(!!notice?.applyStartAt);
-  const { values, setValues, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+  const { values, setValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
     toNoticeSetting(notice),
     { startEditing: !hasSaved, onDirtyChange },
   );
@@ -265,7 +265,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
                 취소
               </Button>
             )}
-            <Button disabled={!hasSaved && !isFilled} loading={saveMutation.isPending} onClick={requestSave}>
+            <Button disabled={hasSaved && !isDirty} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>

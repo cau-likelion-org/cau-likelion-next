@@ -46,6 +46,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
   const {
     values: quotas,
     setValues: setQuotas,
+    isDirty,
     isEditing,
     startEdit,
     finishSave,
@@ -141,7 +142,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
                 취소
               </Button>
             )}
-            <Button disabled={!hasSaved && !isFilled} loading={saveMutation.isPending} onClick={requestSave}>
+            <Button disabled={hasSaved && !isDirty} loading={saveMutation.isPending} onClick={requestSave}>
               저장
             </Button>
           </>
