@@ -9,7 +9,7 @@ const TRANSITION_MS = 300;
 // react-hooks/purity가 useRef 초기값으로 넘기는 Date.now() 호출을 막아서, 계측용 타임스탬프는 밖에서 받는다
 const now = () => Date.now();
 
-const ImageCarousel = ({ images }: { images: string[] }) => {
+const ImageCarousel = ({ images, title }: { images: string[]; title: string }) => {
   const router = useRouter();
   const isLoopable = images.length > 1;
   const slides = isLoopable ? [...images, images[0]] : images;
@@ -73,10 +73,10 @@ const ImageCarousel = ({ images }: { images: string[] }) => {
           style={{ transform: `translateX(-${slideIndex * 100}%)`, transition: isAnimated ? undefined : 'none' }}
         >
           {slides.map((image, index) => (
-            <ImageSlide key={`${image}-${index}`}>
+            <ImageSlide key={`${image}-${index}`} aria-hidden={index === images.length || undefined}>
               <Image
                 src={image}
-                alt="프로젝트 이미지"
+                alt={index === images.length ? '' : `${title} 이미지 ${index + 1}/${images.length}`}
                 fill
                 unoptimized
                 style={{ objectFit: 'contain', objectPosition: 'center' }}
