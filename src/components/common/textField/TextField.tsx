@@ -61,7 +61,7 @@ const TextField = ({
   };
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       {heading && (
         <Heading>
           <HeadingLabel htmlFor={inputId}>{heading}</HeadingLabel>
@@ -105,13 +105,13 @@ const TextField = ({
           {description}
         </FieldDescription>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default TextField;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

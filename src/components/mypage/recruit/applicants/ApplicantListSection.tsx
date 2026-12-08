@@ -140,7 +140,7 @@ const ApplicantListSection = () => {
   });
 
   return (
-    <Root>
+    <Wrapper>
       <TitleRow>
         <Title>지원자 목록</Title>
         <Button
@@ -258,7 +258,7 @@ const ApplicantListSection = () => {
       <ToastWrapper>
         <Toast {...toastProps} />
       </ToastWrapper>
-    </Root>
+    </Wrapper>
   );
 };
 
@@ -270,7 +270,7 @@ const Cell = ({ value, width }: { value?: string | null; width: number }) => (
   </BodyCell>
 );
 
-const Root = styled.section`
+const Wrapper = styled.section`
   display: flex;
   flex-direction: column;
   gap: 32px;

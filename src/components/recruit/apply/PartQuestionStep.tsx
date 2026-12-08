@@ -226,7 +226,7 @@ const PartQuestionForm = ({
   };
 
   return (
-    <Root ref={rootRef}>
+    <Wrapper ref={rootRef}>
       <ToastWrapper>
         <Toast {...toastProps} />
       </ToastWrapper>
@@ -333,7 +333,7 @@ const PartQuestionForm = ({
           onConfirm={() => submitMutation.mutate()}
         />
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
@@ -363,7 +363,7 @@ const PartQuestionStep = ({ roundPartId, ...props }: PartQuestionStepProps) => {
 
 export default PartQuestionStep;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 78px;

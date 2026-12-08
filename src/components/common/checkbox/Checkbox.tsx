@@ -62,7 +62,7 @@ const Checkbox = ({
   }, [indeterminate]);
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       <ControlWrapper $tight={tight}>
         <Box
           as="input"
@@ -92,13 +92,13 @@ const Checkbox = ({
           {label}
         </LabelText>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default Checkbox;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;

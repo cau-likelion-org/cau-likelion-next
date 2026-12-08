@@ -52,7 +52,7 @@ const DateTimeInput = ({
   const descriptionId = useId();
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       <Box $status={status} $inactive={readOnly || disabled}>
         <Icon width={22} height={22} />
         <Text $filled={!!value} $disabled={disabled} $highlight={highlight}>
@@ -77,13 +77,13 @@ const DateTimeInput = ({
           {description}
         </FieldDescription>
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default DateTimeInput;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

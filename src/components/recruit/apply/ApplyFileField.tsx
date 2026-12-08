@@ -53,7 +53,7 @@ const ApplyFileField = ({
   };
 
   return (
-    <Root>
+    <Wrapper>
       <ApplyFieldHeading title={heading} required={required} trailing={headingTrailing} />
       {/* [다음]을 눌렀을 때 첫 오류 위치로 스크롤하기 위한 기준점 (useScrollToFirstError가 aria-invalid로 찾는다) */}
       <ErrorAnchor aria-invalid={!!error} tabIndex={-1}>
@@ -88,13 +88,13 @@ const ApplyFileField = ({
       </ErrorAnchor>
       <HiddenFileInput ref={inputRef} type="file" accept={accept} aria-label={heading} onChange={changeFile} />
       {!file && message && <FieldDescription $status={toFieldStatus(error)}>{message}</FieldDescription>}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default ApplyFileField;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;

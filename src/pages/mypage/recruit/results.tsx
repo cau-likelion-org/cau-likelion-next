@@ -53,7 +53,7 @@ const MyPageRecruitResults = () => {
   if (!isAuthorized) return <PageLoadingGate isError={isUserProfileError} />;
 
   return (
-    <Root>
+    <Wrapper>
       <TitleRow>
         <Title>전형 결과 관리</Title>
         {generation !== undefined && <RoundLabel>{generation}기 모집</RoundLabel>}
@@ -86,7 +86,7 @@ const MyPageRecruitResults = () => {
         <Toast {...toastProps} />
       </ToastWrapper>
       {isConfirmOpen && <LeaveConfirmAlert onCancel={cancelLeave} onConfirm={confirmLeave} />}
-    </Root>
+    </Wrapper>
   );
 };
 
@@ -102,7 +102,7 @@ MyPageRecruitResults.getLayout = function getLayout(page: ReactElement) {
 
 export default MyPageRecruitResults;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 38px;

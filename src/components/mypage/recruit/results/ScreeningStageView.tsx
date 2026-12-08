@@ -277,7 +277,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   };
 
   return (
-    <Root>
+    <Wrapper>
       {isLocked && publish.publishAt && (
         <Banner>
           <BannerText>
@@ -383,13 +383,13 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
           actions={[{ label: '확인', variant: 'primary', onClick: () => setNotice('') }]}
         />
       )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default ScreeningStageView;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 38px;

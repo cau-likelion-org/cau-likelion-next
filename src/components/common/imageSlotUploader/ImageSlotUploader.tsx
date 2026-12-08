@@ -45,7 +45,7 @@ const ImageSlotUploader = ({ slots, maxCount, addable = false }: ImageSlotUpload
   };
 
   return (
-    <Root>
+    <Wrapper>
       <MainThumbnail as={featuredImage ? 'div' : 'label'} $empty={!featuredImage}>
         {featuredImage ? (
           <MainThumbnailImage src={featuredImage} alt="대표 이미지" />
@@ -133,7 +133,7 @@ const ImageSlotUploader = ({ slots, maxCount, addable = false }: ImageSlotUpload
           );
         })}
       </ThumbnailRow>
-    </Root>
+    </Wrapper>
   );
 };
 
@@ -146,7 +146,7 @@ const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_OFFSET = -5;
 const FEATURED_OUTLINE = 2;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   width: 100%;
   display: flex;
   flex-direction: column;

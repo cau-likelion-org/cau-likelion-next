@@ -109,7 +109,7 @@ const TextSelect = ({
   };
 
   return (
-    <Root ref={wrapperRef} className={className}>
+    <Wrapper ref={wrapperRef} className={className}>
       <Trigger
         ref={triggerRef}
         role="combobox"
@@ -145,13 +145,13 @@ const TextSelect = ({
           </MenuPositioner>,
           document.body,
         )}
-    </Root>
+    </Wrapper>
   );
 };
 
 export default TextSelect;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   position: relative;
   display: inline-flex;
 `;

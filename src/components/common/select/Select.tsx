@@ -67,7 +67,7 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
   const isInteractive = !disabled && !readOnly;
 
   return (
-    <Root className={className}>
+    <Wrapper className={className}>
       {heading && (
         <Heading>
           <HeadingLabel htmlFor={selectId}>{heading}</HeadingLabel>
@@ -127,13 +127,13 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
           {description}
         </FieldDescription>
       )}
-    </Root>
+    </Wrapper>
   );
 });
 
 export default Select;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

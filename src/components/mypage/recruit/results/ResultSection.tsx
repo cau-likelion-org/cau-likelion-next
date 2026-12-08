@@ -22,7 +22,7 @@ const ResultSection = forwardRef<HTMLElement, ResultSectionProps>(function Resul
   ref,
 ) {
   return (
-    <Root ref={ref}>
+    <Wrapper ref={ref}>
       <Header>
         <Title>{title}</Title>
         {counts && <StatCounts items={counts} />}
@@ -35,13 +35,13 @@ const ResultSection = forwardRef<HTMLElement, ResultSectionProps>(function Resul
           </Button>
         </Actions>
       )}
-    </Root>
+    </Wrapper>
   );
 });
 
 export default ResultSection;
 
-const Root = styled.section`
+const Wrapper = styled.section`
   display: flex;
   flex-direction: column;
   gap: 32px;

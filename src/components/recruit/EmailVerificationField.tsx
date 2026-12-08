@@ -123,7 +123,7 @@ const EmailVerificationField = ({
   })();
 
   return (
-    <Root>
+    <Wrapper>
       <Row>
         <EmailTextField
           heading="이메일"
@@ -171,13 +171,13 @@ const EmailVerificationField = ({
           확인
         </ActionButton>
       </Row>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default EmailVerificationField;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;

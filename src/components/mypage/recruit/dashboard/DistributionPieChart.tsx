@@ -49,7 +49,7 @@ const DistributionPieChart = ({ label, items }: DistributionPieChartProps) => {
   const hovered = drawn.find((slice) => slice.label === hoveredLabel);
 
   return (
-    <Root>
+    <Wrapper>
       <ChartArea>
         {total === 0 ? (
           <Empty>
@@ -98,13 +98,13 @@ const DistributionPieChart = ({ label, items }: DistributionPieChartProps) => {
         )}
       </ChartArea>
       <Caption>{label}</Caption>
-    </Root>
+    </Wrapper>
   );
 };
 
 export default DistributionPieChart;
 
-const Root = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex: 1 0 0;
   flex-direction: column;

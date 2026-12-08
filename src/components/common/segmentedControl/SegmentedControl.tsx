@@ -61,7 +61,7 @@ const SegmentedControl = ({
   };
 
   return (
-    <Container
+    <Wrapper
       className={className}
       role="tablist"
       aria-label={rest['aria-label']}
@@ -107,20 +107,20 @@ const SegmentedControl = ({
           </Segment>
         );
       })}
-    </Container>
+    </Wrapper>
   );
 };
 
 export default SegmentedControl;
 
-interface ContainerProps {
+interface WrapperProps {
   $variant: SegmentedControlVariant;
   $height: number;
   $padding: number;
   $radius: number;
 }
 
-const Container = styled.div<ContainerProps>`
+const Wrapper = styled.div<WrapperProps>`
   position: relative;
   display: flex;
   align-items: center;

@@ -37,7 +37,7 @@ export interface MenuProps {
 
 const Menu = ({ className, variant = 'normal', cellPadding = 8, items, actionArea }: MenuProps) => {
   return (
-    <Container className={className}>
+    <Wrapper className={className}>
       <Content>
         {items.map((item) => (
           <Cell
@@ -79,13 +79,13 @@ const Menu = ({ className, variant = 'normal', cellPadding = 8, items, actionAre
           </TrailingButton>
         </ActionArea>
       )}
-    </Container>
+    </Wrapper>
   );
 };
 
 export default Menu;
 
-const Container = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   min-width: 140px;
