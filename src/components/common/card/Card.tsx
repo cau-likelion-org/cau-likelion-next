@@ -36,9 +36,9 @@ const CARD_GRID_SIZES =
 const PLATFORM_STYLE = {
   desktop: {
     gap: 10,
-    containerGap: 6,
+    infoAreaGap: 6,
     contentGap: 8,
-    containerPaddingX: 6,
+    infoAreaPaddingX: 6,
     overlayPadding: 14,
     overlayFontSize: 13,
     overlayLineHeight: 1.385,
@@ -54,9 +54,9 @@ const PLATFORM_STYLE = {
   },
   mobile: {
     gap: 8,
-    containerGap: 6,
+    infoAreaGap: 6,
     contentGap: 4,
-    containerPaddingX: 0,
+    infoAreaPaddingX: 0,
     overlayPadding: 10,
     overlayFontSize: 12,
     overlayLineHeight: 1.334,
@@ -135,7 +135,7 @@ const Card = ({
             </Overlay>
           )}
         </ThumbnailArea>
-        <InfoArea gap={style.containerGap} paddingX={style.containerPaddingX}>
+        <InfoArea gap={style.infoAreaGap} paddingX={style.infoAreaPaddingX}>
           {topContent && <SlotContent>{topContent}</SlotContent>}
           <Content gap={style.contentGap}>
             {skeleton ? <SkeletonText length="100%" /> : title && <Title $style={style}>{title}</Title>}
