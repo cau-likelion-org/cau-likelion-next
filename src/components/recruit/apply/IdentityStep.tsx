@@ -168,7 +168,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
             verificationToken &&
             createAccountMutation.mutate({
               name: name.trim(),
-              phone,
+              phone: phone.replace(/-/g, ''),
               email,
               password,
               privacyAgreed: isAgreed,
