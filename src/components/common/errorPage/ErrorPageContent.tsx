@@ -50,10 +50,8 @@ const Wrapper = styled.div`
 `;
 
 const ErrorState = styled(EmptyState)`
-  min-height: auto;
-  padding: 0;
-
-  @media (max-width: 600px) {
+  && {
+    min-height: auto;
     padding: 0;
   }
 `;
