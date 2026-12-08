@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
+import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -120,10 +121,10 @@ const AssignmentEditPage = () => {
     onError: () => showToast('negative', failureText('변경사항 저장')),
   });
 
-  // 운영진이 아니면 훅이 리다이렉트하므로 그동안 아무것도 그리지 않는다.
+  // 운영진이 아니면 훅이 리다이렉트하므로 그동안 로딩을 보여준다.
   // weekGroups는 아직 안 왔을 때만 대기 (주차에 과제가 없어도 폼은 열려야 함)
   if (isWeekGroupsError || isDetailsError) return <EmptyState variant="error" />;
-  if (!userProfile || !isStaff || isOtherPart || !weekGroups || !details) return null;
+  if (!userProfile || !isStaff || isOtherPart || !weekGroups || !details) return <PageLoadingGate />;
 
   return (
     <>
