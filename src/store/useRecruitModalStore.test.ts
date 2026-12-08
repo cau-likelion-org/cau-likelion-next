@@ -30,6 +30,17 @@ describe('useRecruitModalStore', () => {
     });
   });
 
+  it('showToast는 모달을 연 채로 토스트를 띄운다', () => {
+    useRecruitModalStore.getState().openNotifyModal();
+
+    useRecruitModalStore.getState().showToast('negative', '파트 정보를 불러오지 못했습니다.');
+
+    expect(useRecruitModalStore.getState()).toMatchObject({
+      step: 'notify',
+      toast: { variant: 'negative', message: '파트 정보를 불러오지 못했습니다.' },
+    });
+  });
+
   it('clearToast는 토스트만 지운다', () => {
     useRecruitModalStore.getState().closeWithToast('negative', '신청에 실패했습니다.');
 
