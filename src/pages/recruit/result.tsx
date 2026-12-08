@@ -38,6 +38,7 @@ const RecruitResultPage = () => {
           title="결과 확인"
           isApplyOpen={!!recruit?.isApplyOpen}
           onSubmittedHistory={(history) => setAccessToken(history.accessToken)}
+          loading={resultQuery.isFetching}
         />
         <ToastWrapper>
           <Toast
