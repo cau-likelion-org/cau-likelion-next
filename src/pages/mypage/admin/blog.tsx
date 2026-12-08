@@ -83,9 +83,8 @@ const MyPageAdminBlog = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
 
-  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
-    isEditing && JSON.stringify(blogItems) !== JSON.stringify(blogDraft.getSaved()),
-  );
+  const isDirty = isEditing && JSON.stringify(blogItems) !== JSON.stringify(blogDraft.getSaved());
+  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const handleCancel = () => {
     blogDraft.reset();
@@ -127,6 +126,7 @@ const MyPageAdminBlog = () => {
         isUserProfileError={isUserProfileError}
         isEditing={isEditing}
         isSaving={isSaving}
+        isDirty={isDirty}
         onEdit={() => setIsEditing(true)}
         onCancel={handleCancel}
         onSave={handleSave}

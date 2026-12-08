@@ -179,11 +179,11 @@ const MyPageAdminLanding = () => {
     projectItems: projectDraft.getSaved(),
     faqItems: faqDraft.getSaved(),
   });
-  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
+  const isDirty =
     isEditing &&
-      JSON.stringify({ introduceMetrics, trackItems, activityItems, projectItems, faqItems }) !==
-        JSON.stringify(getSavedItems()),
-  );
+    JSON.stringify({ introduceMetrics, trackItems, activityItems, projectItems, faqItems }) !==
+      JSON.stringify(getSavedItems());
+  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const handleCancel = () => {
     [introduceDraft, trackDraft, activityDraft, projectDraft, faqDraft].forEach((draft) => draft.reset());
@@ -274,6 +274,7 @@ const MyPageAdminLanding = () => {
         isUserProfileError={isUserProfileError}
         isEditing={isEditing}
         isSaving={isSaving}
+        isDirty={isDirty}
         onEdit={() => setIsEditing(true)}
         onCancel={handleCancel}
         onSave={handleSave}

@@ -156,9 +156,9 @@ const MyPageAdminAbout = () => {
     curriculumTracks: curriculumDraft.getSaved(),
     roadmapFile: roadmapDraft.getSaved(),
   });
-  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
-    isEditing && JSON.stringify({ talentItems, curriculumTracks, roadmapFile }) !== JSON.stringify(getSavedItems()),
-  );
+  const isDirty =
+    isEditing && JSON.stringify({ talentItems, curriculumTracks, roadmapFile }) !== JSON.stringify(getSavedItems());
+  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const handleCancel = () => {
     [talentDraft, curriculumDraft, roadmapDraft].forEach((draft) => draft.reset());
@@ -238,6 +238,7 @@ const MyPageAdminAbout = () => {
         isUserProfileError={isUserProfileError}
         isEditing={isEditing}
         isSaving={isSaving}
+        isDirty={isDirty}
         onEdit={() => setIsEditing(true)}
         onCancel={handleCancel}
         onSave={handleSave}
