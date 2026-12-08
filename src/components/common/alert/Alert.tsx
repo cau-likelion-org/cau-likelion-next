@@ -31,7 +31,13 @@ const actionColor: Record<AlertActionVariant, string> = {
 };
 
 const Alert = ({ className, size = 'small', align = 'left', heading, body, actions, onDimmerClick }: AlertProps) => (
-  <Modal className={className} size={size} ariaLabel={heading ?? body ?? ''} onClose={onDimmerClick ?? (() => {})}>
+  <Modal
+    className={className}
+    size={size}
+    role="alertdialog"
+    ariaLabel={heading ?? body ?? ''}
+    onClose={onDimmerClick ?? (() => {})}
+  >
     <Information align={align} $size={size}>
       {heading && <Heading>{heading}</Heading>}
       {body && <ModalDescription>{body}</ModalDescription>}

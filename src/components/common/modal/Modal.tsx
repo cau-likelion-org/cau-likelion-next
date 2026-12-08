@@ -18,6 +18,8 @@ const SIZE_STYLE = {
 export interface ModalProps {
   className?: string;
   size?: ModalSize;
+  maxWidth?: number;
+  role?: 'dialog' | 'alertdialog';
   ariaLabel: string;
   onClose: () => void;
   children: ReactNode;
@@ -38,13 +40,21 @@ const Modal = (props: ModalProps) => {
   return isClient ? createPortal(<ModalContent {...props} />, document.body) : null;
 };
 
-const ModalContent = ({ className, size = 'small', ariaLabel, onClose, children }: ModalProps) => {
+const ModalContent = ({
+  className,
+  size = 'small',
+  maxWidth = 400,
+  role = 'dialog',
+  ariaLabel,
+  onClose,
+  children,
+}: ModalProps) => {
   const boxRef = useRef<HTMLDivElement>(null);
   useFocusTrap(boxRef, onClose);
 
   return (
-    <ModalOverlay role="dialog" aria-modal="true" aria-label={ariaLabel} onDimmerClick={onClose}>
-      <Box ref={boxRef} className={className} tabIndex={-1} $size={size}>
+    <ModalOverlay role={role} aria-modal="true" aria-label={ariaLabel} onDimmerClick={onClose}>
+      <Box ref={boxRef} className={className} tabIndex={-1} $size={size} $maxWidth={maxWidth}>
         {children}
       </Box>
     </ModalOverlay>
@@ -99,13 +109,13 @@ const Information = styled.div<{ $align: 'left' | 'center' }>`
     `}
 `;
 
-const Box = styled.div<{ $size: ModalSize }>`
+const Box = styled.div<{ $size: ModalSize; $maxWidth: number }>`
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: min(320px, 100%);
-  max-width: 400px;
+  max-width: ${(props) => props.$maxWidth}px;
   border-radius: ${(props) => SIZE_STYLE[props.$size].radius}px;
   overflow: hidden;
   outline: none;
