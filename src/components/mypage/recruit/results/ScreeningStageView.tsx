@@ -253,7 +253,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
         ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(interviews[Number(id)]),
       );
       if (missingInterview) {
-        setNotice('합격으로 바꾼 지원자의 면접 정보를 먼저 저장해 주세요.');
+        setNotice('합격으로 바꾼 지원자의 면접 정보를\n먼저 저장해 주세요.');
         return;
       }
     }

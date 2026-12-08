@@ -342,7 +342,7 @@ const BasicInfoForm = ({
       {isUploadLimitOpen && <UploadLimitAlert onClose={() => setIsUploadLimitOpen(false)} />}
       {pendingPart && (
         <Alert
-          heading="파트를 변경하면 작성한 2단계 내용이 모두 초기화됩니다."
+          heading={'파트를 변경하면 작성한 2단계 내용이\n모두 초기화됩니다.'}
           onDimmerClick={() => setPendingPart(undefined)}
           actions={[
             { label: '취소', variant: 'assistive', onClick: () => setPendingPart(undefined) },
