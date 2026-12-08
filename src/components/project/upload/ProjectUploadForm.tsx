@@ -121,7 +121,8 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   };
   const formSnapshot = JSON.stringify({ images, imageFiles: imageFiles.map(Boolean), featuredIndex, ...formValues });
   const [initialSnapshot] = useState(formSnapshot);
-  const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(formSnapshot !== initialSnapshot);
+  const isDirty = formSnapshot !== initialSnapshot;
+  const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(isDirty);
 
   const { data: generations, isError: isGenerationsError } = useQuery<Generation[]>({
     queryKey: GENERATIONS_QUERY_KEY,
@@ -429,7 +430,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
                 size="large"
                 onClick={handleSubmit}
                 loading={isSubmitting}
-                disabled={deleteMutation.isPending}
+                disabled={deleteMutation.isPending || !isDirty}
               >
                 수정하기
               </Button>

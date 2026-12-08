@@ -164,6 +164,20 @@ const PostUploadModal = ({
     prepareFile: toUploadImage,
   });
   const { images, imageFiles, featuredIndex, isPreparing } = imageSlots;
+  const formSnapshot = JSON.stringify({
+    title,
+    content,
+    generation,
+    category,
+    week,
+    date,
+    dateRange,
+    images,
+    imageFiles: imageFiles.map(Boolean),
+    featuredIndex,
+  });
+  const [initialSnapshot] = useState(formSnapshot);
+  const isDirty = formSnapshot !== initialSnapshot;
 
   const modalRef = useRef<HTMLDivElement>(null);
   useFocusTrap(modalRef, onClose);
@@ -409,7 +423,7 @@ const PostUploadModal = ({
               size="large"
               onClick={handleSubmit}
               loading={isSubmitting}
-              disabled={!!generationError || isPreparing}
+              disabled={!!generationError || isPreparing || (mode === 'edit' && !isDirty)}
             >
               {mode === 'edit' ? '저장하기' : '등록하기'}
             </Button>
