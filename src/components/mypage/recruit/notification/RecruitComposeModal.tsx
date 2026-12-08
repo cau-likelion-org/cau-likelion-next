@@ -13,22 +13,22 @@ import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import SendTargetChipList from './SendTargetChipList';
 import EmailModalLayout, { Field, LargeHeading, LargeRequired } from './EmailModalLayout';
 
-export interface RecruitmentComposeForm {
+export interface RecruitComposeForm {
   title: string;
   content: string;
   scheduledSendAt?: string;
 }
 
-interface RecruitmentComposeRecipient {
+interface RecruitComposeRecipient {
   id: number;
   email: string;
 }
 
-interface RecruitmentComposeModalProps {
-  recipients: RecruitmentComposeRecipient[];
+interface RecruitComposeModalProps {
+  recipients: RecruitComposeRecipient[];
   onRemoveRecipient: (id: number) => void;
   onClose: () => void;
-  onSubmit: (form: RecruitmentComposeForm) => void | Promise<unknown>;
+  onSubmit: (form: RecruitComposeForm) => void | Promise<unknown>;
   isSubmitting?: boolean;
   mode?: 'create' | 'edit';
   initialValues?: { title: string; content: string; scheduledSendAt: string | null };
@@ -39,7 +39,7 @@ interface RecruitmentComposeModalProps {
 // 날짜와 시각 중 먼저 비어 있는 칸 아래에 한 번만 표시한다
 const SCHEDULE_ERROR_MESSAGE = '발송 날짜와 시각을 선택해 주세요.';
 
-const RecruitmentComposeModal = ({
+const RecruitComposeModal = ({
   recipients,
   onRemoveRecipient,
   onClose,
@@ -49,7 +49,7 @@ const RecruitmentComposeModal = ({
   initialValues,
   submitLabel = '발송 예약하기',
   cancelSend,
-}: RecruitmentComposeModalProps) => {
+}: RecruitComposeModalProps) => {
   const [title, setTitle] = useState(initialValues?.title ?? '');
   const [content, setContent] = useState(initialValues?.content ?? '');
   const [date, setDate] = useState(initialValues?.scheduledSendAt ? initialValues.scheduledSendAt.slice(0, 10) : '');
@@ -204,7 +204,7 @@ const RecruitmentComposeModal = ({
   );
 };
 
-export default RecruitmentComposeModal;
+export default RecruitComposeModal;
 
 const Heading = styled.p`
   display: flex;

@@ -16,7 +16,7 @@ import { formatDate } from '@utils/date';
 export const ALL_PART_FILTER = '전체';
 const PAGE_SIZE = 6;
 
-interface RecruitmentSubscriberSectionProps {
+interface RecruitSubscriberSectionProps {
   subscribers: RecruitmentSubscriberResponse[];
   isLoading?: boolean;
   isError?: boolean;
@@ -28,7 +28,7 @@ interface RecruitmentSubscriberSectionProps {
   onSelectAll: () => void;
 }
 
-const RecruitmentSubscriberSection = ({
+const RecruitSubscriberSection = ({
   subscribers,
   isLoading = false,
   isError = false,
@@ -38,7 +38,7 @@ const RecruitmentSubscriberSection = ({
   selectedIds,
   onToggleSelect,
   onSelectAll,
-}: RecruitmentSubscriberSectionProps) => {
+}: RecruitSubscriberSectionProps) => {
   const { currentPage, totalPage, pageItems, setPage } = usePagedItems(subscribers, PAGE_SIZE);
   const selectedInScopeCount = subscribers.filter((subscriber) => selectedIds.has(subscriber.id)).length;
 
@@ -116,7 +116,7 @@ const RecruitmentSubscriberSection = ({
   );
 };
 
-export default RecruitmentSubscriberSection;
+export default RecruitSubscriberSection;
 
 const Wrapper = styled.div`
   display: flex;

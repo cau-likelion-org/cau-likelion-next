@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 import { RecruitmentTextResponse } from 'src/apis/recruitment';
-import { STATUS_BADGE } from './RecruitmentTextSection';
+import { STATUS_BADGE } from './RecruitTextSection';
 import ContentBadge from '@common/badge/ContentBadge';
 import LinkifiedText from './LinkifiedText';
 import { IcCaretDown, IcCaretUp } from '@assets/svg';
@@ -12,7 +12,7 @@ import { SendTargetChipRow, useChipRowOverflow } from './SendTargetChipList';
 import EmailModalLayout, { Field } from './EmailModalLayout';
 import { ModalActionArea } from '@common/modal/Modal';
 
-interface RecruitmentTextDetailModalProps {
+interface RecruitTextDetailModalProps {
   text: RecruitmentTextResponse;
   onClose: () => void;
   onEdit: () => void;
@@ -20,13 +20,13 @@ interface RecruitmentTextDetailModalProps {
   isResending?: boolean;
 }
 
-const RecruitmentTextDetailModal = ({
+const RecruitTextDetailModal = ({
   text,
   onClose,
   onEdit,
   onResend,
   isResending = false,
-}: RecruitmentTextDetailModalProps) => {
+}: RecruitTextDetailModalProps) => {
   const badge = STATUS_BADGE[text.status];
   const canResend = text.status === 'SENT' && text.failedCount > 0;
 
@@ -120,7 +120,7 @@ const RecruitmentTextDetailModal = ({
   );
 };
 
-export default RecruitmentTextDetailModal;
+export default RecruitTextDetailModal;
 
 const Heading = styled.p`
   margin: 0;

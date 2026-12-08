@@ -10,11 +10,9 @@ import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import Button from '@common/button/Button';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import RecruitmentSubscriberSection, {
-  ALL_PART_FILTER,
-} from '@mypage/recruit/notification/RecruitmentSubscriberSection';
-import RecruitmentTextSection from '@mypage/recruit/notification/RecruitmentTextSection';
-import type { RecruitmentComposeForm } from '@mypage/recruit/notification/RecruitmentComposeModal';
+import RecruitSubscriberSection, { ALL_PART_FILTER } from '@mypage/recruit/notification/RecruitSubscriberSection';
+import RecruitTextSection from '@mypage/recruit/notification/RecruitTextSection';
+import type { RecruitComposeForm } from '@mypage/recruit/notification/RecruitComposeModal';
 import {
   RECRUITMENT_TEXTS_QUERY_KEY,
   createRecruitmentText,
@@ -35,13 +33,13 @@ import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 // 셋 다 특정 상태일 때만 렌더되는 모달이라, 첫 로드 번들 대신 여는 시점에 받는다
-const RecruitmentComposeModal = dynamic(() => import('@mypage/recruit/notification/RecruitmentComposeModal'), {
+const RecruitComposeModal = dynamic(() => import('@mypage/recruit/notification/RecruitComposeModal'), {
   ssr: false,
 });
-const RecruitmentTextDetailModal = dynamic(() => import('@mypage/recruit/notification/RecruitmentTextDetailModal'), {
+const RecruitTextDetailModal = dynamic(() => import('@mypage/recruit/notification/RecruitTextDetailModal'), {
   ssr: false,
 });
-const RecruitmentResendModal = dynamic(() => import('@mypage/recruit/notification/RecruitmentResendModal'), {
+const RecruitResendModal = dynamic(() => import('@mypage/recruit/notification/RecruitResendModal'), {
   ssr: false,
 });
 
@@ -105,7 +103,7 @@ const MyPageRecruitNotification = () => {
   const { showToast, toastProps } = useToast();
 
   const composeMutation = useMutation({
-    mutationFn: (form: RecruitmentComposeForm) =>
+    mutationFn: (form: RecruitComposeForm) =>
       createRecruitmentText({ ...form, subscriberIds: Array.from(selectedIds) }, tokenState),
     onSuccess: (data, form) => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
@@ -136,7 +134,7 @@ const MyPageRecruitNotification = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (form: RecruitmentComposeForm) =>
+    mutationFn: (form: RecruitComposeForm) =>
       updateRecruitmentText(editingText!.id, { ...form, subscriberIds: Array.from(editRecipientIds) }, tokenState),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
@@ -177,7 +175,7 @@ const MyPageRecruitNotification = () => {
               메일 작성
             </Button>
           </TitleRow>
-          <RecruitmentSubscriberSection
+          <RecruitSubscriberSection
             subscribers={subscribers ?? []}
             isLoading={isSubscribersLoading}
             isError={isSubscribersError}
@@ -188,7 +186,7 @@ const MyPageRecruitNotification = () => {
             onToggleSelect={toggleSelect}
             onSelectAll={handleSelectAll}
           />
-          <RecruitmentTextSection
+          <RecruitTextSection
             texts={texts ?? []}
             isLoading={isTextsLoading}
             isError={isTextsError}
@@ -197,7 +195,7 @@ const MyPageRecruitNotification = () => {
         </>
       )}
       {isComposeOpen && (
-        <RecruitmentComposeModal
+        <RecruitComposeModal
           recipients={(subscribers ?? [])
             .filter((subscriber) => selectedIds.has(subscriber.id))
             .map((subscriber) => ({ id: subscriber.id, email: subscriber.email }))}
@@ -211,7 +209,7 @@ const MyPageRecruitNotification = () => {
         />
       )}
       {selectedText && !editingText && (
-        <RecruitmentTextDetailModal
+        <RecruitTextDetailModal
           text={selectedText}
           onClose={() => setSelectedText(null)}
           onEdit={() => {
@@ -226,7 +224,7 @@ const MyPageRecruitNotification = () => {
         />
       )}
       {editingText && (
-        <RecruitmentComposeModal
+        <RecruitComposeModal
           mode="edit"
           submitLabel="저장하기"
           initialValues={{
@@ -258,7 +256,7 @@ const MyPageRecruitNotification = () => {
         />
       )}
       {isResendReviewOpen && selectedText && (
-        <RecruitmentResendModal
+        <RecruitResendModal
           title={selectedText.title}
           content={selectedText.content}
           recipients={selectedText.recipients
