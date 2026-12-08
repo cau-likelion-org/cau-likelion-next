@@ -3,6 +3,8 @@ import styled from 'styled-components';
 import ContentBadge from '@common/badge/ContentBadge';
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
+import CircularLoading from '@common/loading/CircularLoading';
+import LoadingArea from '@common/loading/LoadingArea';
 import SegmentedControl from '@common/segmentedControl/SegmentedControl';
 import Tooltip from '@common/tooltip/Tooltip';
 import { AssignmentDisplayStatus, AssignmentMemberSubmission, AssignmentSubmission } from 'src/apis/assignment';
@@ -26,6 +28,8 @@ const APPROVAL_OPTIONS = [
 
 interface AssignmentSubmissionTableProps {
   members: AssignmentMemberSubmission[];
+  isLoading: boolean;
+  isError: boolean;
   assignmentEndDate?: string; // 과제 공통 마감일 — 이 값과 다르면 개별 연장된 아기사자다
   // 마감일은 아기사자마다 다를 수 있어(개별 마감일) 해당 행의 마감일을 함께 넘긴다
   onApprove: (submitId: number, deadline: string) => void;
@@ -35,6 +39,8 @@ interface AssignmentSubmissionTableProps {
 
 const AssignmentSubmissionTable = ({
   members,
+  isLoading,
+  isError,
   assignmentEndDate,
   onApprove,
   onReject,
@@ -54,7 +60,15 @@ const AssignmentSubmissionTable = ({
         <HeadCell>상태</HeadCell>
       </HeaderRow>
 
-      {members.length === 0 && <Empty message="아직 제출한 아기사자가 없습니다." />}
+      {isLoading ? (
+        <LoadingArea minHeight={240}>
+          <CircularLoading size={32} />
+        </LoadingArea>
+      ) : isError ? (
+        <Empty variant="error" />
+      ) : (
+        members.length === 0 && <Empty message="아직 제출한 아기사자가 없습니다." />
+      )}
 
       <Body>
         {members.map((member, memberIndex) => {
