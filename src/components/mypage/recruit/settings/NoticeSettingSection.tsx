@@ -101,8 +101,9 @@ interface NoticeSettingFormProps extends NoticeSettingSectionProps {
 const toDateTime = (field?: RecruitScheduleField) =>
   field?.date && field.time ? parseKstDateTime(`${field.date}T${field.time}`) : null;
 
-const isPastField = (field: RecruitScheduleField) => {
-  const dateTime = field.disallowPast ? toDateTime(field) : null;
+const isPastField = (field: RecruitScheduleField, savedField?: RecruitScheduleField) => {
+  const isUnchanged = savedField?.date === field.date && savedField.time === field.time;
+  const dateTime = field.disallowPast && !isUnchanged ? toDateTime(field) : null;
   return !!dateTime && dateTime < new Date();
 };
 
@@ -114,27 +115,36 @@ const isEndBeforeStart = (schedule: RecruitScheduleItem, field: RecruitScheduleF
   return !!start && !!end && end <= start;
 };
 
-const isScheduleFilled = (schedule: RecruitScheduleItem) =>
+const findSavedField = (saved: RecruitNoticeSetting, scheduleKey: string, fieldKey: string) =>
+  saved.schedules.find((schedule) => schedule.key === scheduleKey)?.fields.find((field) => field.key === fieldKey);
+
+const isScheduleFilled = (schedule: RecruitScheduleItem, saved: RecruitNoticeSetting) =>
   (!!VISIBILITY_KEYS[schedule.key] && !schedule.isVisible) ||
   schedule.fields.every(
-    (field) => field.date !== '' && field.time !== '' && !isPastField(field) && !isEndBeforeStart(schedule, field),
+    (field) =>
+      field.date !== '' &&
+      field.time !== '' &&
+      !isPastField(field, findSavedField(saved, schedule.key, field.key)) &&
+      !isEndBeforeStart(schedule, field),
   );
 
-const isNoticeFilled = (notice: RecruitNoticeSetting) =>
-  notice.schedules.every(isScheduleFilled) && notice.faqs.length > 0 && !notice.faqs.some(isFaqItemInvalid);
+const isNoticeFilled = (notice: RecruitNoticeSetting, saved: RecruitNoticeSetting) =>
+  notice.schedules.every((schedule) => isScheduleFilled(schedule, saved)) &&
+  notice.faqs.length > 0 &&
+  !notice.faqs.some(isFaqItemInvalid);
 
 const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: NoticeSettingFormProps) => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
   const [hasSaved, setHasSaved] = useState(!!notice?.applyStartAt);
-  const { values, setValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
     toNoticeSetting(notice),
     { startEditing: !hasSaved, onDirtyChange },
   );
   const today = toKstDateString(new Date());
 
-  const isFilled = isNoticeFilled(values);
+  const isFilled = isNoticeFilled(values, savedValues);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
@@ -191,7 +201,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
             <CardTitle>{schedule.title}</CardTitle>
             <FieldGroup>
               {schedule.fields.map((field) => {
-                const isPast = isPastField(field);
+                const isPast = isPastField(field, findSavedField(savedValues, schedule.key, field.key));
                 const isBeforeStart = isEndBeforeStart(schedule, field);
                 const isDateMissing = showErrors && schedule.isVisible && field.date === '';
                 const isTimeMissing = showErrors && schedule.isVisible && field.time === '';
