@@ -12,18 +12,16 @@ describe('getResultFilters', () => {
     expect(getResultFilters({ documentResult: 'FAIL', finalResult: null })).toEqual(['DOCUMENT_FAIL']);
   });
 
-  it('보류와 미입력은 어느 값에도 해당하지 않는다', () => {
-    expect(getResultFilters({ documentResult: 'HOLD', finalResult: null })).toEqual([]);
-    expect(getResultFilters({ documentResult: 'PASS', finalResult: 'HOLD' })).toEqual(['DOCUMENT_PASS']);
+  it('미입력은 어느 값에도 해당하지 않는다', () => {
+    expect(getResultFilters({ documentResult: 'PASS', finalResult: null })).toEqual(['DOCUMENT_PASS']);
     expect(getResultFilters({ documentResult: null, finalResult: null })).toEqual([]);
   });
 });
 
 describe('toApplicationResultLabel', () => {
-  it('합격·불합격만 표시하고 보류와 미입력은 표시하지 않는다', () => {
+  it('합격·불합격을 표시하고 미입력은 표시하지 않는다', () => {
     expect(toApplicationResultLabel('PASS')).toBe('합격');
     expect(toApplicationResultLabel('FAIL')).toBe('불합격');
-    expect(toApplicationResultLabel('HOLD')).toBeUndefined();
     expect(toApplicationResultLabel(null)).toBeUndefined();
   });
 });
