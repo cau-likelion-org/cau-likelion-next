@@ -12,8 +12,7 @@ export const SUBMIT_STATUS_LABEL: Record<ApplicantSubmitStatus, string> = {
   NOT_SUBMITTED: '미제출',
 };
 
-// 결과는 합격·불합격만 쓰고, API가 주는 보류(HOLD)는 미입력처럼 표시하지 않는다
-const APPLICATION_RESULT_LABEL: Partial<Record<ApplicationResult, string>> = {
+const APPLICATION_RESULT_LABEL: Record<ApplicationResult, string> = {
   PASS: '합격',
   FAIL: '불합격',
 };
@@ -28,7 +27,7 @@ export const RESULT_FILTER_LABEL: Record<ApplicantResultFilter, string> = {
   FINAL_PASS: '최종 합격',
 };
 
-// 서류 합격자는 최종 결과가 나와도 서류 합격에 남고, 미입력(API의 보류 포함)은 어느 값에도 걸리지 않는다
+// 서류 합격자는 최종 결과가 나와도 서류 합격에 남고, 미입력은 어느 값에도 걸리지 않는다
 export const getResultFilters = ({
   documentResult,
   finalResult,

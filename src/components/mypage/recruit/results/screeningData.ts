@@ -2,7 +2,6 @@ import { getCurrentRoundNotice } from 'src/apis/recruitment';
 import {
   ApplicantSubmitStatus,
   ApplicantSummaryResponse,
-  ApplicationResult,
   InterviewInfoResponse,
   ResultPublishResponse,
   ResultStage,
@@ -72,10 +71,6 @@ export interface ScreeningData {
 
 export const SCREENING_QUERY_KEY = ['recruitScreening'];
 
-// 결과는 합격·불합격만 쓰고, API가 주는 보류(HOLD)는 미입력으로 본다
-const toScreeningResult = (result: ApplicationResult | null) =>
-  result === 'PASS' || result === 'FAIL' ? result : undefined;
-
 const toInterviewSlots = (info?: InterviewInfoResponse) =>
   info?.interviewTimes.flatMap(({ date, times }) => times.map(({ startTime }) => `${date}T${startTime.slice(0, 5)}`));
 
@@ -98,8 +93,8 @@ const toScreeningApplicant = (
           studentId: applicant.studentNumber ?? '',
           part: applicant.part ?? '',
           submitStatus: applicant.submitStatus,
-          documentResult: toScreeningResult(applicant.documentResult),
-          interviewResult: toScreeningResult(applicant.finalResult),
+          documentResult: applicant.documentResult ?? undefined,
+          interviewResult: applicant.finalResult ?? undefined,
           interviewSlots: toInterviewSlots(interviewInfos.get(applicant.applicationId)),
         },
       ];
