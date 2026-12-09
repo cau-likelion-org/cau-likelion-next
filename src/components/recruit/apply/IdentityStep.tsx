@@ -14,7 +14,13 @@ import PasswordFields, { isPasswordFieldsValid } from '@recruit/PasswordFields';
 import { ApplicantProfile, getApplicantStatus, signupApplicant } from 'src/apis/recruitment';
 import useToast from 'src/hooks/useToast';
 import { getServerErrorCode } from '@utils/index';
-import { formatPhoneNumber, isEmailFormatInvalid, isPhoneFormatInvalid, isUnfilled } from '@utils/validation';
+import {
+  formatPhoneNumber,
+  isEmailFormatInvalid,
+  isPhoneFormatInvalid,
+  isUnfilled,
+  toPhoneDigits,
+} from '@utils/validation';
 import { Label } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -22,7 +28,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import ApplyConfirmModal from './ApplyConfirmModal';
 import ApplyNoticeModal from './ApplyNoticeModal';
 import { applyFieldHeadingCss } from './applyFieldStyle';
-import { EMAIL_FORMAT_MESSAGE, toFieldStatus } from './validation';
+import { EMAIL_FORMAT_MESSAGE, PHONE_FORMAT_MESSAGE, toFieldStatus } from './validation';
 
 type FieldKey = 'name' | 'phone' | 'email';
 type Dialog = 'confirm' | 'inProgress' | 'submitted' | 'closed';
@@ -90,7 +96,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
 
   const touch = (key: FieldKey) => setTouched((prev) => ({ ...prev, [key]: true }));
 
-  const phoneError = touched.phone && isPhoneFormatInvalid(phone) ? '010-0000-0000 형식으로 입력해 주세요.' : undefined;
+  const phoneError = touched.phone && isPhoneFormatInvalid(phone) ? PHONE_FORMAT_MESSAGE : undefined;
   const emailError = touched.email && isEmailFormatInvalid(email) ? EMAIL_FORMAT_MESSAGE : undefined;
 
   const canProceed =
@@ -119,12 +125,12 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           required
           type="tel"
           inputMode="numeric"
-          placeholder="010-0000-0000"
+          placeholder="01012345678"
           autoComplete="tel"
           value={phone}
           status={toFieldStatus(phoneError)}
           description={phoneError}
-          onChange={(event) => setPhone(formatPhoneNumber(event.target.value))}
+          onChange={(event) => setPhone(toPhoneDigits(event.target.value))}
           onBlur={() => touch('phone')}
         />
         <EmailVerificationField
@@ -160,7 +166,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
       {dialog === 'confirm' && (
         <ApplyConfirmModal
           name={name}
-          phone={phone}
+          phone={formatPhoneNumber(phone)}
           email={email}
           loading={createAccountMutation.isPending}
           onCancel={() => setDialog(null)}
@@ -168,7 +174,7 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
             verificationToken &&
             createAccountMutation.mutate({
               name: name.trim(),
-              phone: phone.replace(/-/g, ''),
+              phone,
               email,
               password,
               privacyAgreed: isAgreed,
