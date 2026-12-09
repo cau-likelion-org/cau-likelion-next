@@ -37,7 +37,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDocument, IcDownload, IcLink } from '@assets/svg';
-import { getFileNameFromUrl, getServerErrorCode } from '@utils/index';
+import { formatFileSize, getFileNameFromUrl, getServerErrorCode } from '@utils/index';
 import { downloadBlob } from '@utils/csv';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { formatInterviewTimes } from '@utils/interviewTimes';
@@ -396,7 +396,11 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
                       heading={heading}
                       required={answer.required}
                       readOnly
-                      value={file ? file.name : '-'}
+                      value={
+                        file && answer.fileSize !== null
+                          ? `${file.name} · ${formatFileSize(answer.fileSize)}`
+                          : (file?.name ?? '-')
+                      }
                       leadingIcon={<IcDocument width={22} height={22} />}
                       trailingContent={
                         file && (
