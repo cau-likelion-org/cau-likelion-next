@@ -8,6 +8,7 @@ import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import { getTracks } from 'src/apis/track';
 import { getCurriculums } from 'src/apis/curriculum';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -26,6 +27,7 @@ const CurriculumSection = () => {
     isLoading: isCurriculumsLoading,
     isError: isCurriculumsError,
   } = useQuery({ queryKey: ['curriculums'], queryFn: () => getCurriculums() });
+  const { data: recruit } = useRecruitInfo();
 
   const isLoading = isTracksLoading || isCurriculumsLoading;
   const isError = isTracksError || isCurriculumsError;
@@ -46,7 +48,7 @@ const CurriculumSection = () => {
 
   return (
     <Wrapper id="curriculum">
-      <SectionTitle>14기 커리큘럼</SectionTitle>
+      <SectionTitle>{recruit ? `${recruit.generation}기 커리큘럼` : '커리큘럼'}</SectionTitle>
       {isLoading ? (
         <LoadingArea minHeight={300}>
           <LinearLoading />

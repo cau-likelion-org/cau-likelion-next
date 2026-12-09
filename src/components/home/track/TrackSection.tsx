@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import Chip from '@common/chip/Chip';
 import LoadingArea from '@common/loading/LoadingArea';
 import { getTracks } from 'src/apis/track';
+import useRecruitInfo from 'src/apis/useRecruitInfo';
 import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import { Black, BackgroundWhite, Line } from '@utils/constant/color';
@@ -12,10 +13,11 @@ import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 const TrackSection = () => {
   const { data: tracks, isLoading, isError } = useQuery({ queryKey: ['tracks'], queryFn: () => getTracks() });
+  const { data: recruit } = useRecruitInfo();
 
   return (
     <Wrapper>
-      <Title>14기 트랙 소개</Title>
+      <Title>{recruit ? `${recruit.generation}기 트랙 소개` : '트랙 소개'}</Title>
       {isLoading ? (
         <LoadingArea minHeight={300}>
           <LinearLoading />
