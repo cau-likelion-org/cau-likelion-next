@@ -134,6 +134,7 @@ export interface ApplicantAnswerResponse {
   required: boolean;
   answer: string | null;
   fileName: string | null;
+  fileSize: number | null;
   selectedOptions: { id: number; label: string }[];
 }
 
