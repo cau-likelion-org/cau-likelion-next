@@ -17,7 +17,7 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import InfoList from '@common/infoList/InfoList';
 import ApplyFieldHeading from '@recruit/apply/ApplyFieldHeading';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
-import { EMAIL_FORMAT_MESSAGE } from '@recruit/apply/validation';
+import { EMAIL_FORMAT_MESSAGE, PHONE_FORMAT_MESSAGE } from '@recruit/apply/validation';
 import {
   APPLY_FORM_OPTIONS_QUERY_KEY,
   FormOptionItem,
@@ -41,14 +41,19 @@ import { getFileNameFromUrl, getServerErrorCode } from '@utils/index';
 import { downloadBlob } from '@utils/csv';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { formatInterviewTimes } from '@utils/interviewTimes';
-import { formatPhoneNumber, isEmailFormatInvalid, isPhoneFormatInvalid, isUnfilled } from '@utils/validation';
+import {
+  formatPhoneNumber,
+  isEmailFormatInvalid,
+  isPhoneFormatInvalid,
+  isUnfilled,
+  toPhoneDigits,
+} from '@utils/validation';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 const LIST_PATH = '/mypage/recruit/applicants';
 
-const PHONE_FORMAT_MESSAGE = '010-0000-0000 형식으로 입력해 주세요.';
 const DUPLICATE_EMAIL_MESSAGE = '이미 다른 지원자가 사용 중인 이메일입니다.';
 
 interface ApplicantFile {
@@ -66,7 +71,7 @@ const toOptionLabel = (options: FormOptionItem[] | undefined, value: string) =>
 
 const toContact = ({ name, phone, email }: ApplicantSummaryResponse | ApplicantDetailResponse) => ({
   name,
-  phone: formatPhoneNumber(phone),
+  phone: toPhoneDigits(phone),
   email,
 });
 
@@ -136,7 +141,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
     mutationFn: () =>
       updateApplicantProfile(
         applicant.applicantId,
-        { name: contact.name.trim(), phone: contact.phone.replace(/-/g, ''), email: contact.email.trim() },
+        { name: contact.name.trim(), phone: contact.phone, email: contact.email.trim() },
         tokenState,
       ),
     onSuccess: () => {
@@ -229,10 +234,12 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
         onChange={(event) =>
           setContact((prev) => ({
             ...prev,
-            [key]: key === 'phone' ? formatPhoneNumber(event.target.value) : event.target.value,
+            [key]: key === 'phone' ? toPhoneDigits(event.target.value) : event.target.value,
           }))
         }
       />
+    ) : key === 'phone' ? (
+      formatPhoneNumber(contact.phone)
     ) : (
       contact[key]
     ),

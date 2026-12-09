@@ -6,6 +6,7 @@ import {
   isEmailFormatInvalid,
   isPhoneFormatInvalid,
   isUnfilled,
+  toPhoneDigits,
 } from './validation';
 
 describe('isUnfilled', () => {
@@ -46,11 +47,18 @@ describe('formatPhoneNumber', () => {
   });
 });
 
+describe('toPhoneDigits', () => {
+  it('숫자가 아닌 문자는 지우고 11자리까지만 남긴다', () => {
+    expect(toPhoneDigits('010-1234-5678')).toBe('01012345678');
+    expect(toPhoneDigits('010a1234 56789')).toBe('01012345678');
+  });
+});
+
 describe('isPhoneFormatInvalid', () => {
-  it('010-0000-0000 형식만 통과시킨다', () => {
-    expect(isPhoneFormatInvalid('010-1234-5678')).toBe(false);
-    expect(isPhoneFormatInvalid('010-1234-567')).toBe(true);
-    expect(isPhoneFormatInvalid('011-1234-5678')).toBe(true);
+  it('숫자 11자리만 통과시킨다', () => {
+    expect(isPhoneFormatInvalid('01012345678')).toBe(false);
+    expect(isPhoneFormatInvalid('0101234567')).toBe(true);
+    expect(isPhoneFormatInvalid('010-1234-5678')).toBe(true);
   });
 
   it('비어 있는 값은 형식 오류로 보지 않는다', () => {

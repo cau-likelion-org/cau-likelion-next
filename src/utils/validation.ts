@@ -4,15 +4,17 @@ export const isUnfilled = (value: string) => value.trim().length === 0;
 export const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 export const isEmailFormatInvalid = (email: string) => !isUnfilled(email) && !EMAIL_REGEX.test(email);
 
+export const toPhoneDigits = (value: string) => value.replace(/\D/g, '').slice(0, 11);
+
 // 숫자만 남겨 010-0000-0000 형태로 하이픈을 채운다
 export const formatPhoneNumber = (value: string) => {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
+  const digits = toPhoneDigits(value);
   if (digits.length <= 3) return digits;
   if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
 };
 
-const PHONE_REGEX = /^010-\d{4}-\d{4}$/;
+const PHONE_REGEX = /^\d{11}$/;
 export const isPhoneFormatInvalid = (phone: string) => !isUnfilled(phone) && !PHONE_REGEX.test(phone);
 
 const PASSWORD_MIN_LENGTH = 8;
