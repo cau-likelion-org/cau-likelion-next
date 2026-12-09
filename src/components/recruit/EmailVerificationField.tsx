@@ -10,13 +10,13 @@ import { toFieldStatus } from '@recruit/apply/validation';
 import { EmailVerificationPurpose, confirmEmailVerification, sendEmailVerification } from 'src/apis/recruitment';
 import useCountdown, { formatCountdown } from 'src/hooks/useCountdown';
 import { getServerErrorCode, getServerMessage } from '@utils/index';
+import { parseKstDateTime } from '@utils/date';
 import { isEmailFormatInvalid, isUnfilled } from '@utils/validation';
 import { Label, Orange, State } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 const VERIFICATION_CODE_LENGTH = 6;
-const VERIFICATION_EXPIRE_SECONDS = 10 * 60;
 const EXPIRED_MESSAGE = '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.';
 
 export interface EmailVerificationFieldProps {
@@ -48,10 +48,10 @@ const EmailVerificationField = ({
   const sendCodeMutation = useMutation({
     mutationFn: () => sendEmailVerification({ email, purpose }),
     networkMode: 'always',
-    onSuccess: () => {
+    onSuccess: ({ expiresAt }) => {
       setVerifyError(undefined);
       setCode('');
-      countdown.start(VERIFICATION_EXPIRE_SECONDS);
+      countdown.start(Math.max(0, Math.ceil((parseKstDateTime(expiresAt).getTime() - Date.now()) / 1000)));
     },
   });
 
