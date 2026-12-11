@@ -6,18 +6,18 @@ import { ToastWrapper as BaseToastWrapper } from '@common/toast/toastLayout';
 import useRecruitModalStore from 'src/store/useRecruitModalStore';
 import { media } from '@utils/constant/breakpoint';
 
-// _app에서 모든 페이지에 항상 마운트되므로, step이 바뀌었을 때만 받는다
+// _app에서 모든 페이지에 항상 마운트되므로, 모달이 열렸을 때만 받는다
 const RecruitNotifyModal = dynamic(() => import('./RecruitNotifyModal'), { ssr: false });
 
 const RecruitModalRoot = () => {
-  const step = useRecruitModalStore((state) => state.step);
+  const isNotifyOpen = useRecruitModalStore((state) => state.isNotifyOpen);
   const closeModal = useRecruitModalStore((state) => state.close);
   const toast = useRecruitModalStore((state) => state.toast);
   const clearToast = useRecruitModalStore((state) => state.clearToast);
 
   return (
     <>
-      {step === 'notify' && <RecruitNotifyModal onClose={closeModal} />}
+      {isNotifyOpen && <RecruitNotifyModal onClose={closeModal} />}
       {toast && (
         <ToastWrapper>
           <Toast variant={toast.variant} text={toast.message} show={!!toast} onHidden={clearToast} />
