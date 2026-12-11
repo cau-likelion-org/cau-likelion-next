@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import PageHeader from '@common/pageHeader/PageHeader';
 import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import TextField from '@common/textField/TextField';
@@ -123,9 +122,7 @@ const BlogListSection = () => {
         </Header>
 
         {isLoading ? (
-          <LoadingArea minHeight={468}>
-            <CircularLoading size={32} />
-          </LoadingArea>
+          <LoadingArea minHeight={468} />
         ) : isError && posts.length === 0 ? (
           <EmptyState variant="error" />
         ) : posts.length === 0 ? (

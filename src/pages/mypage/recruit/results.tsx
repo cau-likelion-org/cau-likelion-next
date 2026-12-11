@@ -5,7 +5,6 @@ import styled from 'styled-components';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import EmptyState from '@common/emptyState/EmptyState';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import WebOnlyGate from '@common/pageGate/WebOnlyGate';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
@@ -64,11 +63,7 @@ const MyPageRecruitResults = () => {
         onChange={(key) => requestLeave(() => setStage(key as ResultStage))}
         size="large"
       />
-      {resultQuery.isPending && (
-        <LoadingArea minHeight={300}>
-          <CircularLoading size={32} />
-        </LoadingArea>
-      )}
+      {resultQuery.isPending && <LoadingArea minHeight={300} />}
       {resultQuery.isError && <Empty variant="error" />}
       {resultQuery.data &&
         (resultQuery.data.applicants.length === 0 ? (

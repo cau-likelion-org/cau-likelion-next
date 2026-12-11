@@ -5,7 +5,6 @@ import styled from 'styled-components';
 import TextField from '@common/textField/TextField';
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import {
   ROUND_PARTS_QUERY_KEY,
@@ -164,11 +163,7 @@ const GenerationSettingSection = (props: GenerationSettingSectionProps) => {
   });
 
   if (isPending) {
-    return (
-      <LoadingArea minHeight={300}>
-        <CircularLoading size={32} />
-      </LoadingArea>
-    );
+    return <LoadingArea minHeight={300} />;
   }
   if (isError) return <EmptyState variant="error" />;
   return <GenerationSettingForm roundParts={data} {...props} />;

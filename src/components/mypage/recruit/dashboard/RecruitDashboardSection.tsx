@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import EmptyState from '@common/emptyState/EmptyState';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import TextSelect from '@common/select/TextSelect';
 import Tooltip from '@common/tooltip/Tooltip';
@@ -87,9 +86,7 @@ const RecruitDashboardSection = () => {
     return (
       <Wrapper>
         {titleRow}
-        <LoadingArea minHeight={300}>
-          <CircularLoading size={32} />
-        </LoadingArea>
+        <LoadingArea minHeight={300} />
       </Wrapper>
     );
   }

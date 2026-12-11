@@ -21,7 +21,6 @@ interface AdminEditLayoutProps {
   onSave: () => void;
   isDataError: boolean;
   isDataLoaded: boolean;
-  loadingIndicator: ReactNode;
   contentRef: Ref<HTMLDivElement>;
   children: ReactNode;
 }
@@ -38,7 +37,6 @@ const AdminEditLayout = ({
   onSave,
   isDataError,
   isDataLoaded,
-  loadingIndicator,
   contentRef,
   children,
 }: AdminEditLayoutProps) => {
@@ -66,7 +64,7 @@ const AdminEditLayout = ({
       {isDataError ? (
         <EmptyState variant="error" />
       ) : !isDataLoaded ? (
-        <LoadingArea minHeight={300}>{loadingIndicator}</LoadingArea>
+        <LoadingArea minHeight={300} />
       ) : (
         <ContentWrapper ref={contentRef}>{children}</ContentWrapper>
       )}

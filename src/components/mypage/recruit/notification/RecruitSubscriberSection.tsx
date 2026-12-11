@@ -5,7 +5,6 @@ import usePagedItems from 'src/hooks/usePagedItems';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import Checkbox from '@common/checkbox/Checkbox';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import TextSelect from '@common/select/TextSelect';
@@ -77,9 +76,7 @@ const RecruitSubscriberSection = ({
         </HeaderRow>
 
         {isLoading ? (
-          <LoadingArea minHeight={240}>
-            <CircularLoading size={32} />
-          </LoadingArea>
+          <LoadingArea minHeight={240} />
         ) : isError ? (
           <TableEmptyState variant="error" />
         ) : subscribers.length === 0 ? (

@@ -9,7 +9,6 @@ import MyPageShell from '@mypage/MyPageShell';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PartAttendanceTable from '@mypage/attendance/PartAttendanceTable';
 import WeeklyAttendanceCard, {
@@ -167,9 +166,7 @@ const MyPageAttendance = () => {
             <TrackName>{userProfile.partName} 파트</TrackName>
           </TitleRow>
           {isMyAttendancesLoading ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isMyAttendancesError ? (
             <EmptyState variant="error" />
           ) : myRecords.length === 0 ? (

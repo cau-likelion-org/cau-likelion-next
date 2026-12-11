@@ -8,7 +8,6 @@ import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
 import Card from '@common/card/Card';
 import ContentBadge from '@common/badge/ContentBadge';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
@@ -432,9 +431,7 @@ const GalleryListSection = () => {
         </ToastWrapper>
         {activeTab === 'session' &&
           (isSessionsLoading ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isSessionsError ? (
             <EmptyState variant="error" />
           ) : sessionCards.length === 0 ? (
@@ -465,9 +462,7 @@ const GalleryListSection = () => {
           ))}
         {activeTab === 'project' &&
           (isProjectsLoading ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isProjectsError ? (
             <EmptyState variant="error" />
           ) : projectCards.length === 0 ? (
@@ -499,9 +494,7 @@ const GalleryListSection = () => {
           ))}
         {activeTab === 'gallery' &&
           (isHistoriesLoading ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isHistoriesError ? (
             <EmptyState variant="error" />
           ) : historyCards.length === 0 ? (

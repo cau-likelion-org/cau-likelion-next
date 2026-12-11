@@ -1,8 +1,10 @@
 import { ReactNode } from 'react';
 import styled from 'styled-components';
 
-const LoadingArea = ({ minHeight, children }: { minHeight: number; children: ReactNode }) => (
-  <Wrapper $minHeight={minHeight}>{children}</Wrapper>
+import CircularLoading from '@common/loading/CircularLoading';
+
+const LoadingArea = ({ minHeight, children }: { minHeight: number; children?: ReactNode }) => (
+  <Wrapper $minHeight={minHeight}>{children ?? <CircularLoading size={32} />}</Wrapper>
 );
 
 export default LoadingArea;
