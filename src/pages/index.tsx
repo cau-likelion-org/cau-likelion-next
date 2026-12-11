@@ -24,7 +24,7 @@ function Landing() {
     <>
       <MainPageHead canoUrl="https://cau-likelion.org/" />
       <ToastWrapper>
-        <Toast {...toastProps} width={348} />
+        <Toast {...toastProps} />
       </ToastWrapper>
       <SectionWrapper>
         <HeroGroup>
