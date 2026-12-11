@@ -31,7 +31,7 @@ import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss } from '@utils/constant/breakpoint';
-import useSessionFlash from 'src/hooks/useSessionFlash';
+import useSessionToast from 'src/hooks/useSessionToast';
 import { Black } from '@utils/constant/color';
 
 // 셋 다 특정 상태일 때만 렌더되는 모달이라, 첫 로드 번들 대신 여는 시점에 받는다
@@ -102,7 +102,7 @@ const MyPageAssignmentDetail = () => {
   );
 
   // 과제 수정 후 넘어오면 토스트 표시
-  useSessionFlash('assignmentEdited', () => showToast('positive', '변경사항이 저장되었습니다.'));
+  useSessionToast('assignmentEdited', () => showToast('positive', '변경사항이 저장되었습니다.'));
 
   const deadlineMutation = useMutation({
     mutationFn: ({ assignmentId, payload }: { assignmentId: number; payload: IndividualDeadlinePayload }) =>
