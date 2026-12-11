@@ -19,7 +19,7 @@ import {
   updateRoundNotice,
 } from 'src/apis/recruitmentAdmin';
 import { RECRUIT_NOTICE_QUERY_KEY } from 'src/apis/useRecruitInfo';
-import useEditableSetting from 'src/hooks/useEditableSetting';
+import useEditMode from 'src/hooks/useEditMode';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
@@ -138,7 +138,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const queryClient = useQueryClient();
   // 저장된 공고가 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
   const [hasSaved, setHasSaved] = useState(!!notice?.applyStartAt);
-  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditMode(
     toNoticeSetting(notice),
     { startEditing: !hasSaved, onDirtyChange },
   );

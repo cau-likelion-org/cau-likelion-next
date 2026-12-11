@@ -17,7 +17,7 @@ import {
   getPartQuestions,
 } from 'src/apis/recruitment';
 import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
-import useEditableSetting from 'src/hooks/useEditableSetting';
+import useEditMode from 'src/hooks/useEditMode';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
@@ -88,7 +88,7 @@ const SecondStepQuestionForm = ({
   const queryClient = useQueryClient();
   const hasQuestions = initialValues.parts.some((part) => part.questions.length > 0);
   const [hasSaved, setHasSaved] = useState(hasQuestions);
-  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditableSetting(
+  const { values, setValues, savedValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditMode(
     initialValues,
     { startEditing: !initialValues.isLocked && !hasQuestions, onDirtyChange },
   );
