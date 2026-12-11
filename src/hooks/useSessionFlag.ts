@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const useSessionFlagToast = (flagKey: string) => {
+const useSessionFlag = (flagKey: string) => {
   const [isOpen, setIsOpen] = useState(
     () => typeof window !== 'undefined' && sessionStorage.getItem(flagKey) === 'true',
   );
@@ -13,4 +13,4 @@ const useSessionFlagToast = (flagKey: string) => {
   return { isOpen, onHidden: () => setIsOpen(false) };
 };
 
-export default useSessionFlagToast;
+export default useSessionFlag;

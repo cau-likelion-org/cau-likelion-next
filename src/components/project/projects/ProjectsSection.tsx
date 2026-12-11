@@ -10,7 +10,7 @@ import { IcAdd } from '@assets/svg';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import useSessionFlagToast from 'src/hooks/useSessionFlagToast';
+import useSessionFlag from 'src/hooks/useSessionFlag';
 import {
   PROJECT_CATEGORY_LABEL,
   PROJECT_CREATED_FLAG_KEY,
@@ -62,9 +62,9 @@ const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<Archiv
   const [selectedGeneration, setSelectedGeneration] = useState(ALL_OPTION);
   const [selectedCategory, setSelectedCategory] = useState(ALL_OPTION);
 
-  const deletedToast = useSessionFlagToast(PROJECT_DELETED_FLAG_KEY);
-  const createdToast = useSessionFlagToast(PROJECT_CREATED_FLAG_KEY);
-  const updatedToast = useSessionFlagToast(PROJECT_UPDATED_FLAG_KEY);
+  const deletedToast = useSessionFlag(PROJECT_DELETED_FLAG_KEY);
+  const createdToast = useSessionFlag(PROJECT_CREATED_FLAG_KEY);
+  const updatedToast = useSessionFlag(PROJECT_UPDATED_FLAG_KEY);
 
   const sortedGroups = useMemo(() => (data ? sortArchivingListDesc(data) : []), [data]);
 
