@@ -18,7 +18,7 @@ import { DesktopBreak, MobileBreak } from '@common/lineBreak/LineBreak';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_HMPxfG';
 
-const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
+const RecruitSubscribeModal = ({ onClose }: { onClose: () => void }) => {
   const [name, setName] = useState('');
   const [department, setDepartment] = useState('');
   const [email, setEmail] = useState('');
@@ -60,7 +60,7 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <NotifyModal size="medium" ariaLabel="다음 기수 모집 알림받기" onClose={onClose}>
+    <SubscribeModal size="medium" ariaLabel="다음 기수 모집 알림받기" onClose={onClose}>
       <Information align="center">
         <ModalTitle>다음 기수 모집 알림받기</ModalTitle>
         <ModalDescription>리크루팅 페이지가 열리면 가장 먼저 알려드릴게요.</ModalDescription>
@@ -126,13 +126,13 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
           알림 신청하기
         </Button>
       </ActionArea>
-    </NotifyModal>
+    </SubscribeModal>
   );
 };
 
-export default RecruitNotifyModal;
+export default RecruitSubscribeModal;
 
-const NotifyModal = styled(Modal)`
+const SubscribeModal = styled(Modal)`
   ${media.xs} {
     max-height: calc(100vh - 40px);
   }
