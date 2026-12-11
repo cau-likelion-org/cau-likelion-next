@@ -29,6 +29,7 @@ export default class MyDocument extends Document {
     return (
       <Html lang="ko">
         <Head>
+          <link rel="icon" href="/favicon.ico" sizes="any" />
           <link rel="manifest" href="/manifest.json" />
           <meta name="theme-color" content="#FFFFFF" />
           <meta name="mobile-web-app-capable" content="yes" />
