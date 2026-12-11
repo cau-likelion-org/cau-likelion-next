@@ -25,7 +25,8 @@ import {
   managedAssignmentsQuery,
   updateIndividualDeadlines,
 } from 'src/apis/assignment';
-import useStaffOnly from 'src/hooks/useStaffOnly';
+import useRoleGuard from 'src/apis/useRoleGuard';
+import { isAdminRole } from '@utils/role';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -51,7 +52,7 @@ const MyPageAssignmentDetail = () => {
   // 회장이 목록에서 다른 파트를 보고 넘어온 경우 그 파트로 조회 (없으면 본인 파트)
   const partId = router.query.partId ? Number(router.query.partId) : null;
 
-  const { userProfile, isStaff } = useStaffOnly();
+  const { userProfile, isAuthorized: isStaff } = useRoleGuard(isAdminRole, { forbiddenPath: '/mypage/assignment' });
   const isOtherPart = partId != null && !!userProfile && partId !== userProfile.partId;
 
   // 해당 주차의 과제 목록 (탭/카드용)

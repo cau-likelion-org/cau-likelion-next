@@ -12,7 +12,7 @@ import Radio from '@common/radio/Radio';
 import Textarea from '@common/textarea/Textarea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useToast from 'src/hooks/useToast';
 import { RecruitQuestion } from '@utils/recruitQuestion';
 import {
@@ -131,7 +131,7 @@ const PartQuestionForm = ({
   const { showToast, toastProps } = useToast();
   const [isUploadLimitOpen, setIsUploadLimitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate } = useRequiredFieldsSave(rootRef);
+  const { showErrors, validate } = useShowFieldErrors(rootRef);
 
   const isDirty =
     Object.values(texts).some((text) => !isUnfilled(text)) ||

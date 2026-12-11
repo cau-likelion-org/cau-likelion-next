@@ -28,7 +28,7 @@ import {
   updateAttendanceBatch,
 } from 'src/apis/attendance';
 import useTokenStore from 'src/store/useTokenStore';
-import useLoginRequired from 'src/hooks/useLoginRequired';
+import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
 import { excludeCommonPart } from '@utils/index';
@@ -64,7 +64,7 @@ const MyPageAttendance = () => {
   const tokenState = useTokenStore((state) => state.token);
   const router = useRouter();
 
-  useLoginRequired();
+  useLoggedInOnly();
 
   const { data: userProfile, isError: isUserProfileError } = useUserProfile();
 

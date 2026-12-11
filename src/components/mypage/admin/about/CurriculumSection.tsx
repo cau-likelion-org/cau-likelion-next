@@ -6,7 +6,7 @@ import TextField from '@common/textField/TextField';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -58,7 +58,7 @@ const CurriculumSection = ({
     updateItem: updateWeek,
     removeItem: removeWeek,
     addItem: addWeek,
-  } = useListItems(
+  } = useListEditor(
     activeTrack?.weeks ?? [],
     (weeks) => onChange(tracks.map((track) => (track.key === activeKey ? { ...track, weeks } : track))),
     createEmptyWeek,

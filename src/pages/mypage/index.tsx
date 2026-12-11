@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import useLoginRequired from 'src/hooks/useLoginRequired';
+import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
 import { canCreateAttendance, isAdminRole, isAttendanceTarget } from '@utils/role';
@@ -21,7 +21,7 @@ import useSessionFlash from 'src/hooks/useSessionFlash';
 const MyPage = () => {
   const { data: userProfile, isError: isUserProfileError } = useUserProfile();
 
-  useLoginRequired();
+  useLoggedInOnly();
 
   // 활동 전용 메뉴에서 돌려보내진 경우에만 안내 (홈 자체 진입에는 띄우지 않는다)
   const { showToast, toastProps } = useToast();

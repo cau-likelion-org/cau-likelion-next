@@ -16,13 +16,12 @@ import ImageSlotUploader from '@common/imageSlotUploader/ImageSlotUploader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useToast from 'src/hooks/useToast';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
-import useInput from 'src/hooks/useInput';
+import useNumericInput from 'src/hooks/useNumericInput';
 import useTokenStore from 'src/store/useTokenStore';
 import { UploadDomain, uploadFile } from 'src/apis/upload';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
-import { NUMERIC_ONLY_REGEX } from '@utils/constant';
 import { Label, Line, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
@@ -117,9 +116,9 @@ const PostUploadModal = ({
 
   const [title, setTitle] = useState(initialValues?.title ?? '');
   const [content, setContent] = useState(initialValues?.content ?? '');
-  const [generation, onChangeGeneration] = useInput(initialValues?.generation ?? '', NUMERIC_ONLY_REGEX);
+  const [generation, onChangeGeneration] = useNumericInput(initialValues?.generation ?? '');
   const [category, setCategory] = useState(initialValues?.category ?? '');
-  const [week, onChangeWeek] = useInput(initialValues?.week ?? '', NUMERIC_ONLY_REGEX);
+  const [week, onChangeWeek] = useNumericInput(initialValues?.week ?? '');
   const [date, setDate] = useState(initialValues?.date ?? '');
   const [dateRange, setDateRange] = useState<[string, string]>(initialValues?.dateRange ?? ['', '']);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -188,7 +187,7 @@ const PostUploadModal = ({
   });
 
   const modalRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate } = useRequiredFieldsSave(modalRef);
+  const { showErrors, validate } = useShowFieldErrors(modalRef);
   const modalAriaLabel = `${POST_TYPE_LABEL[postType]} ${mode === 'edit' ? '수정' : '추가'}`;
 
   const isDateMissing = dateMode === 'single' ? isUnfilled(date) : isUnfilled(dateRange[0]) || isUnfilled(dateRange[1]);

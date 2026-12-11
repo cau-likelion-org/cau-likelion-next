@@ -17,7 +17,7 @@ import {
 } from 'src/apis/recruitment';
 import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
 import { parseKstDateTime } from '@utils/date';
@@ -26,7 +26,7 @@ import { Black, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import QuestionCard, { MIN_CHOICES, isChoiceType } from './QuestionCard';
-import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
+import SettingNoticeBox, { InfoText } from './SettingNoticeBox';
 
 interface RecruitPartQuestions {
   partId: number;
@@ -111,7 +111,7 @@ const SecondStepQuestionForm = ({
   };
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(wrapperRef);
 
   // 미완성 문항이 있으면 그 파트 탭으로 옮겨 첫 오류 위치를 보여주고, 없으면 저장 확인을 띄운다
   const requestSave = () => {
@@ -166,9 +166,9 @@ const SecondStepQuestionForm = ({
         onChange={(key) => setActivePartId(Number(key))}
         size="xlarge"
       />
-      <RecruitInfoBox title={LOCK_NOTICE}>
+      <SettingNoticeBox title={LOCK_NOTICE}>
         <InfoText>모든 파트에 같은 질문을 넣으려면 파트마다 따로 작성해 주세요.</InfoText>
-      </RecruitInfoBox>
+      </SettingNoticeBox>
       <Group>
         <SectionTitle>문항</SectionTitle>
         {questions.length > 0 && (

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import useTokenStore from 'src/store/useTokenStore';
 
-const useLoginRequired = (redirectPath = '/login') => {
+const useLoggedInOnly = (redirectPath = '/login') => {
   const router = useRouter();
   const tokenState = useTokenStore((state) => state.token);
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
@@ -12,4 +12,4 @@ const useLoginRequired = (redirectPath = '/login') => {
   }, [hasHydrated, tokenState, router, redirectPath]);
 };
 
-export default useLoginRequired;
+export default useLoggedInOnly;

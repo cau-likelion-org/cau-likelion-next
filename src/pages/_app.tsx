@@ -9,8 +9,7 @@ import type { AppProps } from 'next/app';
 import React, { ReactElement, ReactNode } from 'react';
 import { NextPage } from 'next';
 import LayoutDefault from '@common/layout/LayoutDefault';
-import Loading from '@common/loading/Loading';
-import RecruitModalRoot from '@home/main/RecruitModalRoot';
+import RouteLoading from '@common/loading/RouteLoading';
 import { useState, useEffect, useRef } from 'react';
 import NextRouter, { Router } from 'next/router';
 import ErrorBoundary from '@common/errorBoundary/ErrorBoundary';
@@ -210,7 +209,7 @@ gtag('config', '${GA_ID}');`}
       <div>
         {/* 레이아웃 안쪽을 감싸서, 페이지가 죽어도 네비게이션으로 빠져나갈 수 있게 한다 */}
         {isRouting ? (
-          <Loading />
+          <RouteLoading />
         ) : (
           getLayout(
             <ErrorBoundary>
@@ -218,7 +217,6 @@ gtag('config', '${GA_ID}');`}
             </ErrorBoundary>,
           )
         )}
-        <RecruitModalRoot />
       </div>
     </QueryClientProvider>
   );

@@ -45,7 +45,7 @@ interface FlatProject extends ProjectListItem {
   generation: string;
 }
 
-const ProjectsSection = ({ staticData }: { staticData: ProjectsByGeneration | null }) => {
+const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration | null }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const { data, isLoading, isError } = useQuery<ProjectsByGeneration>({
     queryKey: ['projects'],
@@ -204,7 +204,7 @@ const ProjectsSection = ({ staticData }: { staticData: ProjectsByGeneration | nu
   );
 };
 
-export default ProjectsSection;
+export default ProjectListSection;
 
 const Wrapper = styled.div`
   display: flex;

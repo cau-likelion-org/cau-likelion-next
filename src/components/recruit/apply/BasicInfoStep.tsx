@@ -10,7 +10,7 @@ import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import {
   APPLY_FORM_OPTIONS_QUERY_KEY,
   ApplicantProfile,
@@ -134,7 +134,7 @@ const BasicInfoForm = ({
     onValuesChange,
   ]);
   const rootRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate } = useRequiredFieldsSave(rootRef);
+  const { showErrors, validate } = useShowFieldErrors(rootRef);
 
   const requiredError = (isEmpty: boolean) => (showErrors && isEmpty ? REQUIRED_MESSAGE : undefined);
 

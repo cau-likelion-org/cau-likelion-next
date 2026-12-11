@@ -9,7 +9,7 @@ import Textarea from '@common/textarea/Textarea';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton from '@mypage/RemoveCardButton';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import { AssignmentCreateRequest, AssignmentSubmitType } from 'src/apis/assignment';
@@ -67,7 +67,7 @@ const AssignmentCreateForm = ({
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   // 제출 시도 후에만 필수항목 에러 표시 (프로젝트 추가 admin 페이지와 동일)
   const formRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate } = useRequiredFieldsSave(formRef);
+  const { showErrors, validate } = useShowFieldErrors(formRef);
 
   const updateDraft = (index: number, patch: Partial<AssignmentDraft>) => {
     setDrafts((prev) => prev.map((draft, i) => (i === index ? { ...draft, ...patch } : draft)));

@@ -8,7 +8,8 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import AssignmentCreateForm from '@mypage/assignment/AssignmentCreateForm';
 import { AssignmentCreateRequest, MANAGED_ASSIGNMENTS_QUERY_KEY, createAssignments } from 'src/apis/assignment';
-import useStaffOnly from 'src/hooks/useStaffOnly';
+import useRoleGuard from 'src/apis/useRoleGuard';
+import { isAdminRole } from '@utils/role';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 
@@ -18,7 +19,7 @@ const AssignmentCreatePage = () => {
   const queryClient = useQueryClient();
   const { showToast, toastProps } = useToast();
 
-  const { userProfile, isStaff } = useStaffOnly();
+  const { userProfile, isAuthorized: isStaff } = useRoleGuard(isAdminRole, { forbiddenPath: '/mypage/assignment' });
 
   const createMutation = useMutation({
     mutationFn: (payload: AssignmentCreateRequest) => createAssignments(tokenState, payload),

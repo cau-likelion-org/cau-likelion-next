@@ -19,7 +19,7 @@ import {
 } from 'src/apis/recruitmentAdmin';
 import { RECRUIT_NOTICE_QUERY_KEY } from 'src/apis/useRecruitInfo';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { parseKstDateTime, toKstDateString } from '@utils/date';
@@ -27,7 +27,7 @@ import { BackgroundWhite, Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { EMPTY_NOTICE_SETTING, RecruitNoticeSetting, RecruitScheduleField, RecruitScheduleItem } from './noticeSetting';
-import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
+import SettingNoticeBox, { InfoText } from './SettingNoticeBox';
 
 // 화면의 일정 칸과 모집공고 API 필드의 대응
 const DATE_KEYS: Record<string, Record<string, RoundNoticeDateKey>> = {
@@ -146,7 +146,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const isFilled = isNoticeFilled(values, savedValues);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(wrapperRef);
 
   const saveMutation = useMutation({
     mutationFn: (nextValues: RecruitNoticeSetting) =>
@@ -188,11 +188,11 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
 
   return (
     <Wrapper ref={wrapperRef}>
-      <RecruitInfoBox title="인재상, 커리큘럼, 연간일정 수정">
+      <SettingNoticeBox title="인재상, 커리큘럼, 연간일정 수정">
         <InfoText>인재상, 커리큘럼, 연간일정은</InfoText>
         <InfoBadge text="관리자 →  랜딩, 소개페이지" color="accent" size="medium" />
         <InfoText>에서 수정할 수 있습니다.</InfoText>
-      </RecruitInfoBox>
+      </SettingNoticeBox>
       <Group>
         <SectionTitle>모집 일정</SectionTitle>
         {values.schedules.map((schedule) => (

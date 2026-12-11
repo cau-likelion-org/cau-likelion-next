@@ -8,7 +8,7 @@ import ListboxSelect from '@common/select/ListboxSelect';
 import TextField from '@common/textField/TextField';
 import { IcKakaotalk } from '@assets/svg';
 import { getAvailableParts, subscribeRecruitment } from 'src/apis/recruitment';
-import useRecruitModalStore from 'src/store/useRecruitModalStore';
+import { ToastContent } from 'src/hooks/useToast';
 import { excludeCommonPart } from '@utils/index';
 import { EMAIL_REGEX, isUnfilled } from '@utils/validation';
 import { Fill, Label } from '@utils/constant/color';
@@ -18,21 +18,24 @@ import { DesktopBreak, MobileBreak } from '@common/lineBreak/LineBreak';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_HMPxfG';
 
-const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
+export interface RecruitSubscribeModalContentProps {
+  onClose: () => void;
+  onToast: (variant: ToastContent['variant'], message: string) => void;
+}
+
+const RecruitSubscribeModalContent = ({ onClose, onToast }: RecruitSubscribeModalContentProps) => {
   const [name, setName] = useState('');
   const [department, setDepartment] = useState('');
   const [email, setEmail] = useState('');
   const [showEmailError, setShowEmailError] = useState(false);
-  const closeWithToast = useRecruitModalStore((state) => state.closeWithToast);
-  const showToast = useRecruitModalStore((state) => state.showToast);
 
   const { data: availableParts, isError: isPartsError } = useQuery({
     queryKey: ['recruitment-available-parts'],
     queryFn: getAvailableParts,
   });
   useEffect(() => {
-    if (isPartsError) showToast('negative', '파트 정보를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.');
-  }, [isPartsError, showToast]);
+    if (isPartsError) onToast('negative', '파트 정보를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.');
+  }, [isPartsError, onToast]);
   const visibleParts = useMemo(() => excludeCommonPart(availableParts ?? []), [availableParts]);
   const departmentOptions = useMemo(() => visibleParts.map((part) => part.name), [visibleParts]);
   const selectedPart = useMemo(() => visibleParts.find((part) => part.name === department), [visibleParts, department]);
@@ -43,10 +46,12 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
   const subscribeMutation = useMutation({
     mutationFn: subscribeRecruitment,
     onSuccess: () => {
-      closeWithToast('positive', '사전 알림 신청이 완료되었습니다.');
+      onClose();
+      onToast('positive', '사전 알림 신청이 완료되었습니다.');
     },
     onError: () => {
-      closeWithToast('negative', '사전 알림 신청에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
+      onClose();
+      onToast('negative', '사전 알림 신청에 실패했습니다.\n잠시 후 다시 시도해 주세요.');
     },
   });
 
@@ -60,7 +65,7 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <NotifyModal size="medium" ariaLabel="다음 기수 모집 알림받기" onClose={onClose}>
+    <SubscribeModal size="medium" ariaLabel="다음 기수 모집 알림받기" onClose={onClose}>
       <Information align="center">
         <ModalTitle>다음 기수 모집 알림받기</ModalTitle>
         <ModalDescription>리크루팅 페이지가 열리면 가장 먼저 알려드릴게요.</ModalDescription>
@@ -126,13 +131,13 @@ const RecruitNotifyModal = ({ onClose }: { onClose: () => void }) => {
           알림 신청하기
         </Button>
       </ActionArea>
-    </NotifyModal>
+    </SubscribeModal>
   );
 };
 
-export default RecruitNotifyModal;
+export default RecruitSubscribeModalContent;
 
-const NotifyModal = styled(Modal)`
+const SubscribeModal = styled(Modal)`
   ${media.xs} {
     max-height: calc(100vh - 40px);
   }

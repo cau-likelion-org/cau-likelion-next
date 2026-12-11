@@ -16,7 +16,7 @@ import {
   saveInterviewTimeSetting,
 } from 'src/apis/recruitmentAdmin';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { toSlotGridEndTime } from '@utils/interviewTimes';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
@@ -24,7 +24,7 @@ import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/col
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { InterviewPeriod, MINUTES_PER_HOUR, toInterviewPeriod } from '@utils/recruitResult';
-import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
+import SettingNoticeBox, { InfoText } from './SettingNoticeBox';
 
 const FIXED_QUESTIONS = [
   { label: '이름', inputType: '0단계 입력 (수정불가)' },
@@ -84,7 +84,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
     !isTimeRangeInvalid;
 
   const sectionRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(sectionRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(sectionRef);
 
   const saveMutation = useMutation({
     mutationFn: (nextValues: InterviewPeriod) =>
@@ -127,11 +127,11 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
 
   return (
     <Wrapper ref={sectionRef}>
-      <RecruitInfoBox title="1단계 문항은 고정 문항입니다">
+      <SettingNoticeBox title="1단계 문항은 고정 문항입니다">
         <InfoText>
           면접 가능 시간 설정만 변경할 수 있습니다. <Emphasis>접수 시작 일시부터는 수정할 수 없습니다.</Emphasis>
         </InfoText>
-      </RecruitInfoBox>
+      </SettingNoticeBox>
       <Group>
         <SectionTitle>고정 문항</SectionTitle>
         <QuestionTable>

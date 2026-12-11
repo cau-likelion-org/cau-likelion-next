@@ -35,10 +35,10 @@ import useImageSlots from 'src/hooks/useImageSlots';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
-import useInput from 'src/hooks/useInput';
+import useNumericInput from 'src/hooks/useNumericInput';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
-import { NUMERIC_ONLY_REGEX, PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
+import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Black, Label, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
 import { resizeImageFile } from '@utils/resizeImage';
@@ -93,7 +93,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const [title, setTitle] = useState(initialValues.title);
   const [subtitle, setSubtitle] = useState(initialValues.subtitle);
   const [description, setDescription] = useState(initialValues.description);
-  const [generation, onChangeGeneration] = useInput(initialValues.generation, NUMERIC_ONLY_REGEX);
+  const [generation, onChangeGeneration] = useNumericInput(initialValues.generation);
   const [category, setCategory] = useState(initialValues.category);
   const [teamName, setTeamName] = useState(initialValues.teamName);
   const [members, setMembers] = useState<Record<PartKey, string[]>>(initialValues.members);
@@ -102,7 +102,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const [techStackItems, setTechStackItems] = useState<string[]>(initialValues.techStackItems);
   const [banner, setBanner] = useState(initialValues.banner);
   const [linkRows, setLinkRows] = useState<LinkRow[]>(initialValues.linkRows);
-  const { showErrors, validate } = useRequiredFieldsSave(formRef);
+  const { showErrors, validate } = useShowFieldErrors(formRef);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const { showToast, hideToast, toastProps } = useToast();
 

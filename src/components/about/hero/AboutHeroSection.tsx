@@ -12,7 +12,7 @@ import { MobileBreak } from '@common/lineBreak/LineBreak';
 const STAGE_WIDTH = 1440;
 const GROUND_HEIGHT = 22.05;
 
-const AboutHero = () => {
+const AboutHeroSection = () => {
   return (
     <Wrapper>
       <Stage aria-hidden>
@@ -45,7 +45,7 @@ const AboutHero = () => {
   );
 };
 
-export default AboutHero;
+export default AboutHeroSection;
 
 const Wrapper = styled.div`
   position: relative;

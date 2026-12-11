@@ -32,7 +32,7 @@ import {
   submitAssignmentBatch,
 } from 'src/apis/assignmentSubmit';
 import useTokenStore from 'src/store/useTokenStore';
-import useLoginRequired from 'src/hooks/useLoginRequired';
+import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -59,7 +59,7 @@ const AssignmentSubmit = () => {
   const [retryIds, setRetryIds] = useState<string[] | null>(null);
   const { showToast, toastProps } = useToast();
 
-  useLoginRequired();
+  useLoggedInOnly();
 
   const {
     data: weekGroups,

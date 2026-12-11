@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { HiOutlineBell } from 'react-icons/hi';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import ContentBadge from '@common/badge/ContentBadge';
-import useRecruitModalStore from 'src/store/useRecruitModalStore';
+import RecruitSubscribeModal from '@common/recruitSubscribeModal/RecruitSubscribeModal';
 import { AccentTint, BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/color';
 import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -47,7 +48,7 @@ const breakBeforeTildeOnMobile = (text: string) => {
 const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
   const router = useRouter();
   const badge = PHASE_BADGES[recruit.phase];
-  const openNotifyModal = useRecruitModalStore((state) => state.openNotifyModal);
+  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
 
   const actions = (() => {
     if (recruit.phase === 'APPLYING') {
@@ -78,7 +79,12 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
     }
     if (recruit.phase === 'RESULT_CLOSED') {
       return (
-        <Button size="medium" color="assistive" trailingIcon={<HiOutlineBell />} onClick={openNotifyModal}>
+        <Button
+          size="medium"
+          color="assistive"
+          trailingIcon={<HiOutlineBell />}
+          onClick={() => setIsSubscribeModalOpen(true)}
+        >
           다음 기수 모집 알림받기
         </Button>
       );
@@ -119,6 +125,7 @@ const RecruitHeroSection = ({ recruit }: RecruitHeroSectionProps) => {
           </ScheduleGroup>
         </Content>
       </Wrapper>
+      <RecruitSubscribeModal isOpen={isSubscribeModalOpen} onClose={() => setIsSubscribeModalOpen(false)} />
     </>
   );
 };

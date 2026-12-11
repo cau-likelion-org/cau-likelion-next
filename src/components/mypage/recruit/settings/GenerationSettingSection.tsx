@@ -14,7 +14,7 @@ import {
   updateRoundParts,
 } from 'src/apis/recruitmentAdmin';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
@@ -61,7 +61,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
   const isFilled = parts.length > 0 && parts.every((part) => !!quotas[part.id]);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(wrapperRef);
 
   // 처음 정원을 넣는 파트는 등록, 이미 등록된 파트는 수정으로 나눠 보낸다
   const saveMutation = useMutation({

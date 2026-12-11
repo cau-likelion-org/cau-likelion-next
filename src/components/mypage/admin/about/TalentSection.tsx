@@ -5,7 +5,7 @@ import TextField from '@common/textField/TextField';
 import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Black, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -34,7 +34,7 @@ const TalentSection = ({
   showErrors: boolean;
   disabled?: boolean;
 }) => {
-  const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
+  const { updateItem, removeItem, addItem } = useListEditor(items, onChange, createEmptyItem);
 
   return (
     <Section>
