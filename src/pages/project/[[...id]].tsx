@@ -1,5 +1,5 @@
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
-import ProjectDetailModal from '@project/detail/ProjectDetailModal';
+import ProjectDetailView from '@project/detail/ProjectDetailView';
 import ProjectPageHeader from '@project/projects/ProjectPageHeader';
 import ProjectsSection from '@project/projects/ProjectsSection';
 import { getProjectIds } from '@utils/archiving';
@@ -41,7 +41,7 @@ const ProjectList = ({
       <ProjectPageHeader title="프로젝트" subtitle="멋쟁이사자처럼 중앙대학교에서 탄생한 프로젝트를 소개합니다." />
       <ProjectsSection staticData={projectStaticData} />
       {projectId && (
-        <ProjectDetailModal
+        <ProjectDetailView
           key={projectId}
           projectId={projectId}
           staticData={projectDetailStaticData}

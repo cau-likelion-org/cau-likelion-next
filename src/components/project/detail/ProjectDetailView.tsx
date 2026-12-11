@@ -19,13 +19,13 @@ import ProjectDetailMetaPanel from './ProjectDetailMetaPanel';
 import ProjectDetailTeamPanel from './ProjectDetailTeamPanel';
 import useUserProfile from 'src/apis/useUserProfile';
 
-interface ProjectDetailModalProps {
+interface ProjectDetailViewProps {
   projectId: string;
   staticData?: ProjectResponseDto | null;
   onClose: () => void;
 }
 
-const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailModalProps) => {
+const ProjectDetailView = ({ projectId, staticData, onClose }: ProjectDetailViewProps) => {
   const router = useRouter();
   const { data: userProfile } = useUserProfile();
 
@@ -96,7 +96,7 @@ const ProjectDetailModal = ({ projectId, staticData, onClose }: ProjectDetailMod
   );
 };
 
-export default ProjectDetailModal;
+export default ProjectDetailView;
 
 const Overlay = styled(ModalOverlay)`
   padding: 24px;
