@@ -4,12 +4,12 @@ import styled from 'styled-components';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-export interface RecruitInfoBoxProps {
+export interface SettingNoticeBoxProps {
   title: string;
   children: ReactNode;
 }
 
-const RecruitInfoBox = ({ title, children }: RecruitInfoBoxProps) => {
+const SettingNoticeBox = ({ title, children }: SettingNoticeBoxProps) => {
   return (
     <Wrapper>
       <Title>{title}</Title>
@@ -18,7 +18,7 @@ const RecruitInfoBox = ({ title, children }: RecruitInfoBoxProps) => {
   );
 };
 
-export default RecruitInfoBox;
+export default SettingNoticeBox;
 
 export const InfoText = styled.p`
   margin: 0;

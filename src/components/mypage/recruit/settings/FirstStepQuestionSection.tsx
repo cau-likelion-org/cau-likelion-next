@@ -24,7 +24,7 @@ import { BackgroundWhite, Black, Label, Line, Orange } from '@utils/constant/col
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { InterviewPeriod, MINUTES_PER_HOUR, toInterviewPeriod } from '@utils/recruitResult';
-import RecruitInfoBox, { InfoText } from './RecruitInfoBox';
+import SettingNoticeBox, { InfoText } from './SettingNoticeBox';
 
 const FIXED_QUESTIONS = [
   { label: '이름', inputType: '0단계 입력 (수정불가)' },
@@ -127,11 +127,11 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
 
   return (
     <Wrapper ref={sectionRef}>
-      <RecruitInfoBox title="1단계 문항은 고정 문항입니다">
+      <SettingNoticeBox title="1단계 문항은 고정 문항입니다">
         <InfoText>
           면접 가능 시간 설정만 변경할 수 있습니다. <Emphasis>접수 시작 일시부터는 수정할 수 없습니다.</Emphasis>
         </InfoText>
-      </RecruitInfoBox>
+      </SettingNoticeBox>
       <Group>
         <SectionTitle>고정 문항</SectionTitle>
         <QuestionTable>
