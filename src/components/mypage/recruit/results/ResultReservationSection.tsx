@@ -10,7 +10,7 @@ import { BackgroundWhite, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection from './ResultSection';
-import { ReservationCondition, StagePublish } from './screeningData';
+import { ReservationCondition, StagePublish } from './resultData';
 
 export interface ReservationInput {
   publishAt: string;

@@ -9,13 +9,13 @@ import TextSelect from '@common/select/TextSelect';
 import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
 import { IcSearch } from '@assets/svg';
-import { ApplicationResult } from 'src/apis/recruitmentAdmin';
+import { ApplicationResult, ResultStage } from 'src/apis/recruitmentAdmin';
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
 import ResultSection, { BorderBox, GrayBox, Inset } from './ResultSection';
-import { InterviewInfo, ScreeningApplicant, ScreeningStage } from './screeningData';
+import { InterviewInfo, ResultApplicant } from './resultData';
 import { formatDate } from '@utils/date';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
@@ -26,8 +26,8 @@ const toResult = (label: string) => RESULTS.find((result) => APPLICATION_RESULT_
 
 export interface ResultInputSectionProps {
   title: string;
-  stage: ScreeningStage;
-  applicants: ScreeningApplicant[];
+  stage: ResultStage;
+  applicants: ResultApplicant[];
   partNames: string[];
   interviews: Record<number, InterviewInfo>;
   pending: Record<number, ApplicationResult>;
@@ -38,7 +38,7 @@ export interface ResultInputSectionProps {
   onSave: () => void;
 }
 
-export const getSavedResult = (stage: ScreeningStage, applicant: ScreeningApplicant) =>
+export const getSavedResult = (stage: ResultStage, applicant: ResultApplicant) =>
   stage === 'DOCUMENT' ? applicant.documentResult : applicant.interviewResult;
 
 const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(function ResultInputSection(
@@ -57,7 +57,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
   },
   ref,
 ) {
-  const currentResult = (applicant: ScreeningApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
+  const currentResult = (applicant: ResultApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
 
   const {
     statusFilter,
