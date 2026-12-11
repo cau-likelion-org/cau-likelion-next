@@ -2,6 +2,7 @@ import { getCurrentRoundNotice } from 'src/apis/recruitment';
 import {
   ApplicantSubmitStatus,
   ApplicantSummaryResponse,
+  ApplicationResult,
   InterviewInfoResponse,
   ResultPublishResponse,
   ResultStage,
@@ -15,16 +16,7 @@ import {
 import { AuthTokens } from 'src/store/useTokenStore';
 import { InterviewPeriod, toInterviewPeriod } from '@utils/recruitResult';
 
-export type ScreeningStage = ResultStage;
-export type TemplateKey = ResultTemplateType;
-export type ScreeningResult = 'PASS' | 'FAIL';
-
-export const SCREENING_RESULT_LABEL: Record<ScreeningResult, string> = {
-  PASS: '합격',
-  FAIL: '불합격',
-};
-
-export const TEMPLATE_KEYS: TemplateKey[] = ['DOCUMENT_PASS', 'DOCUMENT_FAIL', 'FINAL_PASS', 'FINAL_FAIL'];
+export const TEMPLATE_KEYS: ResultTemplateType[] = ['DOCUMENT_PASS', 'DOCUMENT_FAIL', 'FINAL_PASS', 'FINAL_FAIL'];
 
 export interface ReservationCondition {
   label: string;
@@ -48,28 +40,28 @@ export interface InterviewInfo {
 }
 
 // id는 결과 입력 API에 쓰는 지원서 id다. 면접 가능 시간은 서류 합격자만 있다
-export interface ScreeningApplicant {
+export interface ResultApplicant {
   id: number;
   name: string;
   studentId: string;
   part: string;
   submitStatus: ApplicantSubmitStatus;
-  documentResult?: ScreeningResult;
-  interviewResult?: ScreeningResult;
+  documentResult?: ApplicationResult;
+  interviewResult?: ApplicationResult;
   interviewSlots?: string[];
 }
 
-export interface ScreeningData {
-  applicants: ScreeningApplicant[];
-  publish: Record<ScreeningStage, StagePublish>;
-  templates: Record<TemplateKey, string>;
-  savedTemplates: TemplateKey[];
+export interface ResultData {
+  applicants: ResultApplicant[];
+  publish: Record<ResultStage, StagePublish>;
+  templates: Record<ResultTemplateType, string>;
+  savedTemplates: ResultTemplateType[];
   interviews: Record<number, InterviewInfo>;
   recruitEndDate: string;
   interviewPeriod: InterviewPeriod | null;
 }
 
-export const SCREENING_QUERY_KEY = ['recruitScreening'];
+export const RESULT_QUERY_KEY = ['recruitResults'];
 
 const toInterviewSlots = (info?: InterviewInfoResponse) =>
   info?.interviewTimes.flatMap(({ date, times }) => times.map(({ startTime }) => `${date}T${startTime.slice(0, 5)}`));
@@ -80,10 +72,10 @@ const toInterviewInfo = ({ fixedInterviewDate, fixedInterviewSpot }: InterviewIn
   place: fixedInterviewSpot ?? '',
 });
 
-const toScreeningApplicant = (
+const toResultApplicant = (
   applicant: ApplicantSummaryResponse,
   interviewInfos: Map<number, InterviewInfoResponse>,
-): ScreeningApplicant[] =>
+): ResultApplicant[] =>
   applicant.applicationId === null
     ? []
     : [
@@ -120,7 +112,7 @@ const toStagePublish = (publish: ResultPublishResponse): StagePublish => ({
   })),
 });
 
-export const getScreeningData = async (token: AuthTokens): Promise<ScreeningData> => {
+export const getResultData = async (token: AuthTokens): Promise<ResultData> => {
   const [applicants, interviewInfos, documentPublish, finalPublish, templates, notice, interviewSetting] =
     await Promise.all([
       getApplicants(token),
@@ -136,9 +128,12 @@ export const getScreeningData = async (token: AuthTokens): Promise<ScreeningData
   return {
     applicants: applicants
       .filter(({ submitStatus }) => submitStatus === 'SUBMITTED' || submitStatus === 'LATE_SUBMITTED')
-      .flatMap((applicant) => toScreeningApplicant(applicant, interviewInfoById)),
+      .flatMap((applicant) => toResultApplicant(applicant, interviewInfoById)),
     publish: { DOCUMENT: toStagePublish(documentPublish), FINAL: toStagePublish(finalPublish) },
-    templates: Object.fromEntries(templates.map(({ type, text }) => [type, text])) as Record<TemplateKey, string>,
+    templates: Object.fromEntries(templates.map(({ type, text }) => [type, text])) as Record<
+      ResultTemplateType,
+      string
+    >,
     savedTemplates: templates.filter(({ usingDefault }) => !usingDefault).map(({ type }) => type),
     interviews: Object.fromEntries(interviewInfos.map((info) => [info.applicationId, toInterviewInfo(info)])),
     recruitEndDate: notice?.applyEndAt?.slice(0, 10) ?? '',

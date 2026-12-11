@@ -271,7 +271,7 @@ export type ResultTemplateType = 'DOCUMENT_PASS' | 'DOCUMENT_FAIL' | 'FINAL_PASS
 const RESULT_STAGE_PATH: Record<ResultStage, string> = { DOCUMENT: 'document', FINAL: 'final' };
 
 // 면접 결과는 서류 합격자만 입력할 수 있다
-export const saveScreeningResults = (
+export const saveApplicantResults = (
   stage: ResultStage,
   request: { applicationIds: number[]; result: ApplicationResult },
   token: AuthTokens,

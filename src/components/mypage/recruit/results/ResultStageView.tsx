@@ -7,11 +7,14 @@ import Button from '@common/button/Button';
 import Category from '@common/category/Category';
 import EmptyState from '@common/emptyState/EmptyState';
 import {
+  ApplicationResult,
+  ResultStage,
+  ResultTemplateType,
   cancelResultPublish,
   reserveResultPublish,
   saveInterviewSchedule,
+  saveApplicantResults,
   saveResultTemplate,
-  saveScreeningResults,
 } from 'src/apis/recruitmentAdmin';
 import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
 import useTokenStore from 'src/store/useTokenStore';
@@ -25,20 +28,13 @@ import ResultInputSection from './ResultInputSection';
 import ResultReservationSection, { ReservationInput } from './ResultReservationSection';
 import { BorderBox } from './ResultSection';
 import ResultTemplateSection from './ResultTemplateSection';
-import {
-  InterviewInfo,
-  SCREENING_QUERY_KEY,
-  ScreeningData,
-  ScreeningResult,
-  ScreeningStage,
-  TemplateKey,
-} from './screeningData';
+import { InterviewInfo, RESULT_QUERY_KEY, ResultData } from './resultData';
 
 type StepKey = 'result' | 'interview' | 'template' | 'reservation';
 
 const STAGE_CONFIG: Record<
-  ScreeningStage,
-  { label: string; resultTitle: string; templateKeys: TemplateKey[]; lockedTarget: string; steps: StepKey[] }
+  ResultStage,
+  { label: string; resultTitle: string; templateKeys: ResultTemplateType[]; lockedTarget: string; steps: StepKey[] }
 > = {
   DOCUMENT: {
     label: '서류',
@@ -108,22 +104,22 @@ const CancelReservationButton = ({
 const SAVE_FAILED_MESSAGE = '저장하지 못했습니다. 다시 시도해 주세요.';
 
 // 같은 결과끼리 묶어 결과마다 한 번씩 저장한다
-const groupByResult = (results: Record<number, ScreeningResult>) =>
-  Object.entries(results).reduce<Partial<Record<ScreeningResult, number[]>>>((acc, [id, result]) => {
+const groupByResult = (results: Record<number, ApplicationResult>) =>
+  Object.entries(results).reduce<Partial<Record<ApplicationResult, number[]>>>((acc, [id, result]) => {
     acc[result] = [...(acc[result] ?? []), Number(id)];
     return acc;
   }, {});
 
 const PUBLISHED_CONFIRM = '이미 공개된 결과입니다.\n저장하면 지원자에게 즉시 반영됩니다.';
 
-export interface ScreeningStageViewProps {
-  stage: ScreeningStage;
-  data: ScreeningData;
+export interface ResultStageViewProps {
+  stage: ResultStage;
+  data: ResultData;
   onToast: (message: string) => void;
   onDirtyChange: (isDirty: boolean) => void;
 }
 
-const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningStageViewProps) => {
+const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageViewProps) => {
   const queryClient = useQueryClient();
   const tokenState = useTokenStore((state) => state.token);
   const config = STAGE_CONFIG[stage];
@@ -132,10 +128,10 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const isPublished = publish.status === 'PUBLISHED';
 
   const [activeStep, setActiveStep] = useState<StepKey>('result');
-  const [resultPending, setResultPending] = useState<Record<number, ScreeningResult>>({});
+  const [resultPending, setResultPending] = useState<Record<number, ApplicationResult>>({});
   const [interviewPending, setInterviewPending] = useState<Record<number, InterviewInfo>>({});
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [templatePending, setTemplatePending] = useState<Partial<Record<TemplateKey, string>>>({});
+  const [templatePending, setTemplatePending] = useState<Partial<Record<ResultTemplateType, string>>>({});
   const [confirm, setConfirm] = useState<{ heading: string; onConfirm: () => void } | null>(null);
   const [notice, setNotice] = useState('');
   const interviews = data.interviews;
@@ -149,7 +145,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const isDirty =
     Object.keys(resultPending).length > 0 ||
     Object.keys(interviewPending).length > 0 ||
-    Object.entries(templatePending).some(([key, value]) => value !== data.templates[key as TemplateKey]);
+    Object.entries(templatePending).some(([key, value]) => value !== data.templates[key as ResultTemplateType]);
 
   useNotifyDirtyChange(isDirty, onDirtyChange);
 
@@ -158,7 +154,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
     stepsRef.current?.toggleAttribute('inert', isLocked);
   }, [isLocked]);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: SCREENING_QUERY_KEY });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: RESULT_QUERY_KEY });
   const afterSave = (message: string) => {
     refresh();
     onToast(message);
@@ -167,9 +163,9 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const showError = (error: unknown) => setNotice(getServerMessage(error) ?? SAVE_FAILED_MESSAGE);
 
   const resultMutation = useMutation({
-    mutationFn: async (results: Record<number, ScreeningResult>) => {
+    mutationFn: async (results: Record<number, ApplicationResult>) => {
       for (const [result, applicationIds] of Object.entries(groupByResult(results))) {
-        await saveScreeningResults(stage, { applicationIds, result: result as ScreeningResult }, tokenState);
+        await saveApplicantResults(stage, { applicationIds, result: result as ApplicationResult }, tokenState);
       }
     },
     onError: showError,
@@ -205,9 +201,9 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
     },
   });
   const templateMutation = useMutation({
-    mutationFn: (templates: Partial<Record<TemplateKey, string>>) =>
+    mutationFn: (templates: Partial<Record<ResultTemplateType, string>>) =>
       Promise.all(
-        Object.entries(templates).map(([key, text]) => saveResultTemplate(key as TemplateKey, text, tokenState)),
+        Object.entries(templates).map(([key, text]) => saveResultTemplate(key as ResultTemplateType, text, tokenState)),
       ),
     onError: showError,
     onSuccess: (_, templates) => {
@@ -387,7 +383,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   );
 };
 
-export default ScreeningStageView;
+export default ResultStageView;
 
 const Wrapper = styled.div`
   display: flex;

@@ -1,4 +1,5 @@
 import type { InterviewTimeSettingResponse } from 'src/apis/recruitmentAdmin';
+import { toMinutesOfDay } from './date';
 
 export const TEMPLATE_VARIABLES = {
   name: '{이름}',
@@ -40,11 +41,6 @@ export const toInterviewPeriod = (setting: InterviewTimeSettingResponse): Interv
   unitMinutes: (setting.slotHours ?? 1) * MINUTES_PER_HOUR,
 });
 
-const toMinutes = (time: string) => {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-};
-
 export const INTERVIEW_WARNING = {
   notSelected: '지원자가 선택하지 않은 시간입니다.',
   outOfPeriod: '면접 기간 밖의 일시입니다.',
@@ -65,15 +61,15 @@ export const getInterviewWarnings = ({
   sameTimeCount: number;
 }) => {
   if (!date || !time) return [];
-  const minutes = toMinutes(time);
+  const minutes = toMinutesOfDay(time);
   const warnings: string[] = [];
 
   // 지원자 가능 시간이나 면접 기간을 모르면 그 경고는 건너뛴다
   if (selectedSlots && period) {
     const isSelected = selectedSlots.some((slot) => {
       const [slotDate, slotTime] = slot.split('T');
-      const start = toMinutes(slotTime);
-      const end = Math.min(start + period.unitMinutes, toMinutes(period.endTime));
+      const start = toMinutesOfDay(slotTime);
+      const end = Math.min(start + period.unitMinutes, toMinutesOfDay(period.endTime));
       return slotDate === date && minutes >= start && minutes < end;
     });
     if (!isSelected) warnings.push(INTERVIEW_WARNING.notSelected);
@@ -83,8 +79,8 @@ export const getInterviewWarnings = ({
     const isInPeriod =
       date >= period.startDate &&
       date <= period.endDate &&
-      minutes >= toMinutes(period.startTime) &&
-      minutes < toMinutes(period.endTime);
+      minutes >= toMinutesOfDay(period.startTime) &&
+      minutes < toMinutesOfDay(period.endTime);
     if (!isInPeriod) warnings.push(INTERVIEW_WARNING.outOfPeriod);
   }
 

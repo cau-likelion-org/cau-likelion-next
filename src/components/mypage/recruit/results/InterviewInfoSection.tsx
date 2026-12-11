@@ -13,7 +13,7 @@ import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection, { Inset } from './ResultSection';
-import { InterviewInfo, ScreeningApplicant } from './screeningData';
+import { InterviewInfo, ResultApplicant } from './resultData';
 import usePagedItems from 'src/hooks/usePagedItems';
 
 const PAGE_SIZE = 4;
@@ -23,7 +23,7 @@ export const isInterviewInfoFilled = (info?: InterviewInfo) => !!info?.date && !
 
 export interface InterviewInfoSectionProps {
   title: string;
-  applicants: ScreeningApplicant[];
+  applicants: ResultApplicant[];
   period: InterviewPeriod | null;
   interviews: Record<number, InterviewInfo>;
   pending: Record<number, InterviewInfo>;

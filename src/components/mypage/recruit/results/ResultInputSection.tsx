@@ -9,41 +9,36 @@ import TextSelect from '@common/select/TextSelect';
 import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
 import { IcSearch } from '@assets/svg';
+import { ApplicationResult, ResultStage } from 'src/apis/recruitmentAdmin';
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import { SUBMIT_STATUS_LABEL } from '../applicantStatus';
+import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
 import ResultSection, { BorderBox, GrayBox, Inset } from './ResultSection';
-import {
-  InterviewInfo,
-  SCREENING_RESULT_LABEL,
-  ScreeningApplicant,
-  ScreeningResult,
-  ScreeningStage,
-} from './screeningData';
+import { InterviewInfo, ResultApplicant } from './resultData';
 import { formatDate } from '@utils/date';
 import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
 const PAGE_SIZE = 6;
 const UNSET = '미입력';
-const RESULTS: ScreeningResult[] = ['PASS', 'FAIL'];
-const toResult = (label: string) => RESULTS.find((result) => SCREENING_RESULT_LABEL[result] === label);
+const RESULTS: ApplicationResult[] = ['PASS', 'FAIL'];
+const toResult = (label: string) => RESULTS.find((result) => APPLICATION_RESULT_LABEL[result] === label);
 
 export interface ResultInputSectionProps {
   title: string;
-  stage: ScreeningStage;
-  applicants: ScreeningApplicant[];
+  stage: ResultStage;
+  applicants: ResultApplicant[];
   partNames: string[];
   interviews: Record<number, InterviewInfo>;
-  pending: Record<number, ScreeningResult>;
+  pending: Record<number, ApplicationResult>;
   selectedIds: number[];
   saving: boolean;
-  onPendingChange: (pending: Record<number, ScreeningResult>) => void;
+  onPendingChange: (pending: Record<number, ApplicationResult>) => void;
   onSelectedIdsChange: (ids: number[]) => void;
   onSave: () => void;
 }
 
-export const getSavedResult = (stage: ScreeningStage, applicant: ScreeningApplicant) =>
+export const getSavedResult = (stage: ResultStage, applicant: ResultApplicant) =>
   stage === 'DOCUMENT' ? applicant.documentResult : applicant.interviewResult;
 
 const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(function ResultInputSection(
@@ -62,7 +57,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
   },
   ref,
 ) {
-  const currentResult = (applicant: ScreeningApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
+  const currentResult = (applicant: ResultApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
 
   const {
     statusFilter,
@@ -84,11 +79,11 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
     getStudentNumber: (applicant) => applicant.studentId,
     getResultLabels: (applicant) => {
       const result = currentResult(applicant);
-      return [result ? SCREENING_RESULT_LABEL[result] : UNSET];
+      return [result ? APPLICATION_RESULT_LABEL[result] : UNSET];
     },
   });
 
-  const setResults = (ids: number[], result: ScreeningResult) => {
+  const setResults = (ids: number[], result: ApplicationResult) => {
     const next = { ...pending };
     ids.forEach((id) => {
       const applicant = applicants.find((item) => item.id === id);
@@ -103,12 +98,12 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
     onSelectedIdsChange(checked ? [...selectedIds, id] : selectedIds.filter((selectedId) => selectedId !== id));
 
   const counts = RESULTS.map((result) => ({
-    label: SCREENING_RESULT_LABEL[result],
+    label: APPLICATION_RESULT_LABEL[result],
     count: applicants.filter((applicant) => currentResult(applicant) === result).length,
   }));
   const unsetCount = applicants.filter((applicant) => !currentResult(applicant)).length;
 
-  const applyBulk = (result: ScreeningResult) => {
+  const applyBulk = (result: ApplicationResult) => {
     setResults(selectedIds, result);
     onSelectedIdsChange([]);
   };
@@ -146,7 +141,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
           />
           <FilterSelect
             heading="결과"
-            options={[ALL, ...RESULTS.map((result) => SCREENING_RESULT_LABEL[result]), UNSET]}
+            options={[ALL, ...RESULTS.map((result) => APPLICATION_RESULT_LABEL[result]), UNSET]}
             value={resultFilter}
             onChange={changeResultFilter}
           />
@@ -203,7 +198,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
                 {pageItems.map((applicant) => {
                   const result = currentResult(applicant);
                   const interview = interviews[applicant.id];
-                  const options = RESULTS.map((item) => SCREENING_RESULT_LABEL[item]);
+                  const options = RESULTS.map((item) => APPLICATION_RESULT_LABEL[item]);
                   return (
                     <BodyRow key={applicant.id} role="row">
                       <CheckCell role="cell">
@@ -237,7 +232,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
                           ariaLabel={`${applicant.name} 결과`}
                           placeholder="선택"
                           options={options}
-                          value={result ? SCREENING_RESULT_LABEL[result] : ''}
+                          value={result ? APPLICATION_RESULT_LABEL[result] : ''}
                           onChange={(label) => {
                             const next = toResult(label);
                             if (next) setResults([applicant.id], next);

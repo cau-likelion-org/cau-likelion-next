@@ -5,15 +5,16 @@ import Button from '@common/button/Button';
 import Category from '@common/category/Category';
 import Textarea from '@common/textarea/Textarea';
 import { IcCircleCheck } from '@assets/svg';
+import { ResultTemplateType } from 'src/apis/recruitmentAdmin';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { TEMPLATE_VARIABLES, fillResultTemplate } from '@utils/recruitResult';
 import { Inverse, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ResultSection, { BorderBox } from './ResultSection';
-import { InterviewInfo, TemplateKey } from './screeningData';
+import { InterviewInfo } from './resultData';
 
-const TEMPLATE_LABEL: Record<TemplateKey, string> = {
+const TEMPLATE_LABEL: Record<ResultTemplateType, string> = {
   DOCUMENT_PASS: '서류 합격',
   DOCUMENT_FAIL: '서류 불합격',
   FINAL_PASS: '최종 합격',
@@ -30,13 +31,13 @@ const VARIABLES = [
 
 export interface ResultTemplateSectionProps {
   title: string;
-  templateKeys: TemplateKey[];
-  templates: Record<TemplateKey, string>;
-  savedTemplates: TemplateKey[];
-  pending: Partial<Record<TemplateKey, string>>;
+  templateKeys: ResultTemplateType[];
+  templates: Record<ResultTemplateType, string>;
+  savedTemplates: ResultTemplateType[];
+  pending: Partial<Record<ResultTemplateType, string>>;
   previewApplicant?: { name: string; interview?: InterviewInfo };
   saving: boolean;
-  onPendingChange: (pending: Partial<Record<TemplateKey, string>>) => void;
+  onPendingChange: (pending: Partial<Record<ResultTemplateType, string>>) => void;
   onSave: () => void;
 }
 
@@ -51,7 +52,7 @@ const ResultTemplateSection = forwardRef<HTMLElement, ResultTemplateSectionProps
 
   const text = pending[activeKey] ?? templates[activeKey];
   const canUseInterviewVariables = activeKey === 'DOCUMENT_PASS';
-  const isDirty = Object.entries(pending).some(([key, value]) => value !== templates[key as TemplateKey]);
+  const isDirty = Object.entries(pending).some(([key, value]) => value !== templates[key as ResultTemplateType]);
   const hasEmpty = templateKeys.some((key) => !(pending[key] ?? templates[key]).trim());
 
   const changeText = (value: string) => onPendingChange({ ...pending, [activeKey]: value });
@@ -98,7 +99,7 @@ const ResultTemplateSection = forwardRef<HTMLElement, ResultTemplateSectionProps
         }))}
         activeKey={activeKey}
         onChange={(key) => {
-          setActiveKey(key as TemplateKey);
+          setActiveKey(key as ResultTemplateType);
           setCursor(null);
         }}
       />

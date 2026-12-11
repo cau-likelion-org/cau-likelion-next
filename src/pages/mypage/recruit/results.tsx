@@ -13,9 +13,9 @@ import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
-import ScreeningStageView from '@mypage/recruit/results/ScreeningStageView';
-import { SCREENING_QUERY_KEY, ScreeningStage, getScreeningData } from '@mypage/recruit/results/screeningData';
-import { ROUND_PARTS_QUERY_KEY, getRoundParts } from 'src/apis/recruitmentAdmin';
+import ResultStageView from '@mypage/recruit/results/ResultStageView';
+import { RESULT_QUERY_KEY, getResultData } from '@mypage/recruit/results/resultData';
+import { ROUND_PARTS_QUERY_KEY, ResultStage, getRoundParts } from 'src/apis/recruitmentAdmin';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useToast from 'src/hooks/useToast';
@@ -24,7 +24,7 @@ import { canManageRecruit } from '@utils/role';
 import { Black, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-const STAGE_TABS: { key: ScreeningStage; label: string }[] = [
+const STAGE_TABS: { key: ResultStage; label: string }[] = [
   { key: 'DOCUMENT', label: '서류 전형' },
   { key: 'FINAL', label: '면접 전형' },
 ];
@@ -32,7 +32,7 @@ const STAGE_TABS: { key: ScreeningStage; label: string }[] = [
 const MyPageRecruitResults = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
   const tokenState = useTokenStore((state) => state.token);
-  const [stage, setStage] = useState<ScreeningStage>('DOCUMENT');
+  const [stage, setStage] = useState<ResultStage>('DOCUMENT');
   const { showToast, toastProps } = useToast();
   const [isDirty, setIsDirty] = useState(false);
   const { isConfirmOpen, requestLeave, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
@@ -44,9 +44,9 @@ const MyPageRecruitResults = () => {
     enabled: isAuthorized,
   });
   const generation = roundPartsQuery.data?.generation;
-  const screeningQuery = useQuery({
-    queryKey: SCREENING_QUERY_KEY,
-    queryFn: () => getScreeningData(tokenState),
+  const resultQuery = useQuery({
+    queryKey: RESULT_QUERY_KEY,
+    queryFn: () => getResultData(tokenState),
     enabled: isAuthorized,
   });
 
@@ -61,23 +61,23 @@ const MyPageRecruitResults = () => {
       <Tab
         items={STAGE_TABS}
         activeKey={stage}
-        onChange={(key) => requestLeave(() => setStage(key as ScreeningStage))}
+        onChange={(key) => requestLeave(() => setStage(key as ResultStage))}
         size="large"
       />
-      {screeningQuery.isPending && (
+      {resultQuery.isPending && (
         <LoadingArea minHeight={300}>
           <CircularLoading size={32} />
         </LoadingArea>
       )}
-      {screeningQuery.isError && <Empty variant="error" />}
-      {screeningQuery.data &&
-        (screeningQuery.data.applicants.length === 0 ? (
+      {resultQuery.isError && <Empty variant="error" />}
+      {resultQuery.data &&
+        (resultQuery.data.applicants.length === 0 ? (
           <Empty message="아직 지원자가 없습니다." />
         ) : (
-          <ScreeningStageView
+          <ResultStageView
             key={stage}
             stage={stage}
-            data={screeningQuery.data}
+            data={resultQuery.data}
             onToast={(message) => showToast('positive', message)}
             onDirtyChange={setIsDirty}
           />
