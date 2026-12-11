@@ -10,7 +10,8 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import LoginButton from 'src/components/login/LoginButton';
 import useLoggedOutOnly from 'src/hooks/useLoggedOutOnly';
-import useToast, { ToastContent } from 'src/hooks/useToast';
+import useToast from 'src/hooks/useToast';
+import useSessionToast from 'src/hooks/useSessionToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { googleLogin } from 'src/apis/account';
 import {
@@ -25,19 +26,13 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 import { MobileBreak } from '@common/lineBreak/LineBreak';
 
-const TOAST_CONFIG_BY_FLAG: Record<string, ToastContent> = {
-  [SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY]: {
-    variant: 'negative',
-    message: (
-      <>
-        사전 등록된 이메일로만 회원가입이 가능합니다.
-        <br />
-        운영진에게 문의해주세요.
-      </>
-    ),
-  },
-};
-const TOAST_FLAG_KEYS = Object.keys(TOAST_CONFIG_BY_FLAG);
+const UNAPPROVED_EMAIL_MESSAGE = (
+  <>
+    사전 등록된 이메일로만 회원가입이 가능합니다.
+    <br />
+    운영진에게 문의해주세요.
+  </>
+);
 
 const GOOGLE_LOGIN_FAILED_MESSAGE = '로그인에 실패했습니다.\n새로고침 후 다시 시도해 주세요.';
 
@@ -53,14 +48,9 @@ const Login = () => {
     if (redirectResult && 'error' in redirectResult) {
       return { variant: 'negative', message: GOOGLE_LOGIN_FAILED_MESSAGE };
     }
-    const activeKey = TOAST_FLAG_KEYS.find((key) => sessionStorage.getItem(key) === 'true');
-    return activeKey ? TOAST_CONFIG_BY_FLAG[activeKey] : null;
+    return null;
   });
-
-  useEffect(() => {
-    if (!toastProps.show) return;
-    TOAST_FLAG_KEYS.forEach((key) => sessionStorage.removeItem(key));
-  }, [toastProps.show]);
+  useSessionToast(SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY, () => showToast('negative', UNAPPROVED_EMAIL_MESSAGE));
 
   const loginMutation = useMutation({
     mutationFn: (idToken: string) => googleLogin(idToken),
@@ -84,8 +74,7 @@ const Login = () => {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       // 4xx(EMAIL_NOT_ALLOWED)만 "미가입 이메일" 업무 오류로 간주. 5xx·네트워크 오류는 조용히 무시
       if (status !== undefined && status >= 400 && status < 500) {
-        const { variant, message } = TOAST_CONFIG_BY_FLAG[SIGNUP_UNAPPROVED_EMAIL_FLAG_KEY];
-        showToast(variant, message);
+        showToast('negative', UNAPPROVED_EMAIL_MESSAGE);
       }
     },
   });
