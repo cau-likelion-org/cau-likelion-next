@@ -9,7 +9,7 @@ import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import CharCount from '@common/charCount/CharCount';
 import { getFileNameFromUrl, invertRecord } from '@utils/index';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { isUnfilled } from '@utils/validation';
 import { PageNavigation } from 'src/apis/activity';
 import { IcCircleCloseOutline, IcCircleExclamation, IcImage } from '@assets/svg';
@@ -72,7 +72,7 @@ const ActivitySection = ({
   disabled?: boolean;
   onSelectImage: (id: string, file: File) => void;
 }) => {
-  const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
+  const { updateItem, removeItem, addItem } = useListEditor(items, onChange, createEmptyItem);
 
   return (
     <Section>

@@ -6,7 +6,7 @@ import TextField from '@common/textField/TextField';
 import ListboxSelect from '@common/select/ListboxSelect';
 import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton';
 import { IcAdd, IcCircleClose, IcLink, IcSearch } from '@assets/svg';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { BlogCategory } from 'src/apis/blog';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
 import { invertRecord } from '@utils/index';
@@ -80,7 +80,7 @@ const BlogSection = ({
     }
   }, [items]);
 
-  const { updateItem, removeItem } = useListItems(items, onChange, createEmptyItem);
+  const { updateItem, removeItem } = useListEditor(items, onChange, createEmptyItem);
 
   // 최상단 추가 + 스크롤/필터 리셋이 필요해 공용 훅의 addItem 대신 이 파일만의 동작을 유지한다
   const addItem = () => {

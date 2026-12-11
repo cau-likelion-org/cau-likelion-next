@@ -2,19 +2,19 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import useListItems from './useListItems';
+import useListEditor from './useListEditor';
 
 const ITEMS = [
   { id: 'a', title: '첫째' },
   { id: 'b', title: '둘째' },
 ];
 
-describe('useListItems', () => {
+describe('useListEditor', () => {
   afterEach(cleanup);
 
   const setup = () => {
     const onChange = vi.fn();
-    const { result } = renderHook(() => useListItems(ITEMS, onChange, () => ({ id: 'new', title: '' })));
+    const { result } = renderHook(() => useListEditor(ITEMS, onChange, () => ({ id: 'new', title: '' })));
     return { onChange, actions: result.current };
   };
 

@@ -8,7 +8,7 @@ import RemoveCardButton, { RemoveCardButtonRow } from '@mypage/RemoveCardButton'
 import { createId } from '@utils/listSync';
 import { IcHandleDesktop } from '@assets/svg';
 import useDragReorder from 'src/hooks/useDragReorder';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Label, Line } from '@utils/constant/color';
 
@@ -40,7 +40,7 @@ const FaqCardList = ({
   minItems = 0,
   reorderable = false,
 }: FaqCardListProps) => {
-  const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
+  const { updateItem, removeItem, addItem } = useListEditor(items, onChange, createEmptyItem);
   const canReorder = reorderable && !disabled;
   const drag = useDragReorder(items, onChange, !canReorder);
 

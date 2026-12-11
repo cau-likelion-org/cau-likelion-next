@@ -9,7 +9,7 @@ import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton from '@mypage/RemoveCardButton';
 import CharCount from '@common/charCount/CharCount';
 import ChipInput from '@common/chipInput/ChipInput';
-import useListItems from 'src/hooks/useListItems';
+import useListEditor from 'src/hooks/useListEditor';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -55,7 +55,7 @@ const TrackSection = ({
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
   const [isAddAlertOpen, setIsAddAlertOpen] = useState(false);
 
-  const { updateItem, removeItem, addItem } = useListItems(items, onChange, createEmptyItem);
+  const { updateItem, removeItem, addItem } = useListEditor(items, onChange, createEmptyItem);
 
   return (
     <Section>

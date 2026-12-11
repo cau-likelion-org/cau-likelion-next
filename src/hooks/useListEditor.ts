@@ -4,7 +4,7 @@ interface ListItem {
   id: string;
 }
 
-const useListItems = <T extends ListItem>(items: T[], onChange: (items: T[]) => void, createItem: () => T) => {
+const useListEditor = <T extends ListItem>(items: T[], onChange: (items: T[]) => void, createItem: () => T) => {
   const updateItem = useCallback(
     (id: string, patch: Partial<T>) => {
       onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -19,4 +19,4 @@ const useListItems = <T extends ListItem>(items: T[], onChange: (items: T[]) => 
   return { updateItem, removeItem, addItem };
 };
 
-export default useListItems;
+export default useListEditor;
