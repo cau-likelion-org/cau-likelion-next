@@ -30,7 +30,7 @@ import {
   deleteProject,
   updateProject,
 } from 'src/apis/project';
-import { uploadFile } from 'src/apis/upload';
+import { uploadImage } from 'src/apis/upload';
 import useImageSlots from 'src/hooks/useImageSlots';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useToast from 'src/hooks/useToast';
@@ -41,7 +41,6 @@ import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Black, Label, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
-import { resizeImageFile } from '@utils/resizeImage';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { containerCss } from '@utils/constant/breakpoint';
 import ExtraPartFields, { ExtraPart } from './ExtraPartFields';
@@ -182,22 +181,11 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const isSubmitting = createMutation.isPending || updateMutation.isPending || isUploadingImages;
 
   const buildImagesPayload = async (): Promise<ProjectImagePayload[]> => {
-    const filledIndices = images.map((image, index) => (image ? index : -1)).filter((index) => index !== -1);
+    const uploadedImages = await imageSlots.uploadSlots((file) => uploadImage(tokenState, 'PROJECT', file));
 
-    const imageUrls = await Promise.all(
-      filledIndices.map((index) => {
-        const file = imageFiles[index];
-        return file
-          ? resizeImageFile(file, 'image/webp').then((converted) =>
-              uploadFile(tokenState, 'PROJECT', converted).then((res) => res.url),
-            )
-          : Promise.resolve(images[index] as string);
-      }),
-    );
-
-    return filledIndices.map((index, order) => ({
-      imageUrl: imageUrls[order],
-      isMain: index === featuredIndex,
+    return uploadedImages.map(({ url, isFeatured }, order) => ({
+      imageUrl: url,
+      isMain: isFeatured,
       displayOrder: order,
     }));
   };

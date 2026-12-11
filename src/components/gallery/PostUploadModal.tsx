@@ -20,11 +20,10 @@ import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useNumericInput from 'src/hooks/useNumericInput';
 import useTokenStore from 'src/store/useTokenStore';
-import { UploadDomain, uploadFile } from 'src/apis/upload';
+import { UploadDomain, uploadImage } from 'src/apis/upload';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { Label, Line, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
-import { resizeImageFile } from '@utils/resizeImage';
 import useImageSlots from 'src/hooks/useImageSlots';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useGenerationValidation from './useGenerationValidation';
@@ -97,8 +96,6 @@ export interface PostUploadModalProps {
   onSubmit?: (values: PostUploadModalSubmitValues) => Promise<void>;
 }
 
-const toUploadImage = (file: File) => resizeImageFile(file, 'image/webp');
-
 const PostUploadModal = ({
   onClose,
   postType,
@@ -170,9 +167,8 @@ const PostUploadModal = ({
     maxCount: MAX_IMAGE_COUNT,
     initialImages,
     initialFeaturedIndex,
-    prepareFile: toUploadImage,
   });
-  const { images, imageFiles, featuredIndex, isPreparing } = imageSlots;
+  const { images, imageFiles, featuredIndex } = imageSlots;
   const { isDirty } = useDirtyFromInitial({
     title,
     content,
@@ -212,17 +208,9 @@ const PostUploadModal = ({
     hideToast();
     setIsSubmitting(true);
     try {
-      const filledIndices = images.map((image, index) => (image ? index : -1)).filter((index) => index !== -1);
-      const imageUrls = await Promise.all(
-        filledIndices.map((index) => {
-          const file = imageFiles[index];
-          return file
-            ? uploadFile(tokenState, uploadDomain, file).then((res) => res.url)
-            : Promise.resolve(images[index] as string);
-        }),
-      );
-      const featuredPosition = filledIndices.indexOf(featuredIndex);
-      const thumbnailUrl = featuredPosition !== -1 ? imageUrls[featuredPosition] : undefined;
+      const uploadedImages = await imageSlots.uploadSlots((file) => uploadImage(tokenState, uploadDomain, file));
+      const imageUrls = uploadedImages.map(({ url }) => url);
+      const thumbnailUrl = uploadedImages.find(({ isFeatured }) => isFeatured)?.url;
 
       await onSubmit({ title, content, generation, category, week, date, dateRange, imageUrls, thumbnailUrl });
       onClose();
@@ -434,7 +422,7 @@ const PostUploadModal = ({
               size="large"
               onClick={handleSubmit}
               loading={isSubmitting}
-              disabled={!!generationError || isPreparing || (mode === 'edit' && !isDirty)}
+              disabled={!!generationError || (mode === 'edit' && !isDirty)}
             >
               {mode === 'edit' ? '저장하기' : '등록하기'}
             </Button>

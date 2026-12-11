@@ -237,7 +237,7 @@ refactor/설명     ← 리팩토링 브랜치 (예: refactor/token)
 
 - 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 별도 실행 (`next build`에 포함되지 않음)
 - 유닛 테스트는 `test.yml`에서 `npm test`로 실행 (`main`, `dev`로 가는 모든 PR)
-- `eslint.config.mjs`의 `no-restricted-syntax` 규칙이 `unoptimized` 속성이 없는 `<Image>`를 오류로 막음 (lint-staged와 `lint.yml`의 `main`, `dev` PR 검사) — Vercel Hobby의 이미지 변환 한도(월 5,000회)를 넘기면 이미지 최적화가 멈추므로 S3 이미지는 최적화 없이 직접 받는다 (백엔드가 WebP, 긴 변 2400px 이하로 변환해 올림). 공용 `Thumbnail`은 항상 `unoptimized`로 그린다
+- `eslint.config.mjs`의 `no-restricted-syntax` 규칙이 `unoptimized` 속성이 없는 `<Image>`를 오류로 막음 (lint-staged와 `lint.yml`의 `main`, `dev` PR 검사) — Vercel Hobby의 이미지 변환 한도(월 5,000회)를 넘기면 이미지 최적화가 멈추므로 S3 이미지는 최적화 없이 직접 받는다 (업로드 전에 프론트 `uploadImage`가 WebP 변환과 긴 변 2400px 이하 리사이징을 하고, 백엔드도 업로드할 때 리사이징한다. 그 전에 PNG로 올라간 이미지는 백엔드가 WebP로 일괄 변환했다). 공용 `Thumbnail`은 항상 `unoptimized`로 그린다
 - ISR 페이지(`/project/[id]`)로 가는 카드 링크에는 `prefetch={false}`를 붙인다 (화면에 보이는 링크마다 `/_next/data` 요청이 나가 Vercel 사용량이 늘어남)
 
 ---
