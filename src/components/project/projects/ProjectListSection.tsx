@@ -8,7 +8,8 @@ import { IcAdd } from '@assets/svg';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import useSessionFlag from 'src/hooks/useSessionFlag';
+import useToast from 'src/hooks/useToast';
+import useSessionToast from 'src/hooks/useSessionToast';
 import {
   PROJECT_CATEGORY_LABEL,
   PROJECT_CREATED_FLAG_KEY,
@@ -62,9 +63,10 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
   const [selectedGeneration, setSelectedGeneration] = useState(ALL_OPTION);
   const [selectedCategory, setSelectedCategory] = useState(ALL_OPTION);
 
-  const deletedToast = useSessionFlag(PROJECT_DELETED_FLAG_KEY);
-  const createdToast = useSessionFlag(PROJECT_CREATED_FLAG_KEY);
-  const updatedToast = useSessionFlag(PROJECT_UPDATED_FLAG_KEY);
+  const { showToast, toastProps } = useToast();
+  useSessionToast(PROJECT_DELETED_FLAG_KEY, () => showToast('positive', '삭제가 완료되었습니다.'));
+  useSessionToast(PROJECT_CREATED_FLAG_KEY, () => showToast('positive', '등록이 완료되었습니다.'));
+  useSessionToast(PROJECT_UPDATED_FLAG_KEY, () => showToast('positive', '변경사항이 저장되었습니다.'));
 
   const sortedGroups = useMemo(() => (data ? sortGenerationsDesc(data) : []), [data]);
 
@@ -131,24 +133,7 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
     <>
       <Wrapper ref={contentRef}>
         <ToastWrapper>
-          <Toast
-            variant="positive"
-            text="삭제가 완료되었습니다."
-            show={deletedToast.isOpen}
-            onHidden={deletedToast.onHidden}
-          />
-          <Toast
-            variant="positive"
-            text="등록이 완료되었습니다."
-            show={createdToast.isOpen}
-            onHidden={createdToast.onHidden}
-          />
-          <Toast
-            variant="positive"
-            text="변경사항이 저장되었습니다."
-            show={updatedToast.isOpen}
-            onHidden={updatedToast.onHidden}
-          />
+          <Toast {...toastProps} />
         </ToastWrapper>
         <FilterRow>
           <FilterGroup>

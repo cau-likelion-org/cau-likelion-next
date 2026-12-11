@@ -16,7 +16,7 @@ import MyScoreSection from '@mypage/home/MyScoreSection';
 import MemberScoreSection from '@mypage/home/MemberScoreSection';
 import { media } from '@utils/constant/breakpoint';
 import useUserProfile from 'src/apis/useUserProfile';
-import useSessionFlash from 'src/hooks/useSessionFlash';
+import useSessionToast from 'src/hooks/useSessionToast';
 
 const MyPage = () => {
   const { data: userProfile, isError: isUserProfileError } = useUserProfile();
@@ -25,7 +25,7 @@ const MyPage = () => {
 
   // 활동 전용 메뉴에서 돌려보내진 경우에만 안내 (홈 자체 진입에는 띄우지 않는다)
   const { showToast, toastProps } = useToast();
-  useSessionFlash(INACTIVE_MEMBER_NOTICE_KEY, () => showToast('negative', '현재 활동 중인 구성원이 아닙니다.'));
+  useSessionToast(INACTIVE_MEMBER_NOTICE_KEY, () => showToast('negative', '현재 활동 중인 구성원이 아닙니다.'));
 
   return (
     <>

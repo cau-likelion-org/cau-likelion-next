@@ -37,7 +37,7 @@ import { Fill, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 import useUserProfile from 'src/apis/useUserProfile';
-import useSessionFlash from 'src/hooks/useSessionFlash';
+import useSessionToast from 'src/hooks/useSessionToast';
 
 const groupByDeadline = (assignments: AssignmentSummary[]) => {
   const buckets = new Map<string, AssignmentSummary[]>();
@@ -73,10 +73,10 @@ const MyPageAssignment = () => {
 
   // 과제 생성/제출 완료 후 넘어오면 토스트 표시
   const { showToast, toastProps } = useToast();
-  useSessionFlash('assignmentSubmitted', (submitted) =>
+  useSessionToast('assignmentSubmitted', (submitted) =>
     showToast('positive', submitted === 'edited' ? '수정이 완료되었습니다.' : '제출이 완료되었습니다.'),
   );
-  useSessionFlash('assignmentCreatedWeek', (createdWeek) =>
+  useSessionToast('assignmentCreatedWeek', (createdWeek) =>
     showToast('positive', `${createdWeek}주차 과제가 생성되었습니다.`),
   );
 
