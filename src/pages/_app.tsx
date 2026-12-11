@@ -10,7 +10,6 @@ import React, { ReactElement, ReactNode } from 'react';
 import { NextPage } from 'next';
 import LayoutDefault from '@common/layout/LayoutDefault';
 import Loading from '@common/loading/Loading';
-import RecruitModalRoot from '@home/main/RecruitModalRoot';
 import { useState, useEffect, useRef } from 'react';
 import NextRouter, { Router } from 'next/router';
 import ErrorBoundary from '@common/errorBoundary/ErrorBoundary';
@@ -218,7 +217,6 @@ gtag('config', '${GA_ID}');`}
             </ErrorBoundary>,
           )
         )}
-        <RecruitModalRoot />
       </div>
     </QueryClientProvider>
   );

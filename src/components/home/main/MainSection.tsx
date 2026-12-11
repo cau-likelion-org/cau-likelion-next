@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import styled from 'styled-components';
 import { HiOutlineBell } from 'react-icons/hi';
 import Button from '@common/button/Button';
@@ -10,7 +11,7 @@ import LogoX from 'src/assets/svg/logo/logo-x.svg';
 import LogoCAU from 'src/assets/svg/logo/logo-cau.svg';
 import LogoCatchphrase from 'src/assets/svg/logo/logo-catchphrase.svg';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
-import useRecruitModalStore from 'src/store/useRecruitModalStore';
+import RecruitSubscribeModal from '@common/recruitSubscribeModal/RecruitSubscribeModal';
 import { containerCss, media } from '@utils/constant/breakpoint';
 
 const DESCRIPTION =
@@ -22,7 +23,7 @@ const MOBILE_DESCRIPTION =
 const BUTTON_LABEL = '다음 기수 모집 알림받기';
 
 const MainSection = () => {
-  const openRecruitModal = useRecruitModalStore((state) => state.openNotifyModal);
+  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
   const { data: recruit, isPending } = useRecruitInfo();
   // 모집 중에는 바로 지원할 수 있어 다음 기수 알림 신청을 받지 않는다
   const canNotify = !isPending && !recruit?.isApplyOpen;
@@ -56,7 +57,7 @@ const MainSection = () => {
               color="assistive"
               size="large"
               trailingIcon={<HiOutlineBell />}
-              onClick={openRecruitModal}
+              onClick={() => setIsSubscribeModalOpen(true)}
             >
               {BUTTON_LABEL}
             </BlurButton>
@@ -71,13 +72,14 @@ const MainSection = () => {
               color="assistive"
               size="small"
               trailingIcon={<HiOutlineBell />}
-              onClick={openRecruitModal}
+              onClick={() => setIsSubscribeModalOpen(true)}
             >
               {BUTTON_LABEL}
             </BlurButton>
           )}
         </MobileGroup>
       </Content>
+      <RecruitSubscribeModal isOpen={isSubscribeModalOpen} onClose={() => setIsSubscribeModalOpen(false)} />
     </Wrapper>
   );
 };
