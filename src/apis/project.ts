@@ -1,4 +1,3 @@
-import { ArchivingArrayType, ArchivingProject } from '@@types/request';
 import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
@@ -25,10 +24,23 @@ export const getProjectThumbnail = (images: ProjectImageDto[]) => {
 export const getSortedProjectImages = (images: ProjectImageDto[]) =>
   sortImagesByOrder(images).map((image) => image.imageUrl);
 
-export async function getProjects(): Promise<ArchivingArrayType<ArchivingProject>> {
+export interface ProjectListItem {
+  id: number;
+  title: string;
+  thumbnail: string;
+  description?: string;
+  subtitle?: string;
+  category: string;
+  banner?: string;
+  startDate?: string; // 프로젝트 시작일 (목록 정렬 기준)
+}
+
+export type ProjectsByGeneration = Record<string, ProjectListItem[]>;
+
+export async function getProjects(): Promise<ProjectsByGeneration> {
   const { data } = await axios.get<ProjectResponseDto[]>(`${url}/api/projects`, { timeout: 5000 });
 
-  return data.reduce<ArchivingArrayType<ArchivingProject>>((grouped, project) => {
+  return data.reduce<ProjectsByGeneration>((grouped, project) => {
     const generation = String(project.generationNumber);
     (grouped[generation] ??= []).push({
       id: project.id,
@@ -148,7 +160,7 @@ export const deleteProject = async (token: AuthTokens, id: number) => {
 
 export type ProjectCategory = ProjectCategoryCode;
 
-export interface ProjectListItem {
+export interface LandingProjectListItem {
   id: number;
   generationNumber: number;
   title: string;
@@ -158,13 +170,13 @@ export interface ProjectListItem {
   thumbnail: string;
 }
 
-interface ProjectListResponseItem extends Omit<ProjectListItem, 'thumbnail'> {
+interface LandingProjectListResponseItem extends Omit<LandingProjectListItem, 'thumbnail'> {
   images: ProjectImageDto[];
 }
 
 // 랜딩페이지 프로젝트 캐러셀 전용 — GET /api/projects 응답 중 캐러셀에 필요한 필드만 사용
-export async function getProjectList(): Promise<ProjectListItem[]> {
-  const { data } = await axios.get<ProjectListResponseItem[]>(`${url}/api/projects`);
+export async function getProjectList(): Promise<LandingProjectListItem[]> {
+  const { data } = await axios.get<LandingProjectListResponseItem[]>(`${url}/api/projects`);
   return data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) }));
 }
 

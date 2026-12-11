@@ -10,13 +10,13 @@ import LayoutLanding from '@common/layout/LayoutLanding';
 import MainPageHead from 'src/components/meta/MainPageHead';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import useSessionFlagToast from 'src/hooks/useSessionFlagToast';
+import useSessionFlag from 'src/hooks/useSessionFlag';
 import { LOGOUT_SUCCESS_FLAG_KEY } from 'src/apis/account';
 
 const ProjectSection = dynamic(() => import('@home/project/ProjectSection'), { ssr: false });
 
 function Landing() {
-  const logoutToast = useSessionFlagToast(LOGOUT_SUCCESS_FLAG_KEY);
+  const logoutToast = useSessionFlag(LOGOUT_SUCCESS_FLAG_KEY);
 
   return (
     <>

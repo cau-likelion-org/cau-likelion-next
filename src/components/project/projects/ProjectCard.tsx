@@ -1,4 +1,4 @@
-import { ArchivingProject } from '@@types/request';
+import { ProjectListItem } from 'src/apis/project';
 import { AccentTint, Black, Label, Line, Orange, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -8,7 +8,7 @@ import styled from 'styled-components';
 import { IcTrophy } from '@assets/svg';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
 
-interface ProjectCardProps extends ArchivingProject {
+interface ProjectCardProps extends ProjectListItem {
   generation: string;
   thumbnailPriority?: boolean;
   onClick?: () => void;

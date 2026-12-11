@@ -8,7 +8,7 @@ import Button from '@common/button/Button';
 import PageHeader from '@common/pageHeader/PageHeader';
 import { IllustSignupComplete } from '@assets/svg';
 import confettiAnimation from 'src/assets/lottie/confetti-success.json';
-import useSessionFlagToast from 'src/hooks/useSessionFlagToast';
+import useSessionFlag from 'src/hooks/useSessionFlag';
 import { SIGNUP_SUCCESS_FLAG_KEY } from 'src/apis/signUp';
 import useTokenStore from 'src/store/useTokenStore';
 
@@ -19,7 +19,7 @@ const SignUpSuccess = () => {
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
   const router = useRouter();
 
-  const { isOpen: isJustSignedUp } = useSessionFlagToast(SIGNUP_SUCCESS_FLAG_KEY);
+  const { isOpen: isJustSignedUp } = useSessionFlag(SIGNUP_SUCCESS_FLAG_KEY);
 
   useEffect(() => {
     if (!hasHydrated) return;

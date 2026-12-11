@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { getProjectIds, sortArchivingListDesc } from './archiving';
+import { getProjectIds, sortGenerationsDesc } from './project';
 
-describe('sortArchivingListDesc', () => {
+describe('sortGenerationsDesc', () => {
   it('기수를 문자열이 아닌 숫자 기준 내림차순으로 정렬한다', () => {
-    const sorted = sortArchivingListDesc({ '9': [], '14': [], '10': [] });
+    const sorted = sortGenerationsDesc({ '9': [], '14': [], '10': [] });
     expect(sorted.map(([generation]) => generation)).toEqual(['14', '10', '9']);
   });
 });
