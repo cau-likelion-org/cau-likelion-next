@@ -24,17 +24,22 @@ import { track, newAttemptId } from 'src/lib/amplitude';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
-import { MobileBreak } from '@common/lineBreak/LineBreak';
+import { DesktopBreak, MobileBreak } from '@common/lineBreak/LineBreak';
 
 const UNAPPROVED_EMAIL_MESSAGE = (
   <>
-    사전 등록된 이메일로만 회원가입이 가능합니다.
-    <br />
-    운영진에게 문의해주세요.
+    사전 등록된 이메일로만 회원가입이 <MobileBreak />
+    가능합니다. <DesktopBreak />
+    운영진에게 문의해 주세요.
   </>
 );
 
-const GOOGLE_LOGIN_FAILED_MESSAGE = '로그인에 실패했습니다.\n새로고침 후 다시 시도해 주세요.';
+const GOOGLE_LOGIN_FAILED_MESSAGE = (
+  <>
+    로그인에 실패했습니다. <MobileBreak />
+    새로고침 후 다시 시도해 주세요.
+  </>
+);
 
 const Login = () => {
   useLoggedOutOnly();
@@ -93,7 +98,7 @@ const Login = () => {
   return (
     <Wrapper>
       <ToastWrapper>
-        <Toast {...toastProps} width={348} />
+        <Toast {...toastProps} width={toastProps.text === GOOGLE_LOGIN_FAILED_MESSAGE ? 398 : 348} />
       </ToastWrapper>
       <TextGroup
         align="center"

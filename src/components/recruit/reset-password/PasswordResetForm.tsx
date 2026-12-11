@@ -87,7 +87,7 @@ const PasswordResetForm = () => {
       <ToastWrapper>
         <Toast
           variant="negative"
-          text="이메일과 비밀번호를 확인해주세요."
+          text="이메일과 비밀번호를 확인해 주세요."
           show={resetMutation.isError}
           onHidden={() => resetMutation.reset()}
         />
