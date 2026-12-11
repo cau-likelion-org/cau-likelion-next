@@ -6,7 +6,7 @@ import Tab from '@common/tab/Tab';
 import LoadingArea from '@common/loading/LoadingArea';
 import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
-import { getTracks } from 'src/apis/track';
+import { getTracks, TRACKS_QUERY_KEY } from 'src/apis/track';
 import { getCurriculums } from 'src/apis/curriculum';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { Label } from '@utils/constant/color';
@@ -21,7 +21,7 @@ const CurriculumSection = () => {
     data: tracks,
     isLoading: isTracksLoading,
     isError: isTracksError,
-  } = useQuery({ queryKey: ['tracks'], queryFn: () => getTracks() });
+  } = useQuery({ queryKey: TRACKS_QUERY_KEY, queryFn: () => getTracks() });
   const {
     data: curriculums,
     isLoading: isCurriculumsLoading,

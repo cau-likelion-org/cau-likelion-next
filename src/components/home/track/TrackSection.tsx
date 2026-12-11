@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import Chip from '@common/chip/Chip';
 import LoadingArea from '@common/loading/LoadingArea';
-import { getTracks } from 'src/apis/track';
+import { getTracks, TRACKS_QUERY_KEY } from 'src/apis/track';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
@@ -12,7 +12,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { media, textContainerCss } from '@utils/constant/breakpoint';
 
 const TrackSection = () => {
-  const { data: tracks, isLoading, isError } = useQuery({ queryKey: ['tracks'], queryFn: () => getTracks() });
+  const { data: tracks, isLoading, isError } = useQuery({ queryKey: TRACKS_QUERY_KEY, queryFn: () => getTracks() });
   const { data: recruit } = useRecruitInfo();
 
   return (
