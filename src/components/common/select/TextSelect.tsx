@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 
 import Menu from '@common/menu/Menu';
+import { MODAL_Z_INDEX } from '@common/modalOverlay/ModalOverlay';
 import { IcCaretDown, IcCaretUp } from '@assets/svg';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -39,7 +40,7 @@ const TextSelect = ({
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const [position, setPosition] = useState<{ top: number; left: number; zIndex: number } | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const changeOpen = (next: boolean) => {
@@ -50,7 +51,9 @@ const TextSelect = ({
   const open = () => {
     if (options.length === 0) return;
     const rect = (anchorRef?.current ?? wrapperRef.current)?.getBoundingClientRect();
-    if (rect) setPosition({ top: rect.bottom + MENU_GAP, left: rect.left });
+    const isInModal = !!wrapperRef.current?.closest('[aria-modal="true"]');
+    if (rect)
+      setPosition({ top: rect.bottom + MENU_GAP, left: rect.left, zIndex: isInModal ? MODAL_Z_INDEX + 1 : 1000 });
     setActiveIndex(Math.max(options.indexOf(value), 0));
     changeOpen(true);
   };
@@ -132,7 +135,7 @@ const TextSelect = ({
       {isOpen &&
         position &&
         createPortal(
-          <MenuPositioner ref={menuRef} id={listId} role="listbox" style={{ top: position.top, left: position.left }}>
+          <MenuPositioner ref={menuRef} id={listId} role="listbox" style={position}>
             <Menu
               items={options.map((option, index) => ({
                 id: `${listId}-${index}`,
@@ -204,5 +207,4 @@ const Caret = styled.span`
 
 const MenuPositioner = styled.div`
   position: fixed;
-  z-index: 1000;
 `;
