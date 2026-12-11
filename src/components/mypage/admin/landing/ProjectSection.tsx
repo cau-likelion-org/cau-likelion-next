@@ -104,7 +104,6 @@ const ProjectSection = ({
             thumbnailSrc={project.thumbnail}
             thumbnailAlt={project.name}
             thumbnailRatio={246 / 138.375}
-            thumbnailOverlay={false}
             bottomContent={
               <CardFooter>
                 <BadgeRow>
