@@ -6,7 +6,6 @@ import { AllowedUserEmailItem } from '@@types/request';
 import ListCell from '@common/listCell/ListCell';
 import LoadingArea from '@common/loading/LoadingArea';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
-import CircularLoading from '@common/loading/CircularLoading';
 import Button from '@common/button/Button';
 import EditButton from '@mypage/admin/EditButton';
 import { IcCaretDown, IcCaretUp, IcPlus } from '@assets/svg';
@@ -151,9 +150,7 @@ const AllowedMemberSection = ({
           {isEditing && saveError && <FieldDescription $status="negative">{saveError}</FieldDescription>}
 
           {isLoading ? (
-            <LoadingArea minHeight={120}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={120} />
           ) : isError ? (
             <ErrorMessage>예비 회원 목록을 불러오지 못했습니다.</ErrorMessage>
           ) : isEditing ? (

@@ -5,7 +5,6 @@ import { Generation, MemberResponse, MemberRole, MemberUpdateRequest } from '@@t
 import TextField from '@common/textField/TextField';
 import LoadingArea from '@common/loading/LoadingArea';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import Button from '@common/button/Button';
 import TextSelect from '@common/select/TextSelect';
@@ -317,9 +316,7 @@ const MemberSection = ({
       </HeaderRow>
 
       {isLoading ? (
-        <LoadingArea minHeight={240}>
-          <CircularLoading size={32} />
-        </LoadingArea>
+        <LoadingArea minHeight={240} />
       ) : isError ? (
         <TableEmptyState variant="error" />
       ) : visibleMembers.length === 0 ? (

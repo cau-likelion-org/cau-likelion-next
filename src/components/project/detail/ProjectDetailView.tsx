@@ -7,7 +7,6 @@ import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { useRouter } from 'next/router';
 import { useId, useRef } from 'react';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
 import { PROJECT_CATEGORY_LABEL, ProjectResponseDto, getProjectDetail, getSortedProjectImages } from 'src/apis/project';
@@ -52,9 +51,7 @@ const ProjectDetailView = ({ projectId, staticData, onClose }: ProjectDetailView
           {isError ? (
             <EmptyState variant="error" />
           ) : !project ? (
-            <LoadingArea minHeight={468}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={468} />
           ) : (
             <Contents>
               <ImageCarousel images={getSortedProjectImages(project.images)} title={project.title} />

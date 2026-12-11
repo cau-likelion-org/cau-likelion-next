@@ -9,7 +9,6 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/AdminEditLayout';
-import CircularLoading from '@common/loading/CircularLoading';
 import BlogSection, {
   BlogItem,
   BLOG_CATEGORY_LABEL,
@@ -132,7 +131,6 @@ const MyPageAdminBlog = () => {
         onSave={handleSave}
         isDataError={isDataError}
         isDataLoaded={isDataLoaded}
-        loadingIndicator={<CircularLoading size={32} />}
         contentRef={contentRef}
       >
         <BlogSection items={blogItems} onChange={setBlogItems} showErrors={showErrors} disabled={!isEditing} />

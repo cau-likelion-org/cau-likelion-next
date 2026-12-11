@@ -7,7 +7,6 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import BackHeader from '@common/header/BackHeader';
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -200,11 +199,7 @@ const AssignmentSubmit = () => {
               </DueDate>
             )}
           </SessionRow>
-          {isWeekGroupsPending && (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
-          )}
+          {isWeekGroupsPending && <LoadingArea minHeight={300} />}
           {isWeekGroupsError && <EmptyState variant="error" />}
           {entries.map(({ item, submission, canSubmit }) => (
             <AssignmentSubmitCard

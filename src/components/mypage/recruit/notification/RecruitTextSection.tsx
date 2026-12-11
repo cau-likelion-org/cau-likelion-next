@@ -4,7 +4,6 @@ import { RecruitmentTextResponse, RecruitmentTextStatus } from 'src/apis/recruit
 import usePagedItems from 'src/hooks/usePagedItems';
 import ContentBadge from '@common/badge/ContentBadge';
 import LoadingArea from '@common/loading/LoadingArea';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import { Black, Label, Line } from '@utils/constant/color';
@@ -46,9 +45,7 @@ const RecruitTextSection = ({ texts, isLoading = false, isError = false, onSelec
         </HeaderRow>
 
         {isLoading ? (
-          <LoadingArea minHeight={240}>
-            <CircularLoading size={32} />
-          </LoadingArea>
+          <LoadingArea minHeight={240} />
         ) : isError ? (
           <TableEmptyState variant="error" />
         ) : texts.length === 0 ? (

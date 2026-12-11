@@ -5,7 +5,6 @@ import styled from 'styled-components';
 
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
@@ -204,9 +203,7 @@ const ApplicantListSection = () => {
             />
           </Filters>
           {applicantsQuery.isPending ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : applicantsQuery.isError ? (
             <Empty variant="error" />
           ) : applicants.length === 0 ? (

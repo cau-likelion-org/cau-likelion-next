@@ -4,7 +4,6 @@ import { Generation } from '@@types/request';
 import Radio from '@common/radio/Radio';
 import LoadingArea from '@common/loading/LoadingArea';
 import ContentBadge from '@common/badge/ContentBadge';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import Button from '@common/button/Button';
 import { excludeCommonPart } from '@utils/index';
@@ -47,9 +46,7 @@ const PartManageSection = ({
       </HeaderRow>
 
       {isLoading ? (
-        <LoadingArea minHeight={240}>
-          <CircularLoading size={32} />
-        </LoadingArea>
+        <LoadingArea minHeight={240} />
       ) : isError ? (
         <TableEmptyState variant="error" />
       ) : sortedGenerations.length === 0 ? (

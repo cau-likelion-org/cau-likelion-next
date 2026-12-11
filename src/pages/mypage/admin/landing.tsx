@@ -8,7 +8,6 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/AdminEditLayout';
-import CircularLoading from '@common/loading/CircularLoading';
 import IntroduceSection, { LandingMetrics, isMetricsInvalid } from '@mypage/admin/landing/IntroduceSection';
 import TrackSection, { TrackIntroItem, isTrackItemInvalid } from '@mypage/admin/landing/TrackSection';
 import ActivitySection, {
@@ -288,7 +287,6 @@ const MyPageAdminLanding = () => {
         onSave={handleSave}
         isDataError={isDataError}
         isDataLoaded={isDataLoaded}
-        loadingIndicator={<CircularLoading size={32} />}
         contentRef={contentRef}
       >
         <IntroduceSection

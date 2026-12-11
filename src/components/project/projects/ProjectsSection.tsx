@@ -1,6 +1,5 @@
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -181,9 +180,7 @@ const ProjectsSection = ({ staticData }: { staticData: ProjectsByGeneration | nu
           )}
         </FilterRow>
         {isLoading ? (
-          <LoadingArea minHeight={468}>
-            <CircularLoading size={32} />
-          </LoadingArea>
+          <LoadingArea minHeight={468} />
         ) : isError && !hasLoadedProjects ? (
           <EmptyState variant="error" />
         ) : sortedProjects.length === 0 ? (

@@ -12,7 +12,6 @@ import {
 import EmptyState from '@common/emptyState/EmptyState';
 import LoadingArea from '@common/loading/LoadingArea';
 import TextSelect from '@common/select/TextSelect';
-import CircularLoading from '@common/loading/CircularLoading';
 import { Inverse, Label, Line, Orange, BackgroundColor, BackgroundWhite, Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -228,9 +227,7 @@ const PartAttendanceTable = ({
       </Header>
 
       {isLoading ? (
-        <LoadingArea minHeight={240}>
-          <CircularLoading size={32} />
-        </LoadingArea>
+        <LoadingArea minHeight={240} />
       ) : isError ? (
         <AttendanceEmptyState variant="error" />
       ) : members.length === 0 ? (

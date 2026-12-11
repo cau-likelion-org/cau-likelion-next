@@ -3,7 +3,6 @@ import styled from 'styled-components';
 import ContentBadge from '@common/badge/ContentBadge';
 import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
-import CircularLoading from '@common/loading/CircularLoading';
 import LoadingArea from '@common/loading/LoadingArea';
 import SegmentedControl from '@common/segmentedControl/SegmentedControl';
 import Tooltip from '@common/tooltip/Tooltip';
@@ -61,9 +60,7 @@ const AssignmentSubmissionTable = ({
       </HeaderRow>
 
       {isLoading ? (
-        <LoadingArea minHeight={240}>
-          <CircularLoading size={32} />
-        </LoadingArea>
+        <LoadingArea minHeight={240} />
       ) : isError ? (
         <Empty variant="error" />
       ) : (

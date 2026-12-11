@@ -7,7 +7,6 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import LoadingArea from '@common/loading/LoadingArea';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
-import CircularLoading from '@common/loading/CircularLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import MyPageShell from '@mypage/MyPageShell';
@@ -191,9 +190,7 @@ const MyPageAssignment = () => {
             )}
           </Header>
           {isWeekGroupsLoading || isPartResolving ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isWeekGroupsError ? (
             <EmptyState variant="error" />
           ) : weeks.length === 0 ? (
@@ -219,9 +216,7 @@ const MyPageAssignment = () => {
             {userProfile.partName && <TrackName>{userProfile.partName} 파트</TrackName>}
           </TitleRow>
           {isMyWeekGroupsLoading ? (
-            <LoadingArea minHeight={300}>
-              <CircularLoading size={32} />
-            </LoadingArea>
+            <LoadingArea minHeight={300} />
           ) : isMyWeekGroupsError ? (
             <EmptyState variant="error" />
           ) : myGroups.length === 0 ? (

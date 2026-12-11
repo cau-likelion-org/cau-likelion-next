@@ -8,7 +8,6 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import MyPageShell from '@mypage/MyPageShell';
 import AdminEditLayout from '@mypage/admin/AdminEditLayout';
-import CircularLoading from '@common/loading/CircularLoading';
 import TalentSection, { TalentItem, isTalentItemsInvalid } from '@mypage/admin/about/TalentSection';
 import CurriculumSection, {
   CurriculumTrackItems,
@@ -242,7 +241,6 @@ const MyPageAdminAbout = () => {
         onSave={handleSave}
         isDataError={isDataError}
         isDataLoaded={isDataLoaded}
-        loadingIndicator={<CircularLoading size={32} />}
         contentRef={contentRef}
       >
         <TalentSection items={talentItems} onChange={setTalentItems} showErrors={showErrors} disabled={!isEditing} />
