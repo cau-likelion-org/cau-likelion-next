@@ -1,4 +1,3 @@
-import { ArchivingArrayType, ArchivingProject } from '@@types/request';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import CircularLoading from '@common/loading/CircularLoading';
@@ -16,9 +15,11 @@ import {
   PROJECT_CREATED_FLAG_KEY,
   PROJECT_DELETED_FLAG_KEY,
   PROJECT_UPDATED_FLAG_KEY,
+  ProjectListItem,
+  ProjectsByGeneration,
   getProjects,
 } from 'src/apis/project';
-import { sortArchivingListDesc } from '@utils/archiving';
+import { sortGenerationsDesc } from '@utils/project';
 import { isAdminRole } from '@utils/role';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
 import { track, getDeviceType } from 'src/lib/amplitude';
@@ -41,13 +42,13 @@ const getStartTime = (startDate?: string) => {
 // react-hooks/purity가 useEffect/useRef 안의 Date.now() 호출도 막아서, 계측용 타임스탬프는 밖에서 받는다
 const now = () => Date.now();
 
-interface FlatProject extends ArchivingProject {
+interface FlatProject extends ProjectListItem {
   generation: string;
 }
 
-const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<ArchivingProject> | null }) => {
+const ProjectsSection = ({ staticData }: { staticData: ProjectsByGeneration | null }) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const { data, isLoading, isError } = useQuery<ArchivingArrayType<ArchivingProject>>({
+  const { data, isLoading, isError } = useQuery<ProjectsByGeneration>({
     queryKey: ['projects'],
     queryFn: getProjects,
     initialData: staticData ?? undefined,
@@ -66,7 +67,7 @@ const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<Archiv
   const createdToast = useSessionFlag(PROJECT_CREATED_FLAG_KEY);
   const updatedToast = useSessionFlag(PROJECT_UPDATED_FLAG_KEY);
 
-  const sortedGroups = useMemo(() => (data ? sortArchivingListDesc(data) : []), [data]);
+  const sortedGroups = useMemo(() => (data ? sortGenerationsDesc(data) : []), [data]);
 
   const flatProjects: FlatProject[] = useMemo(
     () => sortedGroups.flatMap(([generation, projects]) => projects.map((project) => ({ ...project, generation }))),

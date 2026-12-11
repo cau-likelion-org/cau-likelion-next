@@ -239,9 +239,9 @@ const GalleryListSection = () => {
     });
   };
 
-  const handleCardClick = (archivingType: GalleryTabKey, id: number, title: string, position: number) => {
+  const handleCardClick = (tab: GalleryTabKey, id: number, title: string, position: number) => {
     trackEvent('Archiving Card Clicked', {
-      archiving_type: archivingType,
+      archiving_type: tab,
       item_id: id,
       item_title: title,
       card_position: position,

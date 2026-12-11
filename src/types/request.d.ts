@@ -1,16 +1,3 @@
-export interface ArchivingProject {
-  id: number;
-  title: string;
-  thumbnail: string;
-  description?: string;
-  subtitle?: string;
-  category: string;
-  banner?: string;
-  startDate?: string; // 프로젝트 시작일 (목록 정렬 기준)
-}
-
-export type ArchivingArrayType<T> = Record<string, T[]>;
-
 export type MemberRole = 'BABY_LION' | 'ADULT_LION' | 'STAFF' | 'PRESIDENT' | 'ADMIN';
 
 export interface TokenResponse {

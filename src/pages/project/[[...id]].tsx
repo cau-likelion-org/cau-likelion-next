@@ -2,7 +2,7 @@ import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import ProjectDetailView from '@project/detail/ProjectDetailView';
 import ProjectPageHeader from '@project/projects/ProjectPageHeader';
 import ProjectsSection from '@project/projects/ProjectsSection';
-import { getProjectIds } from '@utils/archiving';
+import { getProjectIds } from '@utils/project';
 import { GetStaticPaths, InferGetStaticPropsType } from 'next';
 import { useRouter } from 'next/router';
 import { ReactElement } from 'react';
