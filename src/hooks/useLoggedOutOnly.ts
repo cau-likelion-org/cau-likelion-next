@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
-import useTokenStore from 'src/store/useTokenStore';
+import useIsLoggedIn from 'src/hooks/useIsLoggedIn';
 
 const useLoggedOutOnly = () => {
   const router = useRouter();
-  const tokenState = useTokenStore((state) => state.token);
+  const isLoggedIn = useIsLoggedIn();
 
   useEffect(() => {
-    if (tokenState.access) {
+    if (isLoggedIn) {
       router.replace('/mypage');
     }
-  }, [tokenState.access, router]);
+  }, [isLoggedIn, router]);
 };
 
 export default useLoggedOutOnly;

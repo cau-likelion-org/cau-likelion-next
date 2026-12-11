@@ -10,7 +10,7 @@ vi.mock('next/router', () => ({ useRouter: () => ({ replace }) }));
 
 describe('useLoggedOutOnly', () => {
   beforeEach(() => {
-    useTokenStore.setState({ token: { access: null, refresh: null } });
+    useTokenStore.setState({ token: { access: null, refresh: null }, hasHydrated: true });
   });
 
   afterEach(() => {
