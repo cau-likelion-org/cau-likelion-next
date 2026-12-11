@@ -2,7 +2,7 @@ import styled from 'styled-components';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import CircularLoading from './CircularLoading';
 
-const Loading = () => {
+const RouteLoading = () => {
   return (
     <LayoutFullWidth>
       <SpinnerArea>
@@ -12,7 +12,7 @@ const Loading = () => {
   );
 };
 
-export default Loading;
+export default RouteLoading;
 
 const SpinnerArea = styled.div`
   width: 100%;
