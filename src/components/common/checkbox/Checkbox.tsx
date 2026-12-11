@@ -148,11 +148,11 @@ const Halo = styled.span<{ $inset: number }>`
   pointer-events: none;
   transition: opacity 0.15s ease;
 
-  ${Box}:not(:disabled):hover ~ & {
+  ${Box}:not(:disabled):not([aria-readonly='true']):hover ~ & {
     opacity: 0.08;
   }
 
-  ${Box}:not(:disabled):active ~ & {
+  ${Box}:not(:disabled):not([aria-readonly='true']):active ~ & {
     opacity: 0.16;
   }
 
