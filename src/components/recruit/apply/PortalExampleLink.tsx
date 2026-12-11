@@ -8,8 +8,15 @@ import useOutsideClick from 'src/hooks/useOutsideClick';
 import { Label } from '@utils/constant/color';
 import { media, XS_MEDIA_QUERY } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
+import portalCaptureExample from '@assets/image/portal-capture-example.webp';
 
 const GUIDE = '정보가 잘 보이게 캡쳐해주세요.';
+const EXAMPLE_IMAGE_PROPS = {
+  src: portalCaptureExample.src,
+  width: portalCaptureExample.width,
+  height: portalCaptureExample.height,
+  alt: '포탈 내정보수정 화면 캡처 예시',
+};
 
 type ExampleView = 'popover' | 'modal';
 
@@ -31,8 +38,7 @@ const PortalExampleLink = () => {
       </LinkButton>
       {openView === 'popover' && (
         <Popover text={GUIDE} position="right">
-          {/* 실제 예시 캡처 이미지를 받기 전까지 자리표시로 둔다 */}
-          <ExampleImage>포탈화면</ExampleImage>
+          <ExampleImage {...EXAMPLE_IMAGE_PROPS} />
         </Popover>
       )}
       {openView === 'modal' && (
@@ -40,7 +46,7 @@ const PortalExampleLink = () => {
           <ModalInformation>
             <ModalBody>
               <ModalTitle>{GUIDE}</ModalTitle>
-              <ModalExampleImage>포탈화면</ModalExampleImage>
+              <ModalExampleImage {...EXAMPLE_IMAGE_PROPS} />
             </ModalBody>
           </ModalInformation>
           <ModalActionArea>
@@ -76,15 +82,10 @@ const Popover = styled(Tooltip)`
   z-index: 10;
 `;
 
-const ExampleImage = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
+const ExampleImage = styled.img`
+  display: block;
   width: 200px;
-  height: 435px;
-  background-color: #6a6a6a;
-  color: ${Label.strong};
-  ${typographyCss(Typography.body1Normal.regular)}
+  height: auto;
 `;
 
 const ModalBody = styled.div`
@@ -94,13 +95,8 @@ const ModalBody = styled.div`
   width: 100%;
 `;
 
-const ModalExampleImage = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
+const ModalExampleImage = styled.img`
+  display: block;
   width: 100%;
-  aspect-ratio: 162 / 352;
-  background-color: rgba(106, 106, 106, 0.2);
-  color: ${Label.strong};
-  ${typographyCss(Typography.body1Normal.regular)}
+  height: auto;
 `;
