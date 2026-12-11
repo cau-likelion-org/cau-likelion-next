@@ -9,7 +9,7 @@ import PageHeader from '@common/pageHeader/PageHeader';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import LoginButton from 'src/components/login/LoginButton';
-import useAuthRedirect from 'src/hooks/useAuthRedirect';
+import useLoggedOutOnly from 'src/hooks/useLoggedOutOnly';
 import useToast, { ToastContent } from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { googleLogin } from 'src/apis/account';
@@ -42,7 +42,7 @@ const TOAST_FLAG_KEYS = Object.keys(TOAST_CONFIG_BY_FLAG);
 const GOOGLE_LOGIN_FAILED_MESSAGE = '로그인에 실패했습니다.\n새로고침 후 다시 시도해 주세요.';
 
 const Login = () => {
-  useAuthRedirect();
+  useLoggedOutOnly();
   const router = useRouter();
   const setToken = useTokenStore((state) => state.setToken);
 

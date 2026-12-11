@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { MemberRole } from '@@types/request';
 import useTokenStore from 'src/store/useTokenStore';
 import useUserProfile from 'src/apis/useUserProfile';
-import useLoginRequired from 'src/hooks/useLoginRequired';
+import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 
 interface RoleGuardOptions {
   loginPath?: string;
@@ -20,7 +20,7 @@ const useRoleGuard = (
 
   const { data: userProfile, isError: isUserProfileError } = useUserProfile();
 
-  useLoginRequired(loginPath);
+  useLoggedInOnly(loginPath);
 
   useEffect(() => {
     if (userProfile && !canAccess(userProfile.role)) router.replace(forbiddenPath);

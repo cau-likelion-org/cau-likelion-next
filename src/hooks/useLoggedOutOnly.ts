@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import useTokenStore from 'src/store/useTokenStore';
 
-const useAuthRedirect = () => {
+const useLoggedOutOnly = () => {
   const router = useRouter();
   const tokenState = useTokenStore((state) => state.token);
 
@@ -13,4 +13,4 @@ const useAuthRedirect = () => {
   }, [tokenState.access, router]);
 };
 
-export default useAuthRedirect;
+export default useLoggedOutOnly;

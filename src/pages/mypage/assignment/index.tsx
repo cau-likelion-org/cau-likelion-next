@@ -27,7 +27,7 @@ import {
   resolveAssignmentActionLabel,
 } from 'src/apis/assignment';
 import useTokenStore from 'src/store/useTokenStore';
-import useLoginRequired from 'src/hooks/useLoginRequired';
+import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
 import { excludeCommonPart } from '@utils/index';
@@ -62,7 +62,7 @@ const MyPageAssignment = () => {
 
   const { data: userProfile, isError: isUserProfileError } = useUserProfile();
 
-  useLoginRequired();
+  useLoggedInOnly();
 
   // 어른사자는 활동 중인 구성원이 아니므로 홈으로 돌려보내고, 홈에서 사유를 토스트로 안내한다
   useEffect(() => {
