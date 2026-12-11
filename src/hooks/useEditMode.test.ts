@@ -2,15 +2,15 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import useEditableSetting from './useEditableSetting';
+import useEditMode from './useEditMode';
 
 const setup = (startEditing = false) => {
   const onDirtyChange = vi.fn();
-  const hook = renderHook(() => useEditableSetting({ title: '공고' }, { startEditing, onDirtyChange }));
+  const hook = renderHook(() => useEditMode({ title: '공고' }, { startEditing, onDirtyChange }));
   return { ...hook, onDirtyChange };
 };
 
-describe('useEditableSetting', () => {
+describe('useEditMode', () => {
   afterEach(cleanup);
 
   it('저장된 값이 있으면 읽기 전용으로 시작하고 [수정]을 누르면 편집한다', () => {

@@ -17,6 +17,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useToast from 'src/hooks/useToast';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useInput from 'src/hooks/useInput';
 import useTokenStore from 'src/store/useTokenStore';
 import { UploadDomain, uploadFile } from 'src/apis/upload';
@@ -173,7 +174,7 @@ const PostUploadModal = ({
     prepareFile: toUploadImage,
   });
   const { images, imageFiles, featuredIndex, isPreparing } = imageSlots;
-  const formSnapshot = JSON.stringify({
+  const { isDirty } = useDirtyFromInitial({
     title,
     content,
     generation,
@@ -185,8 +186,6 @@ const PostUploadModal = ({
     imageFiles: imageFiles.map(Boolean),
     featuredIndex,
   });
-  const [initialSnapshot] = useState(formSnapshot);
-  const isDirty = formSnapshot !== initialSnapshot;
 
   const modalRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(modalRef);

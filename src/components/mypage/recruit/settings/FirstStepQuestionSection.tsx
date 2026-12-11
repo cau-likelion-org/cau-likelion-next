@@ -15,7 +15,7 @@ import {
   getInterviewTimeSetting,
   saveInterviewTimeSetting,
 } from 'src/apis/recruitmentAdmin';
-import useEditableSetting from 'src/hooks/useEditableSetting';
+import useEditMode from 'src/hooks/useEditMode';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { toSlotGridEndTime } from '@utils/interviewTimes';
@@ -64,8 +64,10 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
   const queryClient = useQueryClient();
   // 저장된 값이 있으면 읽기 전용으로 시작하고, [수정]을 눌러야 편집할 수 있다
   const [hasSaved, setHasSaved] = useState(!!setting.startDate);
-  const { values, setValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } =
-    useEditableSetting<InterviewPeriod>(toInterviewPeriod(setting), { startEditing: !hasSaved, onDirtyChange });
+  const { values, setValues, isDirty, isEditing, startEdit, finishSave, cancelEdit } = useEditMode<InterviewPeriod>(
+    toInterviewPeriod(setting),
+    { startEditing: !hasSaved, onDirtyChange },
+  );
 
   const update = (patch: Partial<InterviewPeriod>) => setValues((prev) => ({ ...prev, ...patch }));
 

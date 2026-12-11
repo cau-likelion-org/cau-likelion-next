@@ -32,6 +32,7 @@ import {
 } from 'src/apis/project';
 import { uploadFile } from 'src/apis/upload';
 import useImageSlots from 'src/hooks/useImageSlots';
+import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import useInput from 'src/hooks/useInput';
@@ -119,9 +120,12 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
     banner,
     linkRows,
   };
-  const formSnapshot = JSON.stringify({ images, imageFiles: imageFiles.map(Boolean), featuredIndex, ...formValues });
-  const [initialSnapshot] = useState(formSnapshot);
-  const isDirty = formSnapshot !== initialSnapshot;
+  const { isDirty } = useDirtyFromInitial({
+    images,
+    imageFiles: imageFiles.map(Boolean),
+    featuredIndex,
+    ...formValues,
+  });
   const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(isDirty);
 
   const { data: generations, isError: isGenerationsError } = useQuery<Generation[]>({

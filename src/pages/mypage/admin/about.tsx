@@ -149,13 +149,7 @@ const MyPageAdminAbout = () => {
     setCurriculumActiveKey(curriculumTracks[0].key);
   }
 
-  const getSavedItems = () => ({
-    talentItems: talentDraft.getSaved(),
-    curriculumTracks: curriculumDraft.getSaved(),
-    roadmapFile: roadmapDraft.getSaved(),
-  });
-  const isDirty =
-    isEditing && JSON.stringify({ talentItems, curriculumTracks, roadmapFile }) !== JSON.stringify(getSavedItems());
+  const isDirty = isEditing && (talentDraft.isDirty || curriculumDraft.isDirty || roadmapDraft.isDirty);
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const handleCancel = () => {

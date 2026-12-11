@@ -10,6 +10,7 @@ import { isUnfilled } from '@utils/validation';
 import { Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import SendTargetChipList from './SendTargetChipList';
 import EmailModalLayout, { Field, LargeHeading, LargeRequired } from './EmailModalLayout';
 
@@ -58,9 +59,7 @@ const RecruitComposeModal = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate } = useRequiredFieldsSave(modalRef);
 
-  const snapshot = JSON.stringify({ title, content, date, time, recipientIds: recipients.map(({ id }) => id) });
-  const [initialSnapshot] = useState(snapshot);
-  const isDirty = snapshot !== initialSnapshot;
+  const { isDirty } = useDirtyFromInitial({ title, content, date, time, recipientIds: recipients.map(({ id }) => id) });
 
   const isScheduleInvalid = !date || !time;
   const isInvalid = recipients.length === 0 || isUnfilled(title) || isUnfilled(content) || isScheduleInvalid;

@@ -13,7 +13,7 @@ import {
   getRoundParts,
   updateRoundParts,
 } from 'src/apis/recruitmentAdmin';
-import useEditableSetting from 'src/hooks/useEditableSetting';
+import useEditMode from 'src/hooks/useEditMode';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
@@ -50,7 +50,7 @@ const GenerationSettingForm = ({ roundParts, onSaved, onSaveFailed, onDirtyChang
     startEdit,
     finishSave,
     cancelEdit,
-  } = useEditableSetting<Quotas>(
+  } = useEditMode<Quotas>(
     Object.fromEntries(
       parts.filter((part) => part.headCount !== null).map((part) => [part.id, String(part.headCount)]),
     ),

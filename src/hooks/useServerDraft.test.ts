@@ -35,7 +35,26 @@ describe('useServerDraft', () => {
     rerender({ items: ['b'], editing: true });
 
     expect(result.current[0]).toEqual(['#수정']);
-    expect(result.current[2].getSaved()).toEqual(['#b']);
+  });
+
+  it('화면 값이 서버 값과 다를 때만 isDirty가 참이다', () => {
+    const { result } = setup(['a'], true);
+    expect(result.current[2].isDirty).toBe(false);
+
+    act(() => result.current[1](['#수정']));
+    expect(result.current[2].isDirty).toBe(true);
+
+    act(() => result.current[1](['#a']));
+    expect(result.current[2].isDirty).toBe(false);
+  });
+
+  it('편집 중 서버 값이 바뀌면 새 서버 값과 비교한다', () => {
+    const { result, rerender } = setup(['a'], true);
+
+    rerender({ items: ['b'], editing: true });
+
+    expect(result.current[0]).toEqual(['#a']);
+    expect(result.current[2].isDirty).toBe(true);
   });
 
   it('되돌리면 서버 값으로 맞춘다', () => {

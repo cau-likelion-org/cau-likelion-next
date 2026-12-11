@@ -171,17 +171,8 @@ const MyPageAdminLanding = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
 
-  const getSavedItems = () => ({
-    introduceMetrics: introduceDraft.getSaved(),
-    trackItems: trackDraft.getSaved(),
-    activityItems: activityDraft.getSaved(),
-    projectItems: projectDraft.getSaved(),
-    faqItems: faqDraft.getSaved(),
-  });
   const isDirty =
-    isEditing &&
-    JSON.stringify({ introduceMetrics, trackItems, activityItems, projectItems, faqItems }) !==
-      JSON.stringify(getSavedItems());
+    isEditing && [introduceDraft, trackDraft, activityDraft, projectDraft, faqDraft].some((draft) => draft.isDirty);
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
 
   const handleCancel = () => {
@@ -214,8 +205,7 @@ const MyPageAdminLanding = () => {
         }),
       );
       await Promise.all([
-        JSON.stringify(introduceMetrics) !== JSON.stringify(introduceDraft.getSaved()) &&
-          updateIntroduce(tokenState, introduceToRequest(introduceMetrics)),
+        introduceDraft.isDirty && updateIntroduce(tokenState, introduceToRequest(introduceMetrics)),
         syncListSection({
           currentItems: trackItems,
           originalItems: tracks ?? [],
@@ -234,7 +224,7 @@ const MyPageAdminLanding = () => {
           update: (id, form) => updateActivity(tokenState, id, form),
           remove: (id) => deleteActivity(tokenState, id),
         }),
-        JSON.stringify(projectItems) !== JSON.stringify(projectDraft.getSaved()) &&
+        projectDraft.isDirty &&
           updateProjectExposure(
             tokenState,
             projectItems.filter((project) => project.selected).map((project) => Number(project.id)),
