@@ -16,7 +16,7 @@ import {
   saveApplicantResults,
   saveResultTemplate,
 } from 'src/apis/recruitmentAdmin';
-import useNotifyDirtyChange from 'src/hooks/useNotifyDirtyChange';
+import useNotifyDirty from 'src/hooks/useNotifyDirty';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerMessage } from '@utils/index';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
@@ -147,7 +147,7 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
     Object.keys(interviewPending).length > 0 ||
     Object.entries(templatePending).some(([key, value]) => value !== data.templates[key as ResultTemplateType]);
 
-  useNotifyDirtyChange(isDirty, onDirtyChange);
+  useNotifyDirty(isDirty, onDirtyChange);
 
   // 흐리게 막은 화면도 키보드로는 저장할 수 있어 inert로 초점 이동까지 막는다 (React 18 타입에 inert가 없다)
   useEffect(() => {

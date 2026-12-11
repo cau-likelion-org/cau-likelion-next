@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import useNotifyDirtyChange from './useNotifyDirtyChange';
+import useNotifyDirty from './useNotifyDirty';
 
 // 저장된 값과 편집 중인 값을 나눠 들고, [수정] → [저장]/[취소] 흐름과 미저장 변경 알림을 맡는다
 const useEditMode = <T>(
@@ -11,7 +11,7 @@ const useEditMode = <T>(
   const [savedValues, setSavedValues] = useState(initialValues);
   const [isEditing, setIsEditing] = useState(startEditing);
   const isDirty = JSON.stringify(values) !== JSON.stringify(savedValues);
-  useNotifyDirtyChange(isDirty, onDirtyChange);
+  useNotifyDirty(isDirty, onDirtyChange);
 
   const startEdit = () => setIsEditing(true);
 
