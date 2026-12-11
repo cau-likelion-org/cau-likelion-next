@@ -18,7 +18,8 @@ import {
   managedAssignmentsQuery,
   updateAssignment,
 } from 'src/apis/assignment';
-import useStaffOnly from 'src/hooks/useStaffOnly';
+import useRoleGuard from 'src/apis/useRoleGuard';
+import { isAdminRole } from '@utils/role';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 
@@ -40,7 +41,7 @@ const AssignmentEditPage = () => {
   const week = Number(router.query.week);
   const partId = router.query.partId ? Number(router.query.partId) : null;
 
-  const { userProfile, isStaff } = useStaffOnly();
+  const { userProfile, isAuthorized: isStaff } = useRoleGuard(isAdminRole, { forbiddenPath: '/mypage/assignment' });
   const isOtherPart = partId != null && !!userProfile && partId !== userProfile.partId;
 
   useEffect(() => {
