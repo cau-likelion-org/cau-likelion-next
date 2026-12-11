@@ -2,6 +2,7 @@ import { getCurrentRoundNotice } from 'src/apis/recruitment';
 import {
   ApplicantSubmitStatus,
   ApplicantSummaryResponse,
+  ApplicationResult,
   InterviewInfoResponse,
   ResultPublishResponse,
   ResultStage,
@@ -17,12 +18,6 @@ import { InterviewPeriod, toInterviewPeriod } from '@utils/recruitResult';
 
 export type ScreeningStage = ResultStage;
 export type TemplateKey = ResultTemplateType;
-export type ScreeningResult = 'PASS' | 'FAIL';
-
-export const SCREENING_RESULT_LABEL: Record<ScreeningResult, string> = {
-  PASS: '합격',
-  FAIL: '불합격',
-};
 
 export const TEMPLATE_KEYS: TemplateKey[] = ['DOCUMENT_PASS', 'DOCUMENT_FAIL', 'FINAL_PASS', 'FINAL_FAIL'];
 
@@ -54,8 +49,8 @@ export interface ScreeningApplicant {
   studentId: string;
   part: string;
   submitStatus: ApplicantSubmitStatus;
-  documentResult?: ScreeningResult;
-  interviewResult?: ScreeningResult;
+  documentResult?: ApplicationResult;
+  interviewResult?: ApplicationResult;
   interviewSlots?: string[];
 }
 

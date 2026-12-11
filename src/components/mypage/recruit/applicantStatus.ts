@@ -12,7 +12,7 @@ export const SUBMIT_STATUS_LABEL: Record<ApplicantSubmitStatus, string> = {
   NOT_SUBMITTED: '미제출',
 };
 
-const APPLICATION_RESULT_LABEL: Record<ApplicationResult, string> = {
+export const APPLICATION_RESULT_LABEL: Record<ApplicationResult, string> = {
   PASS: '합격',
   FAIL: '불합격',
 };

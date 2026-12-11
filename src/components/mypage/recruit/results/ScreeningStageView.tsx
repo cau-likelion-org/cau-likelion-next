@@ -7,6 +7,7 @@ import Button from '@common/button/Button';
 import Category from '@common/category/Category';
 import EmptyState from '@common/emptyState/EmptyState';
 import {
+  ApplicationResult,
   cancelResultPublish,
   reserveResultPublish,
   saveInterviewSchedule,
@@ -25,14 +26,7 @@ import ResultInputSection from './ResultInputSection';
 import ResultReservationSection, { ReservationInput } from './ResultReservationSection';
 import { BorderBox } from './ResultSection';
 import ResultTemplateSection from './ResultTemplateSection';
-import {
-  InterviewInfo,
-  SCREENING_QUERY_KEY,
-  ScreeningData,
-  ScreeningResult,
-  ScreeningStage,
-  TemplateKey,
-} from './screeningData';
+import { InterviewInfo, SCREENING_QUERY_KEY, ScreeningData, ScreeningStage, TemplateKey } from './screeningData';
 
 type StepKey = 'result' | 'interview' | 'template' | 'reservation';
 
@@ -108,8 +102,8 @@ const CancelReservationButton = ({
 const SAVE_FAILED_MESSAGE = '저장하지 못했습니다. 다시 시도해 주세요.';
 
 // 같은 결과끼리 묶어 결과마다 한 번씩 저장한다
-const groupByResult = (results: Record<number, ScreeningResult>) =>
-  Object.entries(results).reduce<Partial<Record<ScreeningResult, number[]>>>((acc, [id, result]) => {
+const groupByResult = (results: Record<number, ApplicationResult>) =>
+  Object.entries(results).reduce<Partial<Record<ApplicationResult, number[]>>>((acc, [id, result]) => {
     acc[result] = [...(acc[result] ?? []), Number(id)];
     return acc;
   }, {});
@@ -132,7 +126,7 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const isPublished = publish.status === 'PUBLISHED';
 
   const [activeStep, setActiveStep] = useState<StepKey>('result');
-  const [resultPending, setResultPending] = useState<Record<number, ScreeningResult>>({});
+  const [resultPending, setResultPending] = useState<Record<number, ApplicationResult>>({});
   const [interviewPending, setInterviewPending] = useState<Record<number, InterviewInfo>>({});
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [templatePending, setTemplatePending] = useState<Partial<Record<TemplateKey, string>>>({});
@@ -167,9 +161,9 @@ const ScreeningStageView = ({ stage, data, onToast, onDirtyChange }: ScreeningSt
   const showError = (error: unknown) => setNotice(getServerMessage(error) ?? SAVE_FAILED_MESSAGE);
 
   const resultMutation = useMutation({
-    mutationFn: async (results: Record<number, ScreeningResult>) => {
+    mutationFn: async (results: Record<number, ApplicationResult>) => {
       for (const [result, applicationIds] of Object.entries(groupByResult(results))) {
-        await saveScreeningResults(stage, { applicationIds, result: result as ScreeningResult }, tokenState);
+        await saveScreeningResults(stage, { applicationIds, result: result as ApplicationResult }, tokenState);
       }
     },
     onError: showError,
