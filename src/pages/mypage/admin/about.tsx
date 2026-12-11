@@ -22,7 +22,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
-import { getTracks, TrackResponse } from 'src/apis/track';
+import { getTracks, TRACKS_QUERY_KEY, TrackResponse } from 'src/apis/track';
 import { getTalents, createTalent, updateTalent, deleteTalent, TalentResponse } from 'src/apis/talent';
 import {
   getCurriculums,
@@ -101,7 +101,7 @@ const MyPageAdminAbout = () => {
     refetchOnWindowFocus: false,
   });
   const { data: tracks, isError: isTracksError } = useQuery({
-    queryKey: ['adminTracks'],
+    queryKey: TRACKS_QUERY_KEY,
     queryFn: () => getTracks(tokenState),
     refetchOnWindowFocus: false,
   });

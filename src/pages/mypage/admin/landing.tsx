@@ -24,7 +24,7 @@ import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
-import { getTracks, createTrack, updateTrack, deleteTrack, TrackResponse } from 'src/apis/track';
+import { getTracks, TRACKS_QUERY_KEY, createTrack, updateTrack, deleteTrack, TrackResponse } from 'src/apis/track';
 import { getActivities, createActivity, updateActivity, deleteActivity, ActivityResponse } from 'src/apis/activity';
 import { getFaqs, createFaq, updateFaq, deleteFaq, FaqResponse } from 'src/apis/faq';
 import { getIntroduce, updateIntroduce, IntroduceResponse } from 'src/apis/introduce';
@@ -111,7 +111,7 @@ const MyPageAdminLanding = () => {
     refetchOnWindowFocus: false,
   });
   const { data: tracks, isError: isTracksError } = useQuery({
-    queryKey: ['adminTracks'],
+    queryKey: TRACKS_QUERY_KEY,
     queryFn: () => getTracks(tokenState),
     refetchOnWindowFocus: false,
   });
@@ -236,7 +236,7 @@ const MyPageAdminLanding = () => {
       ]);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['adminIntroduce'] }),
-        queryClient.invalidateQueries({ queryKey: ['adminTracks'] }),
+        queryClient.invalidateQueries({ queryKey: TRACKS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ['adminActivities'] }),
         queryClient.invalidateQueries({ queryKey: ['adminProjects'] }),
         queryClient.invalidateQueries({ queryKey: ['adminFaqs'] }),

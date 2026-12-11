@@ -18,6 +18,8 @@ export interface TrackRequest {
   techStack: string[];
 }
 
+export const TRACKS_QUERY_KEY = ['tracks'];
+
 export async function getTracks(token?: AuthTokens) {
   const { data } = token
     ? await getAuthAxios(token).get<TrackResponse[]>('/api/admin/tracks')
