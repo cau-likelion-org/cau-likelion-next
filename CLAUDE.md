@@ -125,7 +125,7 @@ src/
 - `common/<컴포넌트명>/`: 여러 기능에서 함께 쓰는 공용 UI
 - `<기능>/`: 그 기능의 여러 페이지에서 함께 쓰는 부품 (예: `mypage/MyPageShell.tsx`)
 - `<기능>/<하위 페이지>/`: 한 페이지에서만 쓰는 부품. `src/pages`의 하위 경로와 같은 이름을 쓴다 (예: `pages/mypage/attendance` → `components/mypage/attendance/`)
-- 한 페이지가 여러 섹션으로 나뉘면 섹션별 폴더에 섹션과 그 부품을 함께 둔다 (예: `home/main/`, `about/curriculum/`)
+- 한 페이지가 여러 섹션으로 나뉘면 섹션별 폴더에 섹션과 그 부품을 함께 둔다 (예: `home/hero/`, `about/curriculum/`)
 - `component/` 같은 중간 층은 만들지 않는다
 - 다른 기능 폴더의 파일을 가져다 써야 하면, 그 파일을 `common`으로 옮기는 것부터 검토한다
   - 예외: 다른 페이지의 섹션을 그대로 다시 보여줄 때는 원래 페이지 폴더에서 가져다 쓴다 (예: `/recruit`가 `about/talent`, `about/curriculum`, `about/roadmap` 섹션을 그대로 사용)
@@ -172,7 +172,7 @@ import { getAttendanceList } from 'src/apis/attendance';
 ## 스타일링 규칙 (styled-components)
 
 - 전역 리셋/스타일은 `src/styles/global.css`에 위치
-- 컴포넌트 파일이 길어지면 (예: `MainSection.tsx`처럼 styled 정의가 절반 이상을 차지하는 경우) 스타일을 별도 파일로 분리 고려
+- 컴포넌트 파일이 길어지면 (예: `HeroSection.tsx`처럼 styled 정의가 절반 이상을 차지하는 경우) 스타일을 별도 파일로 분리 고려
 - SVG는 `@svgr/webpack`으로 컴포넌트화해서 사용 (webpack·Turbopack 양쪽에 동일하게 등록, `next.config.js` 참고)
 
 ---

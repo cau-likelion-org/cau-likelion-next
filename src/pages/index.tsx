@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { ReactElement } from 'react';
 import dynamic from 'next/dynamic';
-import MainSection from '@home/main/MainSection';
+import HeroSection from '@home/hero/HeroSection';
 import IntroduceSection from '@home/introduce/IntroduceSection';
 import TrackSection from '@home/track/TrackSection';
 import ActivitySection from '@home/activity/ActivitySection';
@@ -32,7 +32,7 @@ function Landing() {
       </ToastWrapper>
       <SectionWrapper>
         <HeroGroup>
-          <MainSection />
+          <HeroSection />
           <IntroduceSection />
         </HeroGroup>
         <TrackSection />

@@ -22,7 +22,7 @@ const MOBILE_DESCRIPTION =
 
 const BUTTON_LABEL = '다음 기수 모집 알림받기';
 
-const MainSection = () => {
+const HeroSection = () => {
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
   const { data: recruit, isPending } = useRecruitInfo();
   // 모집 중에는 바로 지원할 수 있어 다음 기수 알림 신청을 받지 않는다
@@ -84,7 +84,7 @@ const MainSection = () => {
   );
 };
 
-export default MainSection;
+export default HeroSection;
 
 const Wrapper = styled.div`
   position: relative;
