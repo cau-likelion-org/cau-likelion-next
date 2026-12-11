@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs';
 import Card from './Card';
 import ContentBadge from '@common/badge/ContentBadge';
@@ -23,7 +22,6 @@ type Story = StoryObj<typeof Card>;
 export const Desktop: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
   },
@@ -33,7 +31,6 @@ export const Mobile: Story = {
   args: {
     platform: 'mobile',
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
     subCaption: '보조 캡션',
@@ -50,7 +47,6 @@ export const Mobile: Story = {
 export const WithAllCaptions: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
     subCaption: '보조 캡션',
@@ -58,28 +54,24 @@ export const WithAllCaptions: Story = {
   },
 };
 
-const SaveToggleTemplate = () => {
-  const [saved, setSaved] = useState(false);
-  return (
-    <Card
-      thumbnailSrc={THUMBNAIL_SRC}
-      overlayCaption="오버레이 캡션"
-      title="제목"
-      caption="캡션"
-      saved={saved}
-      onToggleSave={() => setSaved((prev) => !prev)}
-    />
-  );
-};
-
-export const WithSaveToggle: Story = {
-  render: () => <SaveToggleTemplate />,
-};
-
-export const WithoutOverlay: Story = {
+export const WithThumbnailOverlay: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    thumbnailOverlay: false,
+    thumbnailOverlay: (
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          padding: 12,
+          background: '#121212',
+          color: '#FF6000',
+        }}
+      >
+        썸네일 위 내용
+      </div>
+    ),
     title: '제목',
     caption: '캡션',
   },
@@ -88,7 +80,6 @@ export const WithoutOverlay: Story = {
 export const Clickable: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
     onClick: () => alert('clicked'),
@@ -106,7 +97,6 @@ export const Skeleton: Story = {
 export const WithBottomContent: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
     bottomContent: (
@@ -119,29 +109,9 @@ export const WithBottomContent: Story = {
   },
 };
 
-const ClickableWithSaveToggleTemplate = () => {
-  const [saved, setSaved] = useState(false);
-  return (
-    <Card
-      thumbnailSrc={THUMBNAIL_SRC}
-      overlayCaption="오버레이 캡션"
-      title="제목"
-      caption="캡션"
-      saved={saved}
-      onToggleSave={() => setSaved((prev) => !prev)}
-      onClick={() => alert('카드 클릭')}
-    />
-  );
-};
-
-export const ClickableWithSaveToggle: Story = {
-  render: () => <ClickableWithSaveToggleTemplate />,
-};
-
 export const WithTopContent: Story = {
   args: {
     thumbnailSrc: THUMBNAIL_SRC,
-    overlayCaption: '오버레이 캡션',
     title: '제목',
     caption: '캡션',
     topContent: (

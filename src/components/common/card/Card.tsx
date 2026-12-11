@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
-import { MdBookmark, MdBookmarkBorder } from 'react-icons/md';
 
-import { Label, Line, BackgroundColor } from '@utils/constant/color';
+import { Label, Line } from '@utils/constant/color';
 import Thumbnail from '@common/thumbnail/Thumbnail';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
 import SkeletonText from '@common/loading/SkeletonText';
@@ -14,10 +13,7 @@ export interface CardProps {
   thumbnailSrc?: string;
   thumbnailAlt?: string;
   thumbnailRatio?: number;
-  thumbnailOverlay?: boolean;
-  overlayCaption?: string;
-  saved?: boolean;
-  onToggleSave?: () => void;
+  thumbnailOverlay?: ReactNode;
   title?: string;
   caption?: string;
   subCaption?: string;
@@ -36,13 +32,9 @@ const CARD_GRID_SIZES =
 const PLATFORM_STYLE = {
   desktop: {
     gap: 10,
-    infoAreaGap: 6,
+    infoAreaGap: 10,
     contentGap: 8,
     infoAreaPaddingX: 6,
-    overlayPadding: 14,
-    overlayFontSize: 13,
-    overlayLineHeight: 1.385,
-    overlayLetterSpacing: '0.2522px',
     titleFontSize: 24,
     titleLineHeight: 1.334,
     titleLetterSpacing: '-0.552px',
@@ -57,10 +49,6 @@ const PLATFORM_STYLE = {
     infoAreaGap: 6,
     contentGap: 4,
     infoAreaPaddingX: 0,
-    overlayPadding: 10,
-    overlayFontSize: 12,
-    overlayLineHeight: 1.334,
-    overlayLetterSpacing: '0.3024px',
     titleFontSize: 15,
     titleLineHeight: 1.467,
     titleLetterSpacing: '0.144px',
@@ -78,10 +66,7 @@ const Card = ({
   thumbnailSrc,
   thumbnailAlt = '',
   thumbnailRatio = 16 / 9,
-  thumbnailOverlay = true,
-  overlayCaption,
-  saved = false,
-  onToggleSave,
+  thumbnailOverlay,
   title,
   caption,
   subCaption,
@@ -94,8 +79,6 @@ const Card = ({
   onThumbnailLoad,
 }: CardProps) => {
   const style = PLATFORM_STYLE[platform];
-  const showToggle = !skeleton && !!onToggleSave;
-  const showOverlay = !skeleton && thumbnailOverlay && (!!overlayCaption || showToggle);
 
   // 실패한 src를 기억해두면 thumbnailSrc가 바뀔 때 자동으로 다시 시도하게 된다
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
@@ -120,20 +103,7 @@ const Card = ({
           ) : (
             <ThumbnailPlaceholder ratio={thumbnailRatio} />
           )}
-          {showOverlay && (
-            <Overlay padding={style.overlayPadding} reserveToggle={showToggle}>
-              <Gradient />
-              {overlayCaption && (
-                <OverlayCaption
-                  fontSize={style.overlayFontSize}
-                  lineHeight={style.overlayLineHeight}
-                  letterSpacing={style.overlayLetterSpacing}
-                >
-                  {overlayCaption}
-                </OverlayCaption>
-              )}
-            </Overlay>
-          )}
+          {!skeleton && thumbnailOverlay && <Overlay>{thumbnailOverlay}</Overlay>}
         </ThumbnailArea>
         <InfoArea gap={style.infoAreaGap} paddingX={style.infoAreaPaddingX}>
           {topContent && <SlotContent>{topContent}</SlotContent>}
@@ -152,22 +122,6 @@ const Card = ({
           {bottomContent && <SlotContent>{bottomContent}</SlotContent>}
         </InfoArea>
       </CardBody>
-      {showToggle && (
-        <ToggleButtonSlot offset={style.overlayPadding}>
-          <ToggleButton
-            type="button"
-            aria-label={saved ? '저장 취소' : '저장'}
-            aria-pressed={saved}
-            onClick={onToggleSave}
-          >
-            {saved ? (
-              <MdBookmark size={20} color={BackgroundColor} />
-            ) : (
-              <MdBookmarkBorder size={20} color={BackgroundColor} />
-            )}
-          </ToggleButton>
-        </ToggleButtonSlot>
-      )}
     </Wrapper>
   );
 };
@@ -190,7 +144,7 @@ const CardBody = styled.div<{ gap: number }>`
   background: none;
   padding: 0;
   text-align: left;
-  cursor: ${(props) => (props.onClick ? 'pointer' : 'default')};
+  cursor: ${(props) => (props.onClick ? 'pointer' : 'inherit')};
 `;
 
 const ThumbnailArea = styled.div`
@@ -208,55 +162,9 @@ const SkeletonThumbnail = styled.div<{ ratio: number }>`
   animation: ${skeletonPulse} 1.5s ease-in-out infinite;
 `;
 
-const TOGGLE_RESERVED_WIDTH = 28;
-
-const Overlay = styled.div<{ padding: number; reserveToggle: boolean }>`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  padding: ${(props) => props.padding}px;
-  padding-right: ${(props) => props.padding + (props.reserveToggle ? TOGGLE_RESERVED_WIDTH : 0)}px;
-`;
-
-const Gradient = styled.div`
+const Overlay = styled.div`
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 100%);
-  pointer-events: none;
-`;
-
-const OverlayCaption = styled.p<{ fontSize: number; lineHeight: number; letterSpacing: string }>`
-  position: relative;
-  flex: 1 0 0;
-  min-width: 0;
-  margin: 0;
-  font-weight: 600;
-  color: ${BackgroundColor};
-  text-shadow: 0px 0px 12px rgba(0, 0, 0, 0.16);
-  font-size: ${(props) => props.fontSize}px;
-  line-height: ${(props) => props.lineHeight};
-  letter-spacing: ${(props) => props.letterSpacing};
-`;
-
-const ToggleButtonSlot = styled.div<{ offset: number }>`
-  position: absolute;
-  top: ${(props) => props.offset}px;
-  right: ${(props) => props.offset}px;
-`;
-
-const ToggleButton = styled.button`
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
 `;
 
 const InfoArea = styled.div<{ gap: number; paddingX: number }>`
