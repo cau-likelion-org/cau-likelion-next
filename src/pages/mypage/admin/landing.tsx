@@ -20,7 +20,6 @@ import ProjectSection, { FeaturedProject, isProjectSelectionInvalid } from '@myp
 import FaqSection from '@mypage/admin/landing/FaqSection';
 import { FaqItem, isFaqItemInvalid } from '@mypage/FaqCardList';
 import { syncListSection } from '@utils/listSync';
-import { resizeImageFile } from '@utils/resizeImage';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
@@ -35,7 +34,7 @@ import {
   AdminProjectListItem,
   PROJECT_CATEGORY_LABEL,
 } from 'src/apis/project';
-import { uploadFile } from 'src/apis/upload';
+import { uploadImage } from 'src/apis/upload';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
 import { canManageSitePages } from '@utils/role';
@@ -196,11 +195,7 @@ const MyPageAdminLanding = () => {
         activityItems.map(async (item) => {
           const file = pendingImagesRef.current.get(item.imageName);
           if (!file) return item;
-          const { url } = await uploadFile(
-            tokenState,
-            'ACTIVITY',
-            await resizeImageFile(file, 'image/webp', ACTIVITY_IMAGE_MAX_DIMENSION),
-          );
+          const url = await uploadImage(tokenState, 'ACTIVITY', file, ACTIVITY_IMAGE_MAX_DIMENSION);
           return { ...item, imageName: url };
         }),
       );

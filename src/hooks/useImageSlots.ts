@@ -1,4 +1,4 @@
-import { ChangeEvent, DragEvent, KeyboardEvent, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, KeyboardEvent, useState } from 'react';
 
 import { moveItem } from './useDragReorder';
 
@@ -6,7 +6,6 @@ interface UseImageSlotsOptions {
   maxCount: number;
   initialImages: (string | null)[];
   initialFeaturedIndex: number;
-  prepareFile?: (file: File) => Promise<File>;
 }
 
 const removeAndCompact = <T>(list: (T | null)[], index: number) => {
@@ -16,44 +15,29 @@ const removeAndCompact = <T>(list: (T | null)[], index: number) => {
   return next;
 };
 
-const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareFile }: UseImageSlotsOptions) => {
+const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex }: UseImageSlotsOptions) => {
   const [images, setImages] = useState<(string | null)[]>(initialImages);
   const [imageFiles, setImageFiles] = useState<(File | null)[]>(() => Array(maxCount).fill(null));
   const [featuredIndex, setFeaturedIndex] = useState(initialFeaturedIndex);
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const [preparingCount, setPreparingCount] = useState(0);
 
-  // 갤러리처럼 파일 변환을 기다리는 동안 다른 선택·삭제가 끼어들 수 있어, 칸 배정은 항상 최신 상태를 기준으로 한다
-  const slotsRef = useRef({ images, imageFiles });
   const commitSlots = (nextImages: (string | null)[], nextImageFiles: (File | null)[]) => {
-    slotsRef.current = { images: nextImages, imageFiles: nextImageFiles };
     setImages(nextImages);
     setImageFiles(nextImageFiles);
   };
 
-  const addFiles = async (index: number, event: ChangeEvent<HTMLInputElement>) => {
+  const addFiles = (index: number, event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []).slice(0, maxCount);
     event.target.value = '';
     if (files.length === 0) return;
 
-    let preparedFiles = files;
-    if (prepareFile) {
-      setPreparingCount((count) => count + 1);
-      try {
-        preparedFiles = await Promise.all(files.map(prepareFile));
-      } finally {
-        setPreparingCount((count) => count - 1);
-      }
-    }
-
-    const { images: currentImages, imageFiles: currentFiles } = slotsRef.current;
-    const hadNoImages = currentImages.every((image) => image === null);
-    const nextImages = [...currentImages];
-    const nextImageFiles = [...currentFiles];
+    const hadNoImages = images.every((image) => image === null);
+    const nextImages = [...images];
+    const nextImageFiles = [...imageFiles];
     let firstFilledIndex: number | null = null;
     let cursor = index;
-    for (const file of preparedFiles) {
+    for (const file of files) {
       while (cursor < maxCount && nextImages[cursor] !== null) cursor++;
       if (cursor >= maxCount) break;
       nextImages[cursor] = URL.createObjectURL(file);
@@ -68,12 +52,11 @@ const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareF
   };
 
   const removeImage = (index: number) => {
-    const { images: currentImages, imageFiles: currentFiles } = slotsRef.current;
-    const removed = currentImages[index];
+    const removed = images[index];
     if (removed) URL.revokeObjectURL(removed);
 
-    const nextImages = removeAndCompact(currentImages, index);
-    commitSlots(nextImages, removeAndCompact(currentFiles, index));
+    const nextImages = removeAndCompact(images, index);
+    commitSlots(nextImages, removeAndCompact(imageFiles, index));
     setFeaturedIndex((prev) => {
       if (prev < index) return prev;
       if (prev > index) return prev - 1;
@@ -84,8 +67,7 @@ const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareF
 
   const moveImage = (from: number, to: number) => {
     if (from === to) return;
-    const { images: currentImages, imageFiles: currentFiles } = slotsRef.current;
-    commitSlots(moveItem(currentImages, from, to), moveItem(currentFiles, from, to));
+    commitSlots(moveItem(images, from, to), moveItem(imageFiles, from, to));
     setFeaturedIndex((prev) => {
       if (prev === from) return to;
       if (from < prev && prev <= to) return prev - 1;
@@ -93,6 +75,18 @@ const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareF
       return prev;
     });
   };
+
+  const uploadSlots = (upload: (file: File) => Promise<string>) =>
+    Promise.all(
+      images.flatMap((image, index) => {
+        if (image === null) return [];
+        const file = imageFiles[index];
+        return (file ? upload(file) : Promise.resolve(image)).then((url) => ({
+          url,
+          isFeatured: index === featuredIndex,
+        }));
+      }),
+    );
 
   const endDrag = () => {
     setDraggingIndex(null);
@@ -133,11 +127,11 @@ const useImageSlots = ({ maxCount, initialImages, initialFeaturedIndex, prepareF
     images,
     imageFiles,
     featuredIndex,
-    isPreparing: preparingCount > 0,
     isDragging: (index: number) => draggingIndex === index,
     isDropTarget: (index: number) => dragOverIndex === index && draggingIndex !== index,
     addFiles,
     removeImage,
+    uploadSlots,
     thumbnailProps,
   };
 };
