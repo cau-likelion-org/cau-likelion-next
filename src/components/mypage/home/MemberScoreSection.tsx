@@ -7,7 +7,7 @@ import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
 import EmptyState from '@common/emptyState/EmptyState';
 import { UserProfile } from '@@types/request';
-import { MemberScore, getMemberScores } from 'src/apis/mypage';
+import { MemberScore, getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';

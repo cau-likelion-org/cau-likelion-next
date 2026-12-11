@@ -110,7 +110,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ```
 src/
 ├── pages/               # Pages Router
-├── apis/                # API 함수 + axios 인스턴스 (도메인별: account, attendance, blog, gallery, mypage, project 등)
+├── apis/                # API 함수 + axios 인스턴스 (도메인별: account, attendance, blog, gallery, project, score 등)
 ├── components/          # 공용 UI / 기능별 컴포넌트 (기능 단위 하위 폴더)
 ├── hooks/               # 공용 훅
 ├── lib/                 # Sentry(errorReporter), Firebase 푸시(pushNotification) 등 외부 연동 설정

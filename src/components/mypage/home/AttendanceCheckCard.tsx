@@ -10,7 +10,7 @@ import {
   checkAttendance,
   getMyAttendances,
 } from 'src/apis/attendance';
-import { MY_SCORE_QUERY_KEY } from 'src/apis/mypage';
+import { MY_SCORE_QUERY_KEY } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { getServerMessage } from '@utils/index';
 import { toKstDateString } from '@utils/date';
