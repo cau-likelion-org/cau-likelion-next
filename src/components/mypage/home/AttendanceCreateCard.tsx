@@ -24,7 +24,7 @@ const generatePassword = () => String(Math.floor(1000 + Math.random() * 9000));
 
 const CREATE_LOCK_UNTIL_HOUR = 22;
 
-const MakeAttendanceCard = () => {
+const AttendanceCreateCard = () => {
   const tokenState = useTokenStore((state) => state.token);
   const queryClient = useQueryClient();
 
@@ -165,7 +165,7 @@ const MakeAttendanceCard = () => {
   );
 };
 
-export default MakeAttendanceCard;
+export default AttendanceCreateCard;
 
 const Wrapper = styled.div`
   display: flex;

@@ -11,7 +11,7 @@ import MyPageShell from '@mypage/MyPageShell';
 import PageLoadingGate from '@common/pageGate/PageLoadingGate';
 import ProfileCard from '@mypage/home/ProfileCard';
 import AttendanceCheckCard from '@mypage/home/AttendanceCheckCard';
-import MakeAttendanceCard from '@mypage/home/MakeAttendanceCard';
+import AttendanceCreateCard from '@mypage/home/AttendanceCreateCard';
 import MyScoreSection from '@mypage/home/MyScoreSection';
 import MemberScoreSection from '@mypage/home/MemberScoreSection';
 import { media } from '@utils/constant/breakpoint';
@@ -39,7 +39,7 @@ const MyPage = () => {
           <CardRow>
             <ProfileCard user={userProfile} />
             {canCreateAttendance(userProfile.role) ? (
-              <MakeAttendanceCard />
+              <AttendanceCreateCard />
             ) : (
               <AttendanceCheckCard isTarget={isAttendanceTarget(userProfile.role)} />
             )}
