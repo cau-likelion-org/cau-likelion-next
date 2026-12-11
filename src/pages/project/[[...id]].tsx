@@ -1,7 +1,7 @@
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import ProjectDetailView from '@project/detail/ProjectDetailView';
 import ProjectPageHeader from '@project/projects/ProjectPageHeader';
-import ProjectsSection from '@project/projects/ProjectsSection';
+import ProjectListSection from '@project/projects/ProjectListSection';
 import { getProjectIds } from '@utils/project';
 import { GetStaticPaths, InferGetStaticPropsType } from 'next';
 import { useRouter } from 'next/router';
@@ -39,7 +39,7 @@ const ProjectList = ({
         <ListPageHead category="PROJECT" canoUrl={'https://cau-likelion.org/project'} />
       )}
       <ProjectPageHeader title="프로젝트" subtitle="멋쟁이사자처럼 중앙대학교에서 탄생한 프로젝트를 소개합니다." />
-      <ProjectsSection staticData={projectStaticData} />
+      <ProjectListSection staticData={projectStaticData} />
       {projectId && (
         <ProjectDetailView
           key={projectId}
