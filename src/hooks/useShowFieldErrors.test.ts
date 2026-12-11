@@ -2,9 +2,9 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import useRequiredFieldsSave from './useRequiredFieldsSave';
+import useShowFieldErrors from './useShowFieldErrors';
 
-describe('useRequiredFieldsSave', () => {
+describe('useShowFieldErrors', () => {
   let container: HTMLDivElement;
   let invalidField: HTMLInputElement;
 
@@ -26,13 +26,13 @@ describe('useRequiredFieldsSave', () => {
   });
 
   it('처음에는 오류를 표시하지 않는다', () => {
-    const { result } = renderHook(() => useRequiredFieldsSave({ current: container }));
+    const { result } = renderHook(() => useShowFieldErrors({ current: container }));
 
     expect(result.current.showErrors).toBe(false);
   });
 
   it('오류가 있으면 false를 돌려주고 오류 표시를 켠 뒤 첫 오류 필드로 스크롤한다', () => {
-    const { result } = renderHook(() => useRequiredFieldsSave({ current: container }));
+    const { result } = renderHook(() => useShowFieldErrors({ current: container }));
 
     let isValid = true;
     act(() => {
@@ -45,7 +45,7 @@ describe('useRequiredFieldsSave', () => {
   });
 
   it('오류가 없으면 true를 돌려주고 켜져 있던 오류 표시를 끈다', () => {
-    const { result } = renderHook(() => useRequiredFieldsSave({ current: container }));
+    const { result } = renderHook(() => useShowFieldErrors({ current: container }));
     act(() => {
       result.current.validate(true);
     });
@@ -60,7 +60,7 @@ describe('useRequiredFieldsSave', () => {
   });
 
   it('hideErrors로 오류 표시를 끈다', () => {
-    const { result } = renderHook(() => useRequiredFieldsSave({ current: container }));
+    const { result } = renderHook(() => useShowFieldErrors({ current: container }));
     act(() => {
       result.current.validate(true);
     });

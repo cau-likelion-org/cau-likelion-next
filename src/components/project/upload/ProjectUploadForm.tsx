@@ -37,7 +37,7 @@ import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import useInput from 'src/hooks/useInput';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import { NUMERIC_ONLY_REGEX, PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Black, Label, Status } from '@utils/constant/color';
 import { isUnfilled } from '@utils/validation';
@@ -102,7 +102,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
   const [techStackItems, setTechStackItems] = useState<string[]>(initialValues.techStackItems);
   const [banner, setBanner] = useState(initialValues.banner);
   const [linkRows, setLinkRows] = useState<LinkRow[]>(initialValues.linkRows);
-  const { showErrors, validate } = useRequiredFieldsSave(formRef);
+  const { showErrors, validate } = useShowFieldErrors(formRef);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const { showToast, hideToast, toastProps } = useToast();
 

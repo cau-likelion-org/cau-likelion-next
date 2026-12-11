@@ -17,7 +17,7 @@ import {
 } from 'src/apis/recruitment';
 import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/recruitmentAdmin';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { excludeCommonPart } from '@utils/index';
 import { parseKstDateTime } from '@utils/date';
@@ -111,7 +111,7 @@ const SecondStepQuestionForm = ({
   };
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(wrapperRef);
 
   // 미완성 문항이 있으면 그 파트 탭으로 옮겨 첫 오류 위치를 보여주고, 없으면 저장 확인을 띄운다
   const requestSave = () => {

@@ -19,7 +19,7 @@ import {
 } from 'src/apis/recruitmentAdmin';
 import { RECRUIT_NOTICE_QUERY_KEY } from 'src/apis/useRecruitInfo';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
 import { parseKstDateTime, toKstDateString } from '@utils/date';
@@ -146,7 +146,7 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
   const isFilled = isNoticeFilled(values, savedValues);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(wrapperRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(wrapperRef);
 
   const saveMutation = useMutation({
     mutationFn: (nextValues: RecruitNoticeSetting) =>

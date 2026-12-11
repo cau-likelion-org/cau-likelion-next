@@ -9,7 +9,7 @@ import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import { isUnfilled } from '@utils/validation';
 import { Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import SendTargetChipList from './SendTargetChipList';
 import EmailModalLayout, { Field, LargeHeading, LargeRequired } from './EmailModalLayout';
@@ -57,7 +57,7 @@ const RecruitComposeModal = ({
   const [time, setTime] = useState(initialValues?.scheduledSendAt ? initialValues.scheduledSendAt.slice(11, 16) : '');
   const [pendingCancelAction, setPendingCancelAction] = useState<(() => void) | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate } = useRequiredFieldsSave(modalRef);
+  const { showErrors, validate } = useShowFieldErrors(modalRef);
 
   const { isDirty } = useDirtyFromInitial({ title, content, date, time, recipientIds: recipients.map(({ id }) => id) });
 

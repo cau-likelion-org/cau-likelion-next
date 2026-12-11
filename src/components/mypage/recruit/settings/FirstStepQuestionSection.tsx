@@ -16,7 +16,7 @@ import {
   saveInterviewTimeSetting,
 } from 'src/apis/recruitmentAdmin';
 import useEditMode from 'src/hooks/useEditMode';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
 import { toSlotGridEndTime } from '@utils/interviewTimes';
 import { REQUIRED_FIELD_MESSAGE } from '@utils/constant';
@@ -84,7 +84,7 @@ const FirstStepQuestionForm = ({ setting, onSaved, onSaveFailed, onDirtyChange }
     !isTimeRangeInvalid;
 
   const sectionRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(sectionRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(sectionRef);
 
   const saveMutation = useMutation({
     mutationFn: (nextValues: InterviewPeriod) =>

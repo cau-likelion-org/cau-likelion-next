@@ -24,7 +24,7 @@ import { resizeImageFile } from '@utils/resizeImage';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import { getTracks, createTrack, updateTrack, deleteTrack, TrackResponse } from 'src/apis/track';
 import { getActivities, createActivity, updateActivity, deleteActivity, ActivityResponse } from 'src/apis/activity';
 import { getFaqs, createFaq, updateFaq, deleteFaq, FaqResponse } from 'src/apis/faq';
@@ -169,7 +169,7 @@ const MyPageAdminLanding = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(contentRef);
 
   const isDirty =
     isEditing && [introduceDraft, trackDraft, activityDraft, projectDraft, faqDraft].some((draft) => draft.isDirty);

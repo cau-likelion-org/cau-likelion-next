@@ -22,7 +22,7 @@ import { resizeImageFile } from '@utils/resizeImage';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import { getTracks, TrackResponse } from 'src/apis/track';
 import { getTalents, createTalent, updateTalent, deleteTalent, TalentResponse } from 'src/apis/talent';
 import {
@@ -143,7 +143,7 @@ const MyPageAdminAbout = () => {
   const [curriculumActiveKey, setCurriculumActiveKey] = useState('');
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(contentRef);
 
   if (!curriculumActiveKey && curriculumTracks.length > 0) {
     setCurriculumActiveKey(curriculumTracks[0].key);

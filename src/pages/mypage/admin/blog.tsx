@@ -19,7 +19,7 @@ import { syncListSection } from '@utils/listSync';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import useServerDraft from 'src/hooks/useServerDraft';
 import useToast from 'src/hooks/useToast';
-import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
 import { getBlogs, createBlog, updateBlog, deleteBlog, BlogResponse, BlogRequest } from 'src/apis/blog';
 import useRoleGuard from 'src/apis/useRoleGuard';
@@ -80,7 +80,7 @@ const MyPageAdminBlog = () => {
   );
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const { showErrors, validate, hideErrors } = useRequiredFieldsSave(contentRef);
+  const { showErrors, validate, hideErrors } = useShowFieldErrors(contentRef);
 
   const isDirty = isEditing && blogDraft.isDirty;
   const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(isDirty);
