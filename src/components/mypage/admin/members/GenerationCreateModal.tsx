@@ -14,7 +14,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 interface GenerationCreateModalProps {
   onClose: () => void;
-  onSubmit: (form: GenerationCreateRequestDto) => void | Promise<unknown>;
+  onSubmit: (form: GenerationCreateRequestDto) => void;
   isSubmitting?: boolean;
 }
 

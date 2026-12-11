@@ -28,7 +28,7 @@ interface RecruitComposeModalProps {
   recipients: RecruitComposeRecipient[];
   onRemoveRecipient: (id: number) => void;
   onClose: () => void;
-  onSubmit: (form: RecruitComposeForm) => void | Promise<unknown>;
+  onSubmit: (form: RecruitComposeForm) => void;
   isSubmitting?: boolean;
   mode?: 'create' | 'edit';
   initialValues?: { title: string; content: string; scheduledSendAt: string | null };
