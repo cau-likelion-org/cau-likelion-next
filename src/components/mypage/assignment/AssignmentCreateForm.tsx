@@ -10,6 +10,7 @@ import CharCount from '@common/charCount/CharCount';
 import AddCardButton from '@mypage/AddCardButton';
 import RemoveCardButton from '@mypage/RemoveCardButton';
 import useRequiredFieldsSave from 'src/hooks/useRequiredFieldsSave';
+import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
 import { AssignmentCreateRequest, AssignmentSubmitType } from 'src/apis/assignment';
 import { isUnfilled } from '@utils/validation';
@@ -93,9 +94,9 @@ const AssignmentCreateForm = ({
     );
 
   // 이탈 시 경고: 생성은 입력한 내용이 있으면, 수정은 처음 값에서 바뀌었으면
-  const [initialSnapshot, setInitialSnapshot] = useState(() => JSON.stringify(initialDrafts ?? []));
+  const { isDirty: isEditDirty, resetInitial } = useDirtyFromInitial(drafts);
   const isDirty = isEdit
-    ? JSON.stringify(drafts) !== initialSnapshot
+    ? isEditDirty
     : !isUnfilled(week) || drafts.some((draft) => draft.title || draft.detail || draft.endDate);
 
   const {
@@ -132,7 +133,7 @@ const AssignmentCreateForm = ({
     if (deleteTarget == null) return;
     const next = drafts.filter((draft) => draft.assignmentId !== deleteTarget);
     setDrafts(next);
-    setInitialSnapshot(JSON.stringify(next)); // 삭제는 이미 저장된 변경이므로 이탈 경고 대상이 아님
+    resetInitial(next); // 삭제는 이미 저장된 변경이므로 이탈 경고 대상이 아님
     onDeleteAssignment?.(deleteTarget);
     setDeleteTarget(null);
   };

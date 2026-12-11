@@ -6,7 +6,7 @@ const useServerDraft = <T>(
   sources: readonly unknown[],
   build: () => T,
   keepDraft: boolean,
-): [T, Dispatch<SetStateAction<T>>, { getSaved: () => T; reset: () => void }] => {
+): [T, Dispatch<SetStateAction<T>>, { reset: () => void; isDirty: boolean }] => {
   const [draft, setDraft] = useState(build);
   const [syncedSources, setSyncedSources] = useState(sources);
 
@@ -15,7 +15,11 @@ const useServerDraft = <T>(
     if (!keepDraft) setDraft(build());
   }
 
-  return [draft, setDraft, { getSaved: build, reset: () => setDraft(build()) }];
+  return [
+    draft,
+    setDraft,
+    { reset: () => setDraft(build()), isDirty: JSON.stringify(draft) !== JSON.stringify(build()) },
+  ];
 };
 
 export default useServerDraft;
