@@ -19,7 +19,7 @@ const SignUpSuccess = () => {
   const hasHydrated = useTokenStore((state) => state.hasHydrated);
   const router = useRouter();
 
-  const { isOpen: isJustSignedUp } = useSessionFlag(SIGNUP_SUCCESS_FLAG_KEY);
+  const isJustSignedUp = useSessionFlag(SIGNUP_SUCCESS_FLAG_KEY);
 
   useEffect(() => {
     if (!hasHydrated) return;
