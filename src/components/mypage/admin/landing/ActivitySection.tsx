@@ -52,7 +52,7 @@ export const PAGE_NAVIGATION_LABEL: Record<PageNavigation, string> = {
   PROJECT: '프로젝트 페이지',
   GALLERY_SESSION: '갤러리 페이지 / 세션',
   GALLERY_PROJECT: '갤러리 페이지 / 프로젝트',
-  GALLERY_MEMORY: '갤러리 페이지 / 추억',
+  GALLERY_HISTORY: '갤러리 페이지 / 추억',
 };
 export const PAGE_NAVIGATION_BY_LABEL: Record<string, PageNavigation> = Object.fromEntries(
   Object.entries(PAGE_NAVIGATION_LABEL).map(([navigation, label]) => [label, navigation]),
