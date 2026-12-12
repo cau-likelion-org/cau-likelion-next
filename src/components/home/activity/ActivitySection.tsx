@@ -21,7 +21,7 @@ const PAGE_NAVIGATION_HREF: Record<PageNavigation, string> = {
   PROJECT: '/project',
   GALLERY_SESSION: '/gallery?tab=session',
   GALLERY_PROJECT: '/gallery?tab=project',
-  GALLERY_MEMORY: '/gallery?tab=gallery',
+  GALLERY_HISTORY: '/gallery?tab=gallery',
 };
 
 const ActivitySection = () => {
