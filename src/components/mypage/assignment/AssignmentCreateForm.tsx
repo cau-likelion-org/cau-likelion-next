@@ -184,6 +184,7 @@ const AssignmentCreateForm = ({
                 </FieldHeadingLarge>
                 <Textarea
                   resize="fixed"
+                  autoHeight
                   placeholder={`텍스트 입력(국문 포함 ${TITLE_MAX_KO}자/영문 ${TITLE_MAX_EN}자)`}
                   maxLength={getTitleMax(draft.title)}
                   value={draft.title}
@@ -210,6 +211,7 @@ const AssignmentCreateForm = ({
                 </FieldHeadingLarge>
                 <Textarea
                   resize="fixed"
+                  autoHeight
                   placeholder="과제에 대한 설명을 작성해주세요."
                   maxLength={DETAIL_MAX}
                   value={draft.detail}

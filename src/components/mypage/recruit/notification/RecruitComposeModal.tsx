@@ -169,6 +169,7 @@ const RecruitComposeModal = ({
           내용<LargeRequired>*</LargeRequired>
         </LargeHeading>
         <ContentTextarea
+          autoHeight
           value={content}
           placeholder="메세지를 입력해 주세요."
           onChange={(event) => setContent(event.target.value)}

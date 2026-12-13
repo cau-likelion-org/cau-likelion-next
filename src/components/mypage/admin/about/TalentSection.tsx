@@ -55,6 +55,7 @@ const TalentSection = ({
             </FieldWrapper>
           </Row>
           <ContentTextarea
+            autoHeight
             heading="인재상"
             value={item.content}
             placeholder="텍스트 입력"

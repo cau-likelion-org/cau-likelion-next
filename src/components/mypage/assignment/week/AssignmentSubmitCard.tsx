@@ -207,6 +207,7 @@ const AssignmentSubmitCard = ({
           <Field>
             <FieldHeading>과제 설명</FieldHeading>
             <Textarea
+              autoHeight
               placeholder="제출물에 대한 설명을 입력하세요."
               maxLength={DESCRIPTION_MAX_LENGTH}
               value={description}

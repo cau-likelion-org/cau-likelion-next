@@ -20,6 +20,8 @@ import IcCloseCircle from './icon/ic-close-circle.svg';
 import IcDocument from './icon/ic-document.svg';
 import IcDownload from './icon/ic-download.svg';
 import IcEmail from './icon/ic-email.svg';
+import IcEye from './icon/ic-eye.svg';
+import IcEyeSlash from './icon/ic-eye-slash.svg';
 import IcFailure from './icon/ic-failure.svg';
 import IcGithub from './icon/ic-github.svg';
 import IcImage from './icon/ic-image.svg';
@@ -63,6 +65,8 @@ export {
   IcDocument,
   IcDownload,
   IcEmail,
+  IcEye,
+  IcEyeSlash,
   IcFailure,
   IcGithub,
   IcImage,

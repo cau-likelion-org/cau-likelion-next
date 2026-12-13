@@ -185,6 +185,7 @@ const ActivityCard = ({
         description={showErrors && isUnfilled(item.subtitle) ? '한줄 소개를 입력해 주세요.' : undefined}
       />
       <Textarea
+        autoHeight
         heading="설명글"
         value={item.description}
         placeholder="텍스트 입력"

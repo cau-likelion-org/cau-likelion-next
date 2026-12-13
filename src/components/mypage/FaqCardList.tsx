@@ -64,6 +64,7 @@ const FaqCardList = ({
               description={showErrors && isUnfilled(item.question) ? '질문 내용을 입력해 주세요.' : undefined}
             />
             <Textarea
+              autoHeight
               heading="답변 내용"
               value={item.answer}
               placeholder="텍스트 입력"

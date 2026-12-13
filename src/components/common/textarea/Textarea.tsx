@@ -18,6 +18,7 @@ export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   status?: FieldStatus;
   resize?: TextareaResize;
   maxHeight?: number;
+  autoHeight?: boolean;
   heading?: string;
   required?: boolean;
   description?: string;
@@ -36,6 +37,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
     status = 'normal',
     resize = 'fixed',
     maxHeight,
+    autoHeight = false,
     heading,
     required = false,
     description,
@@ -82,6 +84,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
           readOnly={readOnly}
           rows={rows}
           $resize={resize}
+          $autoHeight={autoHeight}
           $hasStatusIcon={hasStatusIcon}
           $readOnly={readOnly}
           style={maxHeight ? { maxHeight } : undefined}
@@ -159,7 +162,12 @@ const InputWrapper = styled.div<{ $status: FieldStatus; $disabled: boolean; $rea
   `}
 `;
 
-const StyledTextarea = styled.textarea<{ $resize: TextareaResize; $hasStatusIcon: boolean; $readOnly: boolean }>`
+const StyledTextarea = styled.textarea<{
+  $resize: TextareaResize;
+  $autoHeight: boolean;
+  $hasStatusIcon: boolean;
+  $readOnly: boolean;
+}>`
   width: 100%;
   min-height: 26px;
   padding: ${(props) => (props.$hasStatusIcon ? '0 36px 0 4px' : '0 4px')};
@@ -167,6 +175,7 @@ const StyledTextarea = styled.textarea<{ $resize: TextareaResize; $hasStatusIcon
   outline: none;
   background: none;
   resize: ${(props) => getResizeCss(props.$resize)};
+  field-sizing: ${(props) => (props.$autoHeight ? 'content' : 'fixed')};
   color: ${Label.normal};
   cursor: ${(props) => (props.$readOnly ? 'default' : 'text')};
   ${typographyCss(Typography.body1Reading.regular)}

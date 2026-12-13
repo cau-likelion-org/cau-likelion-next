@@ -102,6 +102,8 @@ const ControlWrapper = styled.div<{ $tight: boolean }>`
 const Box = styled.input`
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
   opacity: 0;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};

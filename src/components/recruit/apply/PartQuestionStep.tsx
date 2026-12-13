@@ -253,7 +253,12 @@ const PartQuestionForm = ({
                     </Count>
                   )
                 }
-                onChange={(event) => changeText(question.id, event.target.value)}
+                onChange={(event) =>
+                  changeText(
+                    question.id,
+                    question.maxLength ? event.target.value.slice(0, Number(question.maxLength)) : event.target.value,
+                  )
+                }
               />
             );
           }
