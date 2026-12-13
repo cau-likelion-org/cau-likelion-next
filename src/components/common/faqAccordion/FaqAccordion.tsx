@@ -92,6 +92,7 @@ const Answer = styled.p`
   color: ${Black.b900};
   width: 100%;
   margin: 0;
+  white-space: pre-line;
 `;
 
 const ChevronIcon = styled(IcChevronDown)<{ $open: boolean }>`
