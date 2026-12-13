@@ -301,6 +301,7 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
             <Required>*</Required>
           </FieldHeading>
           <ContentTextarea
+            autoHeight
             placeholder={CONTENT_PLACEHOLDER}
             value={description}
             onChange={(event) => setDescription(event.target.value.slice(0, 300))}

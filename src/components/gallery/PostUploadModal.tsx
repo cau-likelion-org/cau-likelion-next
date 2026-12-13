@@ -270,6 +270,7 @@ const PostUploadModal = ({
               <Required>*</Required>
             </FieldHeading>
             <ContentTextarea
+              autoHeight
               placeholder={CONTENT_PLACEHOLDER[postType]}
               value={content}
               onChange={(event) => setContent(event.target.value)}
