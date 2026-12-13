@@ -87,6 +87,7 @@ const TrackSection = ({
             </EnglishNameFieldWrapper>
           </Row>
           <DescriptionTextarea
+            autoHeight
             heading="파트소개"
             value={item.description}
             placeholder="리스트 입력"

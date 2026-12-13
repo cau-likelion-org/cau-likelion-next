@@ -110,6 +110,7 @@ const CurriculumSection = ({
             </TitleFieldWrapper>
           </Row>
           <Textarea
+            autoHeight
             heading="설명"
             value={week.description}
             placeholder="텍스트 입력"

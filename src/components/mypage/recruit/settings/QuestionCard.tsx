@@ -88,6 +88,7 @@ const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemov
             onChange={(event) => onChange({ title: event.target.value })}
           />
           <Textarea
+            autoHeight
             heading="설명글"
             placeholder="문항 설명 텍스트 입력 (선택)"
             value={question.description}

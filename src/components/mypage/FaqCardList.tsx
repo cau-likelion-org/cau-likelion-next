@@ -63,7 +63,8 @@ const FaqCardList = ({
               status={showErrors && isUnfilled(item.question) ? 'negative' : 'normal'}
               description={showErrors && isUnfilled(item.question) ? '질문 내용을 입력해 주세요.' : undefined}
             />
-            <AnswerTextarea
+            <Textarea
+              autoHeight
               heading="답변 내용"
               value={item.answer}
               placeholder="텍스트 입력"
@@ -113,10 +114,4 @@ const Body = styled.div`
   flex-direction: column;
   gap: 20px;
   min-width: 0;
-`;
-
-const AnswerTextarea = styled(Textarea)`
-  textarea {
-    field-sizing: content;
-  }
 `;
