@@ -42,33 +42,33 @@ const SessionDetailModal = dynamic(() => import('./session/SessionDetailModal'),
 const SessionEditModal = dynamic(() => import('./session/SessionEditModal'), { ssr: false });
 const SessionUploadModal = dynamic(() => import('./session/SessionUploadModal'), { ssr: false });
 
-type GalleryTabKey = 'session' | 'project' | 'gallery';
+type GalleryTabKey = 'session' | 'project' | 'history';
 
 const isGalleryTabKey = (value: unknown): value is GalleryTabKey =>
-  value === 'session' || value === 'project' || value === 'gallery';
+  value === 'session' || value === 'project' || value === 'history';
 
 const UPLOAD_MODAL_BY_TAB: Record<GalleryTabKey, typeof SessionUploadModal> = {
   session: SessionUploadModal,
   project: ProjectUploadModal,
-  gallery: HistoryUploadModal,
+  history: HistoryUploadModal,
 };
 
 const TABS: { key: GalleryTabKey; label: string }[] = [
   { key: 'session', label: '세션' },
   { key: 'project', label: '프로젝트' },
-  { key: 'gallery', label: '추억' },
+  { key: 'history', label: '추억' },
 ];
 
 const ADD_BUTTON_LABEL: Record<GalleryTabKey, string> = {
   session: '세션 추가',
   project: '프로젝트 추가',
-  gallery: '추억 추가',
+  history: '추억 추가',
 };
 
 const LIST_QUERY_KEY_BY_TAB: Record<GalleryTabKey, string> = {
   session: 'gallerySessions',
   project: 'galleryProjects',
-  gallery: 'galleryHistories',
+  history: 'galleryHistories',
 };
 
 const PROJECT_CATEGORY_FILTER_OPTIONS = ['전체', ...Object.values(GALLERY_PROJECT_CATEGORY_LABEL)];
@@ -133,7 +133,7 @@ const GalleryListSection = () => {
   const { data: historyDetail } = useQuery({
     queryKey: ['galleryHistoryDetail', selectedId],
     queryFn: () => getHistory(selectedId as number),
-    enabled: activeTab === 'gallery' && selectedId !== null,
+    enabled: activeTab === 'history' && selectedId !== null,
   });
   const { data: projectDetail } = useQuery({
     queryKey: ['galleryProjectDetail', selectedId],
@@ -239,8 +239,8 @@ const GalleryListSection = () => {
   };
 
   const handleCardClick = (tab: GalleryTabKey, id: number, title: string, position: number) => {
-    trackEvent('Archiving Card Clicked', {
-      archiving_type: tab,
+    trackEvent('Gallery Card Clicked', {
+      gallery_tab: tab,
       item_id: id,
       item_title: title,
       card_position: position,
@@ -252,10 +252,10 @@ const GalleryListSection = () => {
   // 탭(세션/프로젝트/추억)별로 체류시간·스크롤 깊이를 따로 재기 위해 activeTab이 바뀔 때마다 다시 잰다
   usePageEngagementTracking({
     pagePath: router.asPath,
-    exitEvent: 'Archiving Page Exited',
-    scrollDepthEvent: 'Archiving Scroll Depth Reached',
+    exitEvent: 'Gallery Page Exited',
+    scrollDepthEvent: 'Gallery Scroll Depth Reached',
     scopeKey: activeTab,
-    extraProperties: { archiving_type: activeTab },
+    extraProperties: { gallery_tab: activeTab },
   });
 
   const UploadModal = UPLOAD_MODAL_BY_TAB[activeTab];
@@ -290,7 +290,7 @@ const GalleryListSection = () => {
         />
       );
     }
-    if (activeTab === 'gallery' && historyDetail) {
+    if (activeTab === 'history' && historyDetail) {
       return (
         <HistoryDetailModal
           title={historyDetail.title}
@@ -349,7 +349,7 @@ const GalleryListSection = () => {
         />
       );
     }
-    if (activeTab === 'gallery' && historyDetail) {
+    if (activeTab === 'history' && historyDetail) {
       return (
         <HistoryEditModal
           id={historyDetail.id}
@@ -492,7 +492,7 @@ const GalleryListSection = () => {
               ))}
             </CardGrid>
           ))}
-        {activeTab === 'gallery' &&
+        {activeTab === 'history' &&
           (isHistoriesLoading ? (
             <LoadingArea minHeight={300} />
           ) : isHistoriesError ? (
@@ -507,7 +507,7 @@ const GalleryListSection = () => {
                   thumbnailRatio={16 / 9}
                   thumbnailSrc={item.thumbnailUrl}
                   title={item.title}
-                  onClick={() => handleCardClick('gallery', item.id, item.title, index)}
+                  onClick={() => handleCardClick('history', item.id, item.title, index)}
                   onThumbnailLoad={handleThumbnailLoad}
                   thumbnailPriority={index < INITIAL_VISIBLE_CARD_COUNT}
                   bottomContent={
