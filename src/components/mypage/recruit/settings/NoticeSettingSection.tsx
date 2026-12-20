@@ -54,7 +54,7 @@ const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetti
       fields: schedule.fields.map((field) => {
         const dateKey = DATE_KEYS[schedule.key]?.[field.key];
         const value = dateKey && notice?.[dateKey];
-        return value ? { ...field, date: value.slice(0, 10), time: value.slice(11, 19) } : field;
+        return value ? { ...field, date: value.slice(0, 10), time: value.slice(11, 16) } : field;
       }),
     };
   }),
@@ -62,8 +62,6 @@ const toNoticeSetting = (notice: RoundNoticeResponse | null): RecruitNoticeSetti
     ? notice.faqs.map(({ id, question, answer }) => ({ id: String(id), question, answer }))
     : EMPTY_NOTICE_SETTING.faqs,
 });
-
-const toTimeWithSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time);
 
 const toNoticeRequest = (values: RecruitNoticeSetting): RoundNoticeRequest => {
   const dates: Partial<Record<RoundNoticeDateKey, string>> = {};
@@ -73,7 +71,7 @@ const toNoticeRequest = (values: RecruitNoticeSetting): RoundNoticeRequest => {
     if (visibilityKey) visibility[visibilityKey] = schedule.isVisible;
     schedule.fields.forEach((field) => {
       const dateKey = DATE_KEYS[schedule.key]?.[field.key];
-      if (dateKey && field.date && field.time) dates[dateKey] = `${field.date}T${toTimeWithSeconds(field.time)}`;
+      if (dateKey && field.date && field.time) dates[dateKey] = `${field.date}T${field.time}:00`;
     });
   });
   // 서류 접수는 항상 노출·필수라 저장 전 검증에서 비어 있지 않음이 보장된다
@@ -228,9 +226,8 @@ const NoticeSettingForm = ({ notice, onSaved, onSaveFailed, onDirtyChange }: Not
                       />
                       <DateTimeInput
                         type="time"
-                        step={1}
                         aria-label={`${schedule.title} ${field.label} 시간`}
-                        placeholder="00:00:00"
+                        placeholder="00:00"
                         value={field.time}
                         readOnly={!isEditing}
                         status={isPast || isBeforeStart || isTimeMissing ? 'negative' : 'normal'}
