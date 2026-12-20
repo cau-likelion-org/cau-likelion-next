@@ -63,7 +63,7 @@ export interface AmplitudeEventProperties {
     attempt_session_id: string;
   };
   'Archiving Card Clicked': {
-    archiving_type: 'session' | 'project' | 'gallery';
+    archiving_type: 'session' | 'project' | 'history';
     item_id: number;
     item_title: string;
     card_position: number;
@@ -78,13 +78,13 @@ export interface AmplitudeEventProperties {
   'Archiving Scroll Depth Reached': {
     depth_percent: number;
     page_path: string;
-    archiving_type: 'session' | 'project' | 'gallery';
+    archiving_type: 'session' | 'project' | 'history';
   };
   'Archiving Page Exited': {
     page_path: string;
     time_on_page_ms: number;
     max_scroll_depth: number;
-    archiving_type: 'session' | 'project' | 'gallery';
+    archiving_type: 'session' | 'project' | 'history';
   };
   'About Scroll Depth Reached': {
     depth_percent: number;
