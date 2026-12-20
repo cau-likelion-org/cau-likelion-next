@@ -251,9 +251,9 @@ const GalleryListSection = () => {
     });
   };
 
-  const handleCardClick = (archivingType: GalleryTabKey, id: number, title: string, position: number) => {
-    trackEvent('Archiving Card Clicked', {
-      archiving_type: archivingType,
+  const handleCardClick = (tab: GalleryTabKey, id: number, title: string, position: number) => {
+    trackEvent('Gallery Card Clicked', {
+      gallery_tab: tab,
       item_id: id,
       item_title: title,
       card_position: position,
@@ -265,10 +265,10 @@ const GalleryListSection = () => {
   // 탭(세션/프로젝트/추억)별로 체류시간·스크롤 깊이를 따로 재기 위해 activeTab이 바뀔 때마다 다시 잰다
   usePageEngagementTracking({
     pagePath: router.asPath,
-    exitEvent: 'Archiving Page Exited',
-    scrollDepthEvent: 'Archiving Scroll Depth Reached',
+    exitEvent: 'Gallery Page Exited',
+    scrollDepthEvent: 'Gallery Scroll Depth Reached',
     scopeKey: activeTab,
-    extraProperties: { archiving_type: activeTab },
+    extraProperties: { gallery_tab: activeTab },
   });
 
   const UploadModal = UPLOAD_MODAL_BY_TAB[activeTab];
