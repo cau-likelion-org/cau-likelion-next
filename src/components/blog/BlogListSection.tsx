@@ -11,7 +11,7 @@ import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcSearch } from '@assets/svg';
 import { getBlogs, BlogCategory } from 'src/apis/blog';
 import usePagedItems from 'src/hooks/usePagedItems';
-import { toGenerationOptions } from '@utils/index';
+import { toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { toDateString } from '@utils/date';
 import { Label } from '@utils/constant/color';
 import { track } from 'src/lib/amplitude';
@@ -74,7 +74,7 @@ const BlogListSection = () => {
   const posts = useMemo(
     () =>
       (blogs ?? []).filter((blog) => {
-        const matchesGeneration = generation === ALL_OPTION || `${blog.generationNumber}기` === generation;
+        const matchesGeneration = generation === ALL_OPTION || toGenerationLabel(blog.generationNumber) === generation;
         const matchesCategory = category === ALL_OPTION || CATEGORY_LABEL[blog.category] === category;
         const trimmedKeyword = debouncedKeyword.trim().toLowerCase();
         const matchesKeyword =
