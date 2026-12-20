@@ -62,8 +62,14 @@ export interface AmplitudeEventProperties {
     trigger_type: 'button_click' | 'enter_key';
     attempt_session_id: string;
   };
-  'Archiving Card Clicked': {
-    archiving_type: 'session' | 'project' | 'gallery';
+  'Gallery Card Clicked': {
+    gallery_tab: 'session' | 'project' | 'history';
+    item_id: number;
+    item_title: string;
+    card_position: number;
+    referrer_path: string;
+  };
+  'Project Card Clicked': {
     item_id: number;
     item_title: string;
     card_position: number;
@@ -75,16 +81,16 @@ export interface AmplitudeEventProperties {
     image_count: number;
     device_type: string;
   };
-  'Archiving Scroll Depth Reached': {
+  'Gallery Scroll Depth Reached': {
     depth_percent: number;
     page_path: string;
-    archiving_type: 'session' | 'project' | 'gallery';
+    gallery_tab: 'session' | 'project' | 'history';
   };
-  'Archiving Page Exited': {
+  'Gallery Page Exited': {
     page_path: string;
     time_on_page_ms: number;
     max_scroll_depth: number;
-    archiving_type: 'session' | 'project' | 'gallery';
+    gallery_tab: 'session' | 'project' | 'history';
   };
   'About Scroll Depth Reached': {
     depth_percent: number;

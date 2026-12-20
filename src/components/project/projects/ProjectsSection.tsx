@@ -122,8 +122,7 @@ const ProjectsSection = ({ staticData }: { staticData: ArchivingArrayType<IProje
   };
 
   const handleCardClick = (project: FlatProject, position: number) => {
-    track('Archiving Card Clicked', {
-      archiving_type: 'project',
+    track('Project Card Clicked', {
       item_id: project.id,
       item_title: project.title,
       card_position: position,

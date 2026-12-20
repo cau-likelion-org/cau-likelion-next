@@ -28,12 +28,12 @@ const MAX_IMAGE_COUNT = 10;
 const TITLE_PLACEHOLDER: Record<PostType, string> = {
   session: '세션명을 입력해주세요.',
   project: '게시물 제목을 입력해주세요.',
-  gallery: '게시물 제목을 입력해주세요.',
+  history: '게시물 제목을 입력해주세요.',
 };
 const CONTENT_PLACEHOLDER: Record<PostType, string> = {
   session: '세션 내용을 입력해주세요.',
   project: '사진에 대한 설명을 입력해주세요.',
-  gallery: '사진에 대한 설명을 입력해주세요.',
+  history: '사진에 대한 설명을 입력해주세요.',
 };
 // 두 자리 기수를 입력하는 도중(예: "1" → "13") 검증이 앞서 트리거되지 않도록 입력이 멈춘 뒤에만 검증
 const GENERATION_VALIDATION_DELAY = 1500;
@@ -45,16 +45,16 @@ const GENERATION_NOT_FOUND_MESSAGE = '활동 이력이 없는 기수입니다. �
 const POST_TYPE_LABEL: Record<PostType, string> = {
   session: '세션',
   project: '프로젝트',
-  gallery: '추억',
+  history: '추억',
 };
 
 const POST_TYPE_TO_UPLOAD_DOMAIN: Record<PostType, UploadDomain> = {
   session: 'SESSION',
   project: 'PROJECT',
-  gallery: 'HISTORY',
+  history: 'HISTORY',
 };
 
-export type PostType = 'session' | 'project' | 'gallery';
+export type PostType = 'session' | 'project' | 'history';
 
 export interface PostUploadModalInitialValues {
   title?: string;
@@ -558,8 +558,8 @@ const PostUploadModal = ({
                   <RadioItem>
                     <Radio
                       label="추억"
-                      checked={postType === 'gallery'}
-                      disabled={postType !== 'gallery'}
+                      checked={postType === 'history'}
+                      disabled={postType !== 'history'}
                       onChange={() => {}}
                     />
                   </RadioItem>
