@@ -9,7 +9,7 @@ import { IcAdd, IcCircleClose, IcLink, IcSearch } from '@assets/svg';
 import useListEditor from 'src/hooks/useListEditor';
 import { BlogCategory } from 'src/apis/blog';
 import { NUMERIC_ONLY_REGEX } from '@utils/constant';
-import { invertRecord } from '@utils/index';
+import { invertRecord, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { isUnfilled } from '@utils/validation';
 import { BackgroundWhite, Label, Line } from '@utils/constant/color';
 import { createId } from '@utils/listSync';
@@ -52,16 +52,16 @@ const BlogSection = ({
   const [generationFilter, setGenerationFilter] = useState(ALL_OPTION);
   const [writerQuery, setWriterQuery] = useState('');
 
-  const generationOptions = useMemo(() => {
-    const generations = Array.from(new Set(items.map((item) => item.generation).filter((generation) => generation)));
-    generations.sort((a, b) => Number(b) - Number(a));
-    return [ALL_OPTION, ...generations];
-  }, [items]);
+  const generationOptions = useMemo(
+    () => [ALL_OPTION, ...toGenerationOptions(items.map((item) => item.generation))],
+    [items],
+  );
 
   const visibleItems = disabled
     ? items
     : items.filter((item) => {
-        const matchesGeneration = generationFilter === ALL_OPTION || item.generation === generationFilter;
+        const matchesGeneration =
+          generationFilter === ALL_OPTION || toGenerationLabel(Number(item.generation)) === generationFilter;
         const matchesWriter = item.writer.toLowerCase().includes(writerQuery.trim().toLowerCase());
         return matchesGeneration && matchesWriter;
       });

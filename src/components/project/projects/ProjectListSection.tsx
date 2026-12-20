@@ -19,6 +19,7 @@ import {
   ProjectsByGeneration,
   getProjects,
 } from 'src/apis/project';
+import { toGenerationOptions } from '@utils/index';
 import { sortGenerationsDesc } from '@utils/project';
 import { isAdminRole } from '@utils/role';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
@@ -76,7 +77,7 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
   );
 
   const generationOptions = useMemo(
-    () => [ALL_OPTION, ...sortedGroups.map(([generation]) => `${generation}기`)],
+    () => [ALL_OPTION, ...toGenerationOptions(sortedGroups.map(([generation]) => generation))],
     [sortedGroups],
   );
 

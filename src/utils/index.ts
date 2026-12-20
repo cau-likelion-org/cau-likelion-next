@@ -51,3 +51,12 @@ const getPartOrder = (name: string) => {
 };
 
 export const comparePartNames = (a: string, b: string) => getPartOrder(a) - getPartOrder(b);
+
+export const toGenerationLabel = (generation: number | string) => `${generation}기`;
+
+// 기수 필터 선택지: 중복과 빈 값을 빼고 최신 기수부터 '14기' 형식으로 ('전체'는 쓰는 쪽에서 붙인다)
+export const toGenerationOptions = (generations: (number | string)[]) =>
+  [...new Set(generations.map(Number))]
+    .filter((generation) => generation > 0)
+    .sort((a, b) => b - a)
+    .map(toGenerationLabel);

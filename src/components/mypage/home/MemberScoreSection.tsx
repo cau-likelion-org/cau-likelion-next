@@ -10,7 +10,7 @@ import { UserProfile } from '@@types/request';
 import { MemberScore, getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
-import { comparePartNames } from '@utils/index';
+import { comparePartNames, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -42,14 +42,14 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
     () => Array.from(new Set(scores.map((score) => score.generationNumber))).sort((a, b) => b - a),
     [scores],
   );
-  const generationOptions = useMemo(() => [ALL_OPTION, ...generationNumbers.map(String)], [generationNumbers]);
+  const generationOptions = useMemo(() => [ALL_OPTION, ...toGenerationOptions(generationNumbers)], [generationNumbers]);
   const [selectedGeneration, setSelectedGeneration] = useState('');
-  const latestGeneration = generationNumbers[0] != null ? String(generationNumbers[0]) : ALL_OPTION;
+  const latestGeneration = generationNumbers[0] != null ? toGenerationLabel(generationNumbers[0]) : ALL_OPTION;
   // 운영진은 현재 기수 고정
   const currentGeneration = isFixedScope ? latestGeneration : selectedGeneration || latestGeneration;
 
   const matchesGeneration = (generationNumber: number) =>
-    currentGeneration === ALL_OPTION || String(generationNumber) === currentGeneration;
+    currentGeneration === ALL_OPTION || toGenerationLabel(generationNumber) === currentGeneration;
 
   const partOptions = useMemo(() => {
     const parts = scores

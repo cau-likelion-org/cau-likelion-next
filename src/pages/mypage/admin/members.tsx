@@ -29,6 +29,7 @@ import {
 import useToast from 'src/hooks/useToast';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
+import { toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { canManageMemberRoles } from '@utils/role';
 import { ROLE_LABEL, TRACK_OPTIONS } from '@utils/constant';
 import { Label } from '@utils/constant/color';
@@ -151,9 +152,7 @@ const MyPageAdminMembers = () => {
     }
   };
 
-  const generationOptions = [...new Set((generations ?? []).map((generation) => generation.number))]
-    .sort((a, b) => b - a)
-    .map(String);
+  const generationOptions = toGenerationOptions((generations ?? []).map((generation) => generation.number));
   const partOptions = TRACK_OPTIONS;
   const roleOptions = (['BABY_LION', 'ADULT_LION', 'STAFF', 'PRESIDENT', 'ADMIN'] as const).map(
     (role) => ROLE_LABEL[role],
@@ -161,7 +160,11 @@ const MyPageAdminMembers = () => {
 
   const filteredMembers = (members ?? []).filter((member) => {
     if (nameQuery && !member.name.includes(nameQuery)) return false;
-    if (generationValue !== ALL_FILTER && String(member.generationNumber) !== generationValue) return false;
+    if (
+      generationValue !== ALL_FILTER &&
+      (member.generationNumber === null || toGenerationLabel(member.generationNumber) !== generationValue)
+    )
+      return false;
     if (partValue !== ALL_FILTER && member.partName !== partValue) return false;
     if (roleValue !== ALL_FILTER && ROLE_LABEL[member.role] !== roleValue) return false;
     return true;

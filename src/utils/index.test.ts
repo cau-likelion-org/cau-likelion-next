@@ -9,6 +9,7 @@ import {
   getServerErrorCode,
   getServerMessage,
   invertRecord,
+  toGenerationOptions,
 } from './index';
 
 const axiosErrorWith = (data: unknown) =>
@@ -104,6 +105,16 @@ describe('comparePartNames', () => {
       'AI',
       '기타',
     ]);
+  });
+});
+
+describe('toGenerationOptions', () => {
+  it('중복을 빼고 최신 기수부터 14기 형식으로 만든다', () => {
+    expect(toGenerationOptions([13, 14, 13, 12])).toEqual(['14기', '13기', '12기']);
+  });
+
+  it('문자열 기수도 받고 빈 값은 뺀다', () => {
+    expect(toGenerationOptions(['12', '', '14'])).toEqual(['14기', '12기']);
   });
 });
 

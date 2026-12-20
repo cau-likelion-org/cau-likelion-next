@@ -18,6 +18,7 @@ import PageHeader from '@common/pageHeader/PageHeader';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
 import useToast from 'src/hooks/useToast';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
+import { toGenerationOptions } from '@utils/index';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -175,8 +176,7 @@ const GalleryListSection = () => {
   const generationOptions = useMemo(() => {
     const source: { generationNumber: number }[] =
       activeTab === 'session' ? (sessions ?? []) : activeTab === 'project' ? (projects ?? []) : (histories ?? []);
-    const numbers = Array.from(new Set(source.map((item) => item.generationNumber))).sort((a, b) => b - a);
-    return [ALL_OPTION, ...numbers.map((n) => `${n}기`)];
+    return [ALL_OPTION, ...toGenerationOptions(source.map((item) => item.generationNumber))];
   }, [activeTab, sessions, projects, histories]);
 
   const partOptions = useMemo(() => {

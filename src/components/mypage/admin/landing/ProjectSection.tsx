@@ -7,6 +7,7 @@ import Checkbox from '@common/checkbox/Checkbox';
 import ContentBadge from '@common/badge/ContentBadge';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import ListboxSelect from '@common/select/ListboxSelect';
+import { toGenerationOptions } from '@utils/index';
 import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -44,11 +45,10 @@ const ProjectSection = ({
   const [generationFilter, setGenerationFilter] = useState(ALL_OPTION);
   const [categoryFilter, setCategoryFilter] = useState(ALL_OPTION);
 
-  const generationOptions = useMemo(() => {
-    const generations = Array.from(new Set(projects.map((project) => project.generation)));
-    generations.sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
-    return [ALL_OPTION, ...generations];
-  }, [projects]);
+  const generationOptions = useMemo(
+    () => [ALL_OPTION, ...toGenerationOptions(projects.map((project) => parseInt(project.generation, 10)))],
+    [projects],
+  );
 
   const filteredProjects = useMemo(
     () =>
