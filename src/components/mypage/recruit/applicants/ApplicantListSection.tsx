@@ -17,6 +17,7 @@ import { ToastWrapper } from '@common/toast/toastLayout';
 import {
   APPLICANTS_QUERY_KEY,
   ApplicantResultFilter,
+  ApplicantSummaryResponse,
   ApplicantSubmitStatus,
   ROUNDS_QUERY_KEY,
   ROUND_PARTS_QUERY_KEY,
@@ -65,6 +66,12 @@ const EMAIL_COLUMN = COLUMNS.findIndex(({ title }) => title === '이메일');
 const findKey = <Key extends string>(labels: Record<Key, string>, label: string) =>
   (Object.keys(labels) as Key[]).find((key) => labels[key] === label);
 
+const byLatestSubmission = (a: ApplicantSummaryResponse, b: ApplicantSummaryResponse) => {
+  if (a.submittedAt && b.submittedAt) return b.submittedAt.localeCompare(a.submittedAt);
+  if (a.submittedAt || b.submittedAt) return a.submittedAt ? -1 : 1;
+  return b.applicantId - a.applicantId;
+};
+
 const toRoundLabel = (name: string) => `${name} 모집`;
 
 const ApplicantListSection = () => {
@@ -111,7 +118,7 @@ const ApplicantListSection = () => {
     currentPage,
     totalPage,
     setPage,
-  } = useApplicantFilter(applicants, {
+  } = useApplicantFilter([...applicants].sort(byLatestSubmission), {
     pageSize: PAGE_SIZE,
     getStatusLabel: (applicant) => SUBMIT_STATUS_LABEL[applicant.submitStatus],
     getStudentNumber: (applicant) => applicant.studentNumber,
