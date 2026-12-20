@@ -19,6 +19,7 @@ import {
   ProjectsByGeneration,
   getProjects,
 } from 'src/apis/project';
+import { toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { sortGenerationsDesc } from '@utils/project';
 import { isAdminRole } from '@utils/role';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
@@ -76,12 +77,13 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
   );
 
   const generationOptions = useMemo(
-    () => [ALL_OPTION, ...sortedGroups.map(([generation]) => `${generation}기`)],
+    () => [ALL_OPTION, ...toGenerationOptions(sortedGroups.map(([generation]) => generation))],
     [sortedGroups],
   );
 
   const filteredProjects = flatProjects.filter((project) => {
-    const matchGeneration = selectedGeneration === ALL_OPTION || `${project.generation}기` === selectedGeneration;
+    const matchGeneration =
+      selectedGeneration === ALL_OPTION || toGenerationLabel(project.generation) === selectedGeneration;
     const matchCategory = selectedCategory === ALL_OPTION || project.category === selectedCategory;
     return matchGeneration && matchCategory;
   });

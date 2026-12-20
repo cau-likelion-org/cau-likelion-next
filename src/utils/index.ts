@@ -41,3 +41,22 @@ export const getFileNameFromUrl = (url: string) => {
 // 갤러리 게시물 파트 선택지에만 있는 "공통"은 관리자 화면의 파트 목록·드롭다운에서는 제외한다
 export const excludeCommonPart = <T extends { name: string }>(parts: T[]) =>
   parts.filter((part) => part.name !== COMMON_PART_NAME);
+
+// 백엔드 기수 API(GenerationService)와 같은 규칙: 이름에 든 단어로 순서를 정하고, 없는 파트는 맨 뒤에 둔다
+const PART_ORDER_KEYWORDS = ['공통', '기획', '디자인', '프론트', '백엔드'];
+
+const getPartOrder = (name: string) => {
+  const index = PART_ORDER_KEYWORDS.findIndex((keyword) => name.includes(keyword));
+  return index === -1 ? PART_ORDER_KEYWORDS.length : index;
+};
+
+export const comparePartNames = (a: string, b: string) => getPartOrder(a) - getPartOrder(b);
+
+export const toGenerationLabel = (generation: number | string) => `${generation}기`;
+
+// 기수 필터 선택지: 중복과 빈 값을 빼고 최신 기수부터 '14기' 형식으로 ('전체'는 쓰는 쪽에서 붙인다)
+export const toGenerationOptions = (generations: (number | string)[]) =>
+  [...new Set(generations.map(Number))]
+    .filter((generation) => generation > 0)
+    .sort((a, b) => b - a)
+    .map(toGenerationLabel);

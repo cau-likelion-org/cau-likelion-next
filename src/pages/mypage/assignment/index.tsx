@@ -29,8 +29,8 @@ import {
 import useTokenStore from 'src/store/useTokenStore';
 import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
-import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
-import { excludeCommonPart } from '@utils/index';
+import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
+import { comparePartNames, excludeCommonPart } from '@utils/index';
 import { isAdminRole, isFullAdminRole } from '@utils/role';
 import { IcPlus } from '@assets/svg';
 import { Fill, Label, Line } from '@utils/constant/color';
@@ -94,7 +94,7 @@ const MyPageAssignment = () => {
   // 파트 순서는 응답 순서가 아니라 기획디자인 → 프론트엔드 → 백엔드 고정
   const parts = excludeCommonPart(activeGeneration?.parts ?? [])
     .filter((part) => part.name !== '기타')
-    .sort((a, b) => TRACK_OPTIONS.indexOf(a.name) - TRACK_OPTIONS.indexOf(b.name));
+    .sort((a, b) => comparePartNames(a.name, b.name));
 
   const partOptions = parts.map((part) => part.name);
   const [selectedPartName, setSelectedPartName] = useState('');

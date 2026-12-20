@@ -21,6 +21,7 @@ import {
   getInterviewTimes,
   uploadApplicantFile,
 } from 'src/apis/recruitment';
+import { comparePartNames } from '@utils/index';
 import { ApplyBasicDraft } from '@utils/applyDraft';
 import { toInterviewSchedule } from '@utils/interviewTimes';
 import { formatPhoneNumber, isUnfilled } from '@utils/validation';
@@ -389,7 +390,7 @@ const BasicInfoStep = (props: BasicInfoStepProps) => {
         grades: toLabels(grades),
         enrollments: toLabels(enrollments),
         sources: toLabels(sources),
-        parts: parts.map(({ part }) => part),
+        parts: parts.map(({ part }) => part).sort(comparePartNames),
       }}
       interviewSchedule={interviewQuery.data.schedule}
       interviewSlotIds={interviewQuery.data.slotIds}

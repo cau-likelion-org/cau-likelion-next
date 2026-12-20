@@ -29,8 +29,9 @@ import {
 import useToast from 'src/hooks/useToast';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
+import { comparePartNames, excludeCommonPart, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { canManageMemberRoles } from '@utils/role';
-import { ROLE_LABEL, TRACK_OPTIONS } from '@utils/constant';
+import { ROLE_LABEL } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -151,17 +152,25 @@ const MyPageAdminMembers = () => {
     }
   };
 
-  const generationOptions = [...new Set((generations ?? []).map((generation) => generation.number))]
-    .sort((a, b) => b - a)
-    .map(String);
-  const partOptions = TRACK_OPTIONS;
+  const generationOptions = toGenerationOptions((generations ?? []).map((generation) => generation.number));
+  const partOptions = [
+    ...new Set(
+      excludeCommonPart((generations ?? []).flatMap((generation) => generation.parts))
+        .map((part) => part.name)
+        .filter((name) => name !== '기타'),
+    ),
+  ].sort(comparePartNames);
   const roleOptions = (['BABY_LION', 'ADULT_LION', 'STAFF', 'PRESIDENT', 'ADMIN'] as const).map(
     (role) => ROLE_LABEL[role],
   );
 
   const filteredMembers = (members ?? []).filter((member) => {
     if (nameQuery && !member.name.includes(nameQuery)) return false;
-    if (generationValue !== ALL_FILTER && String(member.generationNumber) !== generationValue) return false;
+    if (
+      generationValue !== ALL_FILTER &&
+      (member.generationNumber === null || toGenerationLabel(member.generationNumber) !== generationValue)
+    )
+      return false;
     if (partValue !== ALL_FILTER && member.partName !== partValue) return false;
     if (roleValue !== ALL_FILTER && ROLE_LABEL[member.role] !== roleValue) return false;
     return true;

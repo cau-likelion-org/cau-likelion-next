@@ -10,11 +10,15 @@ import { UserProfile } from '@@types/request';
 import { MemberScore, getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
+import { comparePartNames, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
 const ALL_OPTION = '전체';
+
+const byPartThenName = (a: MemberScore, b: MemberScore) =>
+  comparePartNames(a.partName, b.partName) || a.name.localeCompare(b.name, 'ko');
 
 /**
  * 아기사자 출결/과제 현황 (운영진·회장·관리자 공용)
@@ -38,31 +42,33 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
     () => Array.from(new Set(scores.map((score) => score.generationNumber))).sort((a, b) => b - a),
     [scores],
   );
-  const generationOptions = useMemo(() => [ALL_OPTION, ...generationNumbers.map(String)], [generationNumbers]);
+  const generationOptions = useMemo(() => [ALL_OPTION, ...toGenerationOptions(generationNumbers)], [generationNumbers]);
   const [selectedGeneration, setSelectedGeneration] = useState('');
-  const latestGeneration = generationNumbers[0] != null ? String(generationNumbers[0]) : ALL_OPTION;
+  const latestGeneration = generationNumbers[0] != null ? toGenerationLabel(generationNumbers[0]) : ALL_OPTION;
   // 운영진은 현재 기수 고정
   const currentGeneration = isFixedScope ? latestGeneration : selectedGeneration || latestGeneration;
 
   const matchesGeneration = (generationNumber: number) =>
-    currentGeneration === ALL_OPTION || String(generationNumber) === currentGeneration;
+    currentGeneration === ALL_OPTION || toGenerationLabel(generationNumber) === currentGeneration;
 
   const partOptions = useMemo(() => {
     const parts = scores
       .filter((score) => matchesGeneration(score.generationNumber))
       .map((score) => score.partName)
       .filter((partName) => partName !== COMMON_PART_NAME);
-    return [ALL_OPTION, ...Array.from(new Set(parts))];
+    return [ALL_OPTION, ...Array.from(new Set(parts)).sort(comparePartNames)];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scores, currentGeneration]);
   const [selectedPart, setSelectedPart] = useState(ALL_OPTION);
   // 운영진은 본인 파트 고정
   const currentPart = isFixedScope ? userProfile.partName : selectedPart;
 
-  const rows = scores.filter(
-    (score) =>
-      matchesGeneration(score.generationNumber) && (currentPart === ALL_OPTION || score.partName === currentPart),
-  );
+  const rows = scores
+    .filter(
+      (score) =>
+        matchesGeneration(score.generationNumber) && (currentPart === ALL_OPTION || score.partName === currentPart),
+    )
+    .sort(byPartThenName);
 
   return (
     <Section>

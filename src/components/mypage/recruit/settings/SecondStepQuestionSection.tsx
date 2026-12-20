@@ -19,7 +19,7 @@ import { ROUND_PARTS_QUERY_KEY, getRoundParts, saveQuestions } from 'src/apis/re
 import useEditMode from 'src/hooks/useEditMode';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useTokenStore from 'src/store/useTokenStore';
-import { excludeCommonPart } from '@utils/index';
+import { comparePartNames, excludeCommonPart } from '@utils/index';
 import { parseKstDateTime } from '@utils/date';
 import { RecruitQuestion, toQuestionSaveRequest, toRecruitQuestions } from '@utils/recruitQuestion';
 import { Black, Orange } from '@utils/constant/color';
@@ -240,7 +240,7 @@ const SecondStepQuestionSection = ({ onPartsMissing, ...props }: SecondStepQuest
     (roundPartsQuery.data?.parts ?? []).flatMap(({ partName, roundPartId }) =>
       roundPartId === null ? [] : [{ name: partName, roundPartId }],
     ),
-  );
+  ).sort((a, b) => comparePartNames(a.name, b.name));
   const roundPartIds = parts.map(({ roundPartId }) => roundPartId);
   // useQueries를 쓰면 공유 청크의 react-query 모듈이 나뉘어 모든 페이지 번들이 커져서, 한 쿼리로 묶어 받는다
   const questionsQuery = useQuery({

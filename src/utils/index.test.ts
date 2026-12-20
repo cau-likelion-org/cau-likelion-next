@@ -2,12 +2,14 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
 import {
+  comparePartNames,
   excludeCommonPart,
   formatFileSize,
   getFileNameFromUrl,
   getServerErrorCode,
   getServerMessage,
   invertRecord,
+  toGenerationOptions,
 } from './index';
 
 const axiosErrorWith = (data: unknown) =>
@@ -75,6 +77,44 @@ describe('excludeCommonPart', () => {
   it('"공통" 파트만 제외한다', () => {
     const parts = [{ name: '기획' }, { name: '공통' }, { name: '프론트엔드' }];
     expect(excludeCommonPart(parts)).toEqual([{ name: '기획' }, { name: '프론트엔드' }]);
+  });
+});
+
+describe('comparePartNames', () => {
+  it('공통 → 기획 → 디자인 → 프론트 → 백엔드 순서로 정렬한다', () => {
+    expect(['백엔드', '프론트엔드', '공통', '기획디자인'].sort(comparePartNames)).toEqual([
+      '공통',
+      '기획디자인',
+      '프론트엔드',
+      '백엔드',
+    ]);
+  });
+
+  it('이름에 단어가 들어 있으면 표기가 달라도 같은 순서로 본다', () => {
+    expect(['백엔드 개발', '기획·디자인', '프론트'].sort(comparePartNames)).toEqual([
+      '기획·디자인',
+      '프론트',
+      '백엔드 개발',
+    ]);
+  });
+
+  it('규칙에 없는 파트는 맨 뒤에 두고 서로의 순서는 유지한다', () => {
+    expect(['AI', '백엔드', '기타', '기획디자인'].sort(comparePartNames)).toEqual([
+      '기획디자인',
+      '백엔드',
+      'AI',
+      '기타',
+    ]);
+  });
+});
+
+describe('toGenerationOptions', () => {
+  it('중복을 빼고 최신 기수부터 14기 형식으로 만든다', () => {
+    expect(toGenerationOptions([13, 14, 13, 12])).toEqual(['14기', '13기', '12기']);
+  });
+
+  it('문자열 기수도 받고 빈 값은 뺀다', () => {
+    expect(toGenerationOptions(['12', '', '14'])).toEqual(['14기', '12기']);
   });
 });
 

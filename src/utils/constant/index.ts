@@ -11,22 +11,6 @@ export const ROLE_LABEL: Record<'BABY_LION' | 'ADULT_LION' | 'STAFF' | 'PRESIDEN
   ADMIN: '관리자',
 };
 
-export enum TRACK {
-  PM_DESIGN,
-  FRONTEND,
-  BACKEND,
-  ETC,
-}
-
-export const TRACK_NAME: { [key: number]: string } = {
-  [TRACK.PM_DESIGN]: '기획디자인',
-  [TRACK.FRONTEND]: '프론트엔드',
-  [TRACK.BACKEND]: '백엔드',
-  [TRACK.ETC]: '기타',
-};
-
-export const TRACK_OPTIONS = [TRACK_NAME[TRACK.PM_DESIGN], TRACK_NAME[TRACK.FRONTEND], TRACK_NAME[TRACK.BACKEND]];
-
 // 백엔드가 기수 파트 목록에 포함해 내려주는 "전체 파트 공통" 값. 갤러리 게시물은 이걸 그대로 선택지로
 // 쓰지만, 회원가입/회원관리 등 개인이 속한 파트를 다루는 화면에서는 excludeCommonPart로 걸러낸다.
 export const COMMON_PART_NAME = '공통';

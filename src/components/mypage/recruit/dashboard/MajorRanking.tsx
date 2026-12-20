@@ -6,6 +6,7 @@ import TextSelect from '@common/select/TextSelect';
 import TextButton from '@common/textButton/TextButton';
 import { DepartmentRate } from 'src/apis/recruitmentAdmin';
 import { IcChevronRight } from '@assets/svg';
+import { comparePartNames } from '@utils/index';
 import { BackgroundWhite, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
@@ -56,7 +57,7 @@ const MajorRanking = ({ majors, majorsByPart }: MajorRankingProps) => {
               <ModalTitle>지원자 분포 학과 순위</ModalTitle>
               <TextSelect
                 ariaLabel="파트"
-                options={[ALL_PARTS, ...Object.keys(majorsByPart)]}
+                options={[ALL_PARTS, ...Object.keys(majorsByPart).sort(comparePartNames)]}
                 value={part}
                 onChange={setPart}
               />
