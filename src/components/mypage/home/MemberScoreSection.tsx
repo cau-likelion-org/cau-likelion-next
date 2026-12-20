@@ -9,12 +9,20 @@ import EmptyState from '@common/emptyState/EmptyState';
 import { UserProfile } from '@@types/request';
 import { MemberScore, getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
-import { COMMON_PART_NAME } from '@utils/constant';
+import { COMMON_PART_NAME, TRACK_OPTIONS } from '@utils/constant';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
 const ALL_OPTION = '전체';
+
+const partRank = (partName: string) => {
+  const index = TRACK_OPTIONS.indexOf(partName);
+  return index === -1 ? TRACK_OPTIONS.length : index;
+};
+
+const byPartThenName = (a: MemberScore, b: MemberScore) =>
+  partRank(a.partName) - partRank(b.partName) || a.name.localeCompare(b.name, 'ko');
 
 /**
  * 아기사자 출결/과제 현황 (운영진·회장·관리자 공용)
@@ -59,10 +67,12 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
   // 운영진은 본인 파트 고정
   const currentPart = isFixedScope ? userProfile.partName : selectedPart;
 
-  const rows = scores.filter(
-    (score) =>
-      matchesGeneration(score.generationNumber) && (currentPart === ALL_OPTION || score.partName === currentPart),
-  );
+  const rows = scores
+    .filter(
+      (score) =>
+        matchesGeneration(score.generationNumber) && (currentPart === ALL_OPTION || score.partName === currentPart),
+    )
+    .sort(byPartThenName);
 
   return (
     <Section>
