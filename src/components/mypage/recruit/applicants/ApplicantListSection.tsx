@@ -29,6 +29,7 @@ import {
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
+import { comparePartNames } from '@utils/index';
 import { downloadBlob } from '@utils/csv';
 import { toKstDateString } from '@utils/date';
 import { formatPhoneNumber } from '@utils/validation';
@@ -100,9 +101,11 @@ const ApplicantListSection = () => {
   });
   const applicants = applicantsQuery.data ?? [];
   // 지난 회차는 파트 구성이 다를 수 있어 지원자에게서 파트를 모은다
-  const partNames = pastRoundId
-    ? [...new Set(applicants.flatMap((applicant) => (applicant.part ? [applicant.part] : [])))]
-    : (roundPartsQuery.data?.parts.map((part) => part.partName) ?? []);
+  const partNames = (
+    pastRoundId
+      ? [...new Set(applicants.flatMap((applicant) => (applicant.part ? [applicant.part] : [])))]
+      : (roundPartsQuery.data?.parts.map((part) => part.partName) ?? [])
+  ).sort(comparePartNames);
 
   const {
     statusFilter,

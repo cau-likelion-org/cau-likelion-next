@@ -9,7 +9,7 @@ import TextField from '@common/textField/TextField';
 import { IcKakaotalk } from '@assets/svg';
 import { getAvailableParts, subscribeRecruitment } from 'src/apis/recruitment';
 import { ToastContent } from 'src/hooks/useToast';
-import { excludeCommonPart } from '@utils/index';
+import { comparePartNames, excludeCommonPart } from '@utils/index';
 import { EMAIL_REGEX, isUnfilled } from '@utils/validation';
 import { Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -36,7 +36,10 @@ const RecruitSubscribeModalContent = ({ onClose, onToast }: RecruitSubscribeModa
   useEffect(() => {
     if (isPartsError) onToast('negative', '파트 정보를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.');
   }, [isPartsError, onToast]);
-  const visibleParts = useMemo(() => excludeCommonPart(availableParts ?? []), [availableParts]);
+  const visibleParts = useMemo(
+    () => excludeCommonPart(availableParts ?? []).sort((a, b) => comparePartNames(a.name, b.name)),
+    [availableParts],
+  );
   const departmentOptions = useMemo(() => visibleParts.map((part) => part.name), [visibleParts]);
   const selectedPart = useMemo(() => visibleParts.find((part) => part.name === department), [visibleParts, department]);
 

@@ -18,7 +18,7 @@ import {
 } from 'src/apis/recruitmentAdmin';
 import useNotifyDirty from 'src/hooks/useNotifyDirty';
 import useTokenStore from 'src/store/useTokenStore';
-import { getServerMessage } from '@utils/index';
+import { comparePartNames, getServerMessage } from '@utils/index';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -307,7 +307,7 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
           title={resultTitle}
           stage={stage}
           applicants={eligible}
-          partNames={[...new Set(eligible.map((applicant) => applicant.part))]}
+          partNames={[...new Set(eligible.map((applicant) => applicant.part))].sort(comparePartNames)}
           interviews={interviews}
           pending={resultPending}
           selectedIds={selectedIds}

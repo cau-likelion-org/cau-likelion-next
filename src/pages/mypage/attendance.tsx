@@ -30,8 +30,8 @@ import {
 import useTokenStore from 'src/store/useTokenStore';
 import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
-import { INACTIVE_MEMBER_NOTICE_KEY, TRACK_OPTIONS } from '@utils/constant';
-import { excludeCommonPart } from '@utils/index';
+import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
+import { comparePartNames, excludeCommonPart } from '@utils/index';
 import { formatDate } from '@utils/date';
 import { isAdminRole, isFullAdminRole } from '@utils/role';
 import { Label } from '@utils/constant/color';
@@ -91,7 +91,7 @@ const MyPageAttendance = () => {
     ...excludeCommonPart(activeGeneration?.parts ?? [])
       .map((part) => part.name)
       .filter((name) => name !== '기타')
-      .sort((a, b) => TRACK_OPTIONS.indexOf(a) - TRACK_OPTIONS.indexOf(b)),
+      .sort(comparePartNames),
   ];
 
   // 회장은 전체 파트를 한 번에 받아 파트명으로 필터링, 운영진은 본인 파트만 조회
