@@ -41,7 +41,7 @@ const HistoryUploadModal = ({ onClose, onSuccess }: HistoryUploadModalProps) => 
     <PostUploadModal
       onClose={onClose}
       onSubmit={handleSubmit}
-      postType="gallery"
+      postType="history"
       dateFieldLabel="기간"
       dateMode="range"
     />
