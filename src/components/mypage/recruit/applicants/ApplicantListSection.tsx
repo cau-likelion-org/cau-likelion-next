@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -59,6 +60,8 @@ const COLUMNS = [
   { title: '면접', width: 80 },
 ];
 
+const EMAIL_COLUMN = COLUMNS.findIndex(({ title }) => title === '이메일');
+
 const findKey = <Key extends string>(labels: Record<Key, string>, label: string) =>
   (Object.keys(labels) as Key[]).find((key) => labels[key] === label);
 
@@ -114,6 +117,19 @@ const ApplicantListSection = () => {
     getStudentNumber: (applicant) => applicant.studentNumber,
     getResultLabels: (applicant) => getResultFilters(applicant).map((filter) => RESULT_FILTER_LABEL[filter]),
   });
+
+  const [emailWidth, setEmailWidth] = useState(COLUMNS[EMAIL_COLUMN].width);
+  const emailSizerRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const element = emailSizerRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() =>
+      setEmailWidth(Math.max(COLUMNS[EMAIL_COLUMN].width, Math.ceil(element.getBoundingClientRect().width))),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const columns = COLUMNS.map((column, index) => (index === EMAIL_COLUMN ? { ...column, width: emailWidth } : column));
 
   const changeRound = (label: string) => {
     const round = roundOptions.find((item) => toRoundLabel(item.name) === label);
@@ -215,7 +231,7 @@ const ApplicantListSection = () => {
               <HorizontalScrollArea>
                 <Table role="table" aria-label="지원자 목록">
                   <HeaderRow role="row">
-                    {COLUMNS.map(({ title, width }) => (
+                    {columns.map(({ title, width }) => (
                       <HeaderCell key={title} role="columnheader" $width={width}>
                         {title}
                       </HeaderCell>
@@ -224,7 +240,7 @@ const ApplicantListSection = () => {
                   <Rows>
                     {pageItems.map((applicant) => (
                       <BodyRow key={applicant.applicantId} role="row">
-                        <NameCell role="cell" $width={COLUMNS[0].width}>
+                        <NameCell role="cell" $width={columns[0].width}>
                           <RowLink
                             href={{
                               pathname: `/mypage/recruit/applicants/${applicant.applicantId}`,
@@ -234,14 +250,14 @@ const ApplicantListSection = () => {
                             {applicant.name}
                           </RowLink>
                         </NameCell>
-                        <Cell value={applicant.studentNumber} width={COLUMNS[1].width} />
-                        <Cell value={applicant.department} width={COLUMNS[2].width} />
-                        <Cell value={applicant.part} width={COLUMNS[3].width} />
-                        <Cell value={applicant.email} width={COLUMNS[4].width} />
-                        <Cell value={formatPhoneNumber(applicant.phone)} width={COLUMNS[5].width} />
-                        <Cell value={SUBMIT_STATUS_LABEL[applicant.submitStatus]} width={COLUMNS[6].width} />
-                        <Cell value={toApplicationResultLabel(applicant.documentResult)} width={COLUMNS[7].width} />
-                        <Cell value={toApplicationResultLabel(applicant.finalResult)} width={COLUMNS[8].width} />
+                        <Cell value={applicant.studentNumber} width={columns[1].width} />
+                        <Cell value={applicant.department} width={columns[2].width} />
+                        <Cell value={applicant.part} width={columns[3].width} />
+                        <Cell value={applicant.email} width={columns[4].width} />
+                        <Cell value={formatPhoneNumber(applicant.phone)} width={columns[5].width} />
+                        <Cell value={SUBMIT_STATUS_LABEL[applicant.submitStatus]} width={columns[6].width} />
+                        <Cell value={toApplicationResultLabel(applicant.documentResult)} width={columns[7].width} />
+                        <Cell value={toApplicationResultLabel(applicant.finalResult)} width={columns[8].width} />
                       </BodyRow>
                     ))}
                   </Rows>
@@ -252,6 +268,11 @@ const ApplicantListSection = () => {
           )}
         </Content>
       </Body>
+      <EmailSizer ref={emailSizerRef} aria-hidden>
+        {applicants.map((applicant) => (
+          <span key={applicant.applicantId}>{applicant.email}</span>
+        ))}
+      </EmailSizer>
       <ToastWrapper>
         <Toast {...toastProps} />
       </ToastWrapper>
@@ -403,6 +424,17 @@ const BodyCell = styled.span<{ $width: number; $empty?: boolean }>`
   text-overflow: ellipsis;
   white-space: nowrap;
   color: ${(props) => (props.$empty ? Label.assistive : Label.strong)};
+  ${typographyCss(Typography.headline2.medium)}
+`;
+
+const EmailSizer = styled.span`
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
   ${typographyCss(Typography.headline2.medium)}
 `;
 
