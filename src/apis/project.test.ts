@@ -72,7 +72,14 @@ describe('프로젝트 목록 응답 변환', () => {
     axios.defaults.adapter = adapter;
     adapter.mockImplementation((config) =>
       Promise.resolve({
-        data: [project(1, 14, 'HACKATHON'), project(2, 13, 'IDEATHON'), project(3, 14, 'ETC')],
+        data: {
+          content: [project(1, 14, 'HACKATHON'), project(2, 13, 'IDEATHON'), project(3, 14, 'ETC')],
+          page: 1,
+          size: 100,
+          totalElements: 3,
+          totalPages: 1,
+          hasNext: false,
+        },
         status: 200,
         statusText: '',
         headers: {},

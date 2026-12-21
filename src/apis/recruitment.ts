@@ -2,6 +2,7 @@ import axios from 'axios';
 import { IToken } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 
 export interface AvailablePart {
   id: number;
@@ -64,9 +65,11 @@ export interface RecruitmentTextRequest {
 
 export const getSubscribers = (interestPartName: string | undefined, token: IToken) => {
   const authAxios = getAuthAxios(token);
-  return authAxios
-    .get<RecruitmentSubscriberResponse[]>('/api/recruitment/subscribers', { params: { interestPartName } })
-    .then((res) => res.data);
+  return fetchAllPages((page) =>
+    authAxios.get<PageResponse<RecruitmentSubscriberResponse>>('/api/recruitment/subscribers', {
+      params: { interestPartName, ...page },
+    }),
+  );
 };
 
 export const getSubscriberInterestParts = (token: IToken) => {
@@ -76,7 +79,9 @@ export const getSubscriberInterestParts = (token: IToken) => {
 
 export const getRecruitmentTexts = (token: IToken) => {
   const authAxios = getAuthAxios(token);
-  return authAxios.get<RecruitmentTextResponse[]>('/api/recruitment/texts').then((res) => res.data);
+  return fetchAllPages((params) =>
+    authAxios.get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params }),
+  );
 };
 
 export const getRecruitmentText = (id: number, token: IToken) => {

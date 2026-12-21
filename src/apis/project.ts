@@ -3,6 +3,7 @@ import axios from 'axios';
 import { IToken } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 
 export const PROJECT_DELETED_FLAG_KEY = 'project_deleted';
 export const PROJECT_CREATED_FLAG_KEY = 'project_created';
@@ -26,7 +27,9 @@ export const getSortedProjectImages = (images: ProjectImageDto[]) =>
   sortImagesByOrder(images).map((image) => image.imageUrl);
 
 export async function getProjects(): Promise<ArchivingArrayType<IProjectData>> {
-  const { data } = await axios.get<ProjectResponseDto[]>(`${url}/api/projects`, { timeout: 5000 });
+  const data = await fetchAllPages((params) =>
+    axios.get<PageResponse<ProjectResponseDto>>(`${url}/api/projects`, { params, timeout: 5000 }),
+  );
 
   return data.reduce<ArchivingArrayType<IProjectData>>((grouped, project) => {
     const generation = String(project.generationNumber);
@@ -180,7 +183,9 @@ interface ProjectListResponseItem extends Omit<ProjectListItem, 'thumbnail'> {
 
 // 랜딩페이지 프로젝트 캐러셀 전용 — GET /api/projects 응답 중 캐러셀에 필요한 필드만 사용
 export async function getProjectList(): Promise<ProjectListItem[]> {
-  const { data } = await axios.get<ProjectListResponseItem[]>(`${url}/api/projects`);
+  const data = await fetchAllPages((params) =>
+    axios.get<PageResponse<ProjectListResponseItem>>(`${url}/api/projects`, { params }),
+  );
   return data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) }));
 }
 
@@ -198,9 +203,9 @@ interface AdminProjectListResponseItem extends Omit<AdminProjectListItem, 'thumb
 }
 
 export const getAdminProjectList = () => {
-  return axios
-    .get<AdminProjectListResponseItem[]>(`${url}/api/projects`)
-    .then((res) => res.data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) })));
+  return fetchAllPages((params) =>
+    axios.get<PageResponse<AdminProjectListResponseItem>>(`${url}/api/projects`, { params }),
+  ).then((data) => data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) })));
 };
 
 export const updateProjectExposure = (token: IToken, exposedProjectIds: number[]) => {
