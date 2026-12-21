@@ -1,6 +1,6 @@
 import { ReactElement, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
@@ -70,14 +70,16 @@ const MyPageRecruitNotification = () => {
     enabled: isAuthorized,
   });
 
+  const [textPage, setTextPage] = useState(1);
   const {
-    data: texts,
+    data: textPageData,
     isLoading: isTextsLoading,
     isError: isTextsError,
   } = useQuery({
-    queryKey: RECRUITMENT_TEXTS_QUERY_KEY,
-    queryFn: () => getRecruitmentTexts(tokenState),
+    queryKey: [...RECRUITMENT_TEXTS_QUERY_KEY, textPage],
+    queryFn: () => getRecruitmentTexts(tokenState, textPage),
     enabled: isAuthorized,
+    placeholderData: keepPreviousData,
   });
 
   const toggleSelect = (id: number) => {
@@ -187,7 +189,10 @@ const MyPageRecruitNotification = () => {
             onSelectAll={handleSelectAll}
           />
           <RecruitTextSection
-            texts={texts ?? []}
+            texts={textPageData?.content ?? []}
+            currentPage={textPage}
+            totalPage={Math.max(1, textPageData?.totalPages ?? 1)}
+            onPageChange={setTextPage}
             isLoading={isTextsLoading}
             isError={isTextsError}
             onSelect={setSelectedText}

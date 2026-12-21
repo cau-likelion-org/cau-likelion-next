@@ -337,11 +337,11 @@ export const getSubscriberInterestParts = (token: AuthTokens) => {
 
 export const RECRUITMENT_TEXTS_QUERY_KEY = ['recruitmentTexts'];
 
-export const getRecruitmentTexts = (token: AuthTokens) => {
+export const getRecruitmentTexts = (token: AuthTokens, page: number) => {
   const authAxios = getAuthAxios(token);
-  return fetchAllPages((params) =>
-    authAxios.get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params }),
-  );
+  return authAxios
+    .get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params: { page } })
+    .then((res) => res.data);
 };
 
 export const createRecruitmentText = (form: RecruitmentTextRequest, token: AuthTokens) => {

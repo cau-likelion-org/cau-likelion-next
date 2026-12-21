@@ -1,7 +1,6 @@
 import styled from 'styled-components';
 
 import { RecruitmentTextResponse, RecruitmentTextStatus } from 'src/apis/recruitment';
-import usePagedItems from 'src/hooks/usePagedItems';
 import ContentBadge from '@common/badge/ContentBadge';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
@@ -9,8 +8,6 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { formatDate, formatDateTime } from '@utils/date';
-
-const PAGE_SIZE = 6;
 
 export const STATUS_BADGE: Record<
   RecruitmentTextStatus,
@@ -23,14 +20,23 @@ export const STATUS_BADGE: Record<
 
 interface RecruitTextSectionProps {
   texts: RecruitmentTextResponse[];
+  currentPage: number;
+  totalPage: number;
+  onPageChange: (page: number) => void;
   isLoading?: boolean;
   isError?: boolean;
   onSelect: (text: RecruitmentTextResponse) => void;
 }
 
-const RecruitTextSection = ({ texts, isLoading = false, isError = false, onSelect }: RecruitTextSectionProps) => {
-  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(texts, PAGE_SIZE);
-
+const RecruitTextSection = ({
+  texts,
+  currentPage,
+  totalPage,
+  onPageChange,
+  isLoading = false,
+  isError = false,
+  onSelect,
+}: RecruitTextSectionProps) => {
   return (
     <Wrapper>
       <Title>사전 알림 이메일 발송 현황</Title>
@@ -53,10 +59,10 @@ const RecruitTextSection = ({ texts, isLoading = false, isError = false, onSelec
         ) : (
           <>
             <Body>
-              {pageItems.map((text, index) => {
+              {texts.map((text, index) => {
                 const badge = STATUS_BADGE[text.status];
                 return (
-                  <Row key={text.id} $divider={index !== pageItems.length - 1}>
+                  <Row key={text.id} $divider={index !== texts.length - 1}>
                     <TitleCell type="button" onClick={() => onSelect(text)}>
                       {text.title}
                     </TitleCell>
@@ -74,7 +80,7 @@ const RecruitTextSection = ({ texts, isLoading = false, isError = false, onSelec
               variant="compact"
               currentPage={currentPage}
               totalPage={totalPage}
-              onPageChange={setPage}
+              onPageChange={onPageChange}
             />
           </>
         )}
