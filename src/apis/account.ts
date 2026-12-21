@@ -13,6 +13,7 @@ import { AuthTokens } from 'src/store/useTokenStore';
 import axios from 'axios';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 
 export const googleLogin = (idToken: string) => {
   return axios.post<GoogleLoginResponse>(`${url}/api/auth/google-login`, { idToken }).then((res) => res.data);
@@ -78,7 +79,9 @@ export interface MemberListFilter {
 
 export const getMembers = (filter: MemberListFilter, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
-  return authAxios.get<MemberResponse[]>('/api/members', { params: filter }).then((res) => res.data);
+  return fetchAllPages((page) =>
+    authAxios.get<PageResponse<MemberResponse>>('/api/members', { params: { ...filter, ...page } }),
+  );
 };
 
 export const getAllowedEmails = (generationId: number, token: AuthTokens) => {

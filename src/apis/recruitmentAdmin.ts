@@ -2,6 +2,7 @@ import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
 import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 import { QuestionResponse, QuestionType, RoundNoticeResponse } from './recruitment';
 
 export const ROUND_PARTS_QUERY_KEY = ['recruitRoundParts'];
@@ -169,9 +170,11 @@ export interface ApplicantProfileUpdateRequest {
 export const APPLICANTS_QUERY_KEY = ['recruitApplicants'];
 
 export const getApplicants = (token: AuthTokens, roundId?: number) => {
-  return getAuthAxios(token)
-    .get<ApplicantSummaryResponse[]>('/api/recruitment/applicants', { params: { roundId } })
-    .then((res) => res.data);
+  return fetchAllPages((page) =>
+    getAuthAxios(token).get<PageResponse<ApplicantSummaryResponse>>('/api/recruitment/applicants', {
+      params: { roundId, ...page },
+    }),
+  );
 };
 
 export const APPLICANT_QUERY_KEY = ['recruitApplicant'];
@@ -287,9 +290,9 @@ export interface InterviewInfoResponse {
 }
 
 export const getInterviewInfos = (token: AuthTokens) => {
-  return getAuthAxios(token)
-    .get<InterviewInfoResponse[]>('/api/recruitment/results/interview')
-    .then((res) => res.data);
+  return fetchAllPages((params) =>
+    getAuthAxios(token).get<PageResponse<InterviewInfoResponse>>('/api/recruitment/results/interview', { params }),
+  );
 };
 
 export interface InterviewScheduleWarning {

@@ -3,6 +3,7 @@ import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 
 export interface AvailablePart {
   id: number;
@@ -322,9 +323,11 @@ export interface RecruitmentTextRequest {
 
 export const getSubscribers = (interestPartName: string | undefined, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
-  return authAxios
-    .get<RecruitmentSubscriberResponse[]>('/api/recruitment/subscribers', { params: { interestPartName } })
-    .then((res) => res.data);
+  return fetchAllPages((page) =>
+    authAxios.get<PageResponse<RecruitmentSubscriberResponse>>('/api/recruitment/subscribers', {
+      params: { interestPartName, ...page },
+    }),
+  );
 };
 
 export const getSubscriberInterestParts = (token: AuthTokens) => {
@@ -336,7 +339,9 @@ export const RECRUITMENT_TEXTS_QUERY_KEY = ['recruitmentTexts'];
 
 export const getRecruitmentTexts = (token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
-  return authAxios.get<RecruitmentTextResponse[]>('/api/recruitment/texts').then((res) => res.data);
+  return fetchAllPages((params) =>
+    authAxios.get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params }),
+  );
 };
 
 export const createRecruitmentText = (form: RecruitmentTextRequest, token: AuthTokens) => {

@@ -2,6 +2,7 @@ import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
+import { fetchAllPages, PageResponse } from './pagination';
 
 export type BlogCategory = 'ACTIVITY_REVIEW' | 'PROJECT_REVIEW' | 'CAREER' | 'ETC';
 
@@ -27,8 +28,7 @@ export interface BlogRequest {
 }
 
 export async function getBlogs() {
-  const { data } = await axios.get<BlogResponse[]>(`${url}/api/blogs`);
-  return data;
+  return fetchAllPages((params) => axios.get<PageResponse<BlogResponse>>(`${url}/api/blogs`, { params }));
 }
 
 export const createBlog = (token: AuthTokens, form: BlogRequest) => {
