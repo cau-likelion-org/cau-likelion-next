@@ -3,7 +3,7 @@ import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
 import { PROJECT_CATEGORY_LABEL, ProjectCategoryCode } from './project';
-import { fetchAllPages, PageResponse } from './pagination';
+import { PageResponse } from './pagination';
 
 export type GalleryProjectCategory = ProjectCategoryCode;
 
@@ -32,10 +32,16 @@ export interface GalleryProjectDetail {
   imageUrls: string[];
 }
 
-export const getGalleryProjectList = () => {
-  return fetchAllPages((params) =>
-    axios.get<PageResponse<GalleryProjectListItem>>(`${url}/api/gallery/projects`, { params }),
-  );
+export interface GalleryProjectListParams {
+  generationNumber?: number;
+  category?: GalleryProjectCategory;
+  page: number;
+}
+
+export const getGalleryProjectList = (params: GalleryProjectListParams) => {
+  return axios
+    .get<PageResponse<GalleryProjectListItem>>(`${url}/api/gallery/projects`, { params })
+    .then((res) => res.data);
 };
 
 export const getGalleryProject = (id: number) => {

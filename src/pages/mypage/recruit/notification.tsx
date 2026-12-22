@@ -1,6 +1,6 @@
 import { ReactElement, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
@@ -17,6 +17,7 @@ import {
   RECRUITMENT_TEXTS_QUERY_KEY,
   createRecruitmentText,
   getSubscriberInterestParts,
+  getSubscriberPage,
   getSubscribers,
   getRecruitmentTexts,
   resendRecruitmentText,
@@ -50,7 +51,9 @@ const MyPageRecruitNotification = () => {
   const { isAuthorized, isUserProfileError } = useRoleGuard(canManageRecruit);
 
   const [interestPartFilter, setInterestPartFilter] = useState(ALL_PART_FILTER);
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [selected, setSelected] = useState<Map<number, string>>(new Map());
+  const [subscriberPage, setSubscriberPage] = useState(1);
+  const interestPartName = interestPartFilter === ALL_PART_FILTER ? undefined : interestPartFilter;
 
   const { data: interestPartOptions } = useQuery({
     queryKey: ['recruitmentInterestParts'],
@@ -61,53 +64,72 @@ const MyPageRecruitNotification = () => {
   });
 
   const {
-    data: subscribers,
+    data: subscriberPageData,
     isLoading: isSubscribersLoading,
     isError: isSubscribersError,
   } = useQuery({
-    queryKey: ['recruitmentSubscribers', interestPartFilter],
-    queryFn: () => getSubscribers(interestPartFilter === ALL_PART_FILTER ? undefined : interestPartFilter, tokenState),
+    queryKey: ['recruitmentSubscribers', interestPartFilter, subscriberPage],
+    queryFn: () => getSubscriberPage(interestPartName, subscriberPage, tokenState),
     enabled: isAuthorized,
+    placeholderData: keepPreviousData,
   });
+  const fetchAllSubscribers = (partName: string | undefined) =>
+    queryClient.fetchQuery({
+      queryKey: ['recruitmentSubscribers', partName ?? ALL_PART_FILTER, 'all'],
+      queryFn: () => getSubscribers(partName, tokenState),
+    });
 
+  const [textPage, setTextPage] = useState(1);
   const {
-    data: texts,
+    data: textPageData,
     isLoading: isTextsLoading,
     isError: isTextsError,
   } = useQuery({
-    queryKey: RECRUITMENT_TEXTS_QUERY_KEY,
-    queryFn: () => getRecruitmentTexts(tokenState),
+    queryKey: [...RECRUITMENT_TEXTS_QUERY_KEY, textPage],
+    queryFn: () => getRecruitmentTexts(tokenState, textPage),
     enabled: isAuthorized,
+    placeholderData: keepPreviousData,
   });
 
-  const toggleSelect = (id: number) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
+  const toggleSelect = ({ id, email }: { id: number; email: string }) => {
+    setSelected((prev) => {
+      const next = new Map(prev);
       if (next.has(id)) next.delete(id);
-      else next.add(id);
+      else next.set(id, email);
       return next;
     });
   };
+  const removeSelected = (id: number) =>
+    setSelected((prev) => {
+      const next = new Map(prev);
+      next.delete(id);
+      return next;
+    });
 
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
-  // 관심 파트 드롭다운으로 좁혀진 현재 목록(subscribers) 전체를 수신자로 선택
-  const handleSelectAll = () => {
-    setSelectedIds(new Set((subscribers ?? []).map((subscriber) => subscriber.id)));
+  // 관심 파트 드롭다운으로 좁혀진 신청자 전체(모든 페이지)를 수신자로 선택
+  const handleSelectAll = async () => {
+    try {
+      const subscribers = await fetchAllSubscribers(interestPartName);
+      setSelected(new Map(subscribers.map((subscriber) => [subscriber.id, subscriber.email])));
+    } catch {
+      showToast('negative', '신청자 목록을 불러오지 못했습니다.\n다시 시도해 주세요.');
+    }
   };
 
   const [selectedText, setSelectedText] = useState<RecruitmentTextResponse | null>(null);
   const [isResendReviewOpen, setIsResendReviewOpen] = useState(false);
   const [editingText, setEditingText] = useState<RecruitmentTextResponse | null>(null);
-  const [editRecipientIds, setEditRecipientIds] = useState<Set<number>>(new Set());
+  const [editRecipients, setEditRecipients] = useState<Map<number, string>>(new Map());
   const { showToast, toastProps } = useToast();
 
   const composeMutation = useMutation({
     mutationFn: (form: RecruitComposeForm) =>
-      createRecruitmentText({ ...form, subscriberIds: Array.from(selectedIds) }, tokenState),
+      createRecruitmentText({ ...form, subscriberIds: Array.from(selected.keys()) }, tokenState),
     onSuccess: (data, form) => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
-      setSelectedIds(new Set());
+      setSelected(new Map());
       setIsComposeOpen(false);
       if (form.scheduledSendAt) {
         showToast('positive', '메일이 예약 발송되었습니다.');
@@ -135,7 +157,7 @@ const MyPageRecruitNotification = () => {
 
   const updateMutation = useMutation({
     mutationFn: (form: RecruitComposeForm) =>
-      updateRecruitmentText(editingText!.id, { ...form, subscriberIds: Array.from(editRecipientIds) }, tokenState),
+      updateRecruitmentText(editingText!.id, { ...form, subscriberIds: Array.from(editRecipients.keys()) }, tokenState),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: RECRUITMENT_TEXTS_QUERY_KEY });
       setEditingText(null);
@@ -176,18 +198,28 @@ const MyPageRecruitNotification = () => {
             </Button>
           </TitleRow>
           <RecruitSubscriberSection
-            subscribers={subscribers ?? []}
+            subscribers={subscriberPageData?.content ?? []}
+            totalCount={subscriberPageData?.totalElements ?? 0}
+            currentPage={subscriberPage}
+            totalPage={Math.max(1, subscriberPageData?.totalPages ?? 1)}
+            onPageChange={setSubscriberPage}
             isLoading={isSubscribersLoading}
             isError={isSubscribersError}
             interestPartOptions={interestPartOptions ?? []}
             interestPartFilter={interestPartFilter}
-            onInterestPartFilterChange={setInterestPartFilter}
-            selectedIds={selectedIds}
+            onInterestPartFilterChange={(value) => {
+              setInterestPartFilter(value);
+              setSubscriberPage(1);
+            }}
+            selectedIds={selected}
             onToggleSelect={toggleSelect}
             onSelectAll={handleSelectAll}
           />
           <RecruitTextSection
-            texts={texts ?? []}
+            texts={textPageData?.content ?? []}
+            currentPage={textPage}
+            totalPage={Math.max(1, textPageData?.totalPages ?? 1)}
+            onPageChange={setTextPage}
             isLoading={isTextsLoading}
             isError={isTextsError}
             onSelect={setSelectedText}
@@ -196,13 +228,11 @@ const MyPageRecruitNotification = () => {
       )}
       {isComposeOpen && (
         <RecruitComposeModal
-          recipients={(subscribers ?? [])
-            .filter((subscriber) => selectedIds.has(subscriber.id))
-            .map((subscriber) => ({ id: subscriber.id, email: subscriber.email }))}
-          onRemoveRecipient={toggleSelect}
+          recipients={Array.from(selected, ([id, email]) => ({ id, email }))}
+          onRemoveRecipient={removeSelected}
           onClose={() => {
             setIsComposeOpen(false);
-            setSelectedIds(new Set());
+            setSelected(new Map());
           }}
           onSubmit={(form) => composeMutation.mutate(form)}
           isSubmitting={composeMutation.isPending}
@@ -212,12 +242,21 @@ const MyPageRecruitNotification = () => {
         <RecruitTextDetailModal
           text={selectedText}
           onClose={() => setSelectedText(null)}
-          onEdit={() => {
-            const matchedIds = (subscribers ?? [])
-              .filter((subscriber) => selectedText.recipients.some((recipient) => recipient.email === subscriber.email))
-              .map((subscriber) => subscriber.id);
-            setEditRecipientIds(new Set(matchedIds));
-            setEditingText(selectedText);
+          onEdit={async () => {
+            try {
+              const subscribers = await fetchAllSubscribers(undefined);
+              const recipientEmails = new Set(selectedText.recipients.map((recipient) => recipient.email));
+              setEditRecipients(
+                new Map(
+                  subscribers
+                    .filter((subscriber) => recipientEmails.has(subscriber.email))
+                    .map((subscriber) => [subscriber.id, subscriber.email]),
+                ),
+              );
+              setEditingText(selectedText);
+            } catch {
+              showToast('negative', '신청자 목록을 불러오지 못했습니다.\n다시 시도해 주세요.');
+            }
           }}
           onResend={() => setIsResendReviewOpen(true)}
           isResending={resendMutation.isPending}
@@ -232,12 +271,10 @@ const MyPageRecruitNotification = () => {
             content: editingText.content,
             scheduledSendAt: editingText.scheduledSendAt,
           }}
-          recipients={(subscribers ?? [])
-            .filter((subscriber) => editRecipientIds.has(subscriber.id))
-            .map((subscriber) => ({ id: subscriber.id, email: subscriber.email }))}
+          recipients={Array.from(editRecipients, ([id, email]) => ({ id, email }))}
           onRemoveRecipient={(id) =>
-            setEditRecipientIds((prev) => {
-              const next = new Set(prev);
+            setEditRecipients((prev) => {
+              const next = new Map(prev);
               next.delete(id);
               return next;
             })
