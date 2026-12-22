@@ -1,7 +1,9 @@
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
+import Checkbox from '@common/checkbox/Checkbox';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
+import Radio from '@common/radio/Radio';
 import Switch from '@common/switch/Switch';
 import Textarea from '@common/textarea/Textarea';
 import TextField from '@common/textField/TextField';
@@ -127,7 +129,11 @@ const QuestionCard = ({ index, question, readOnly, showErrors, onChange, onRemov
                         description={isChoiceMissing ? REQUIRED_FIELD_MESSAGE : undefined}
                         onChange={(event) => updateChoice(choice.id, event.target.value)}
                         leadingIcon={
-                          !readOnly && (
+                          readOnly ? (
+                            <ChoiceMark>
+                              {question.type === 'MULTIPLE_CHOICE' ? <Checkbox readOnly /> : <Radio />}
+                            </ChoiceMark>
+                          ) : (
                             <Handle {...choiceDrag.getHandleProps(choiceIndex)} aria-hidden>
                               <IcHandleDesktop width={22} height={22} />
                             </Handle>
@@ -237,6 +243,12 @@ const ChoiceGroup = styled.div`
   flex-direction: column;
   gap: 8px;
   width: 100%;
+`;
+
+const ChoiceMark = styled.span`
+  display: flex;
+  padding: 1px;
+  pointer-events: none;
 `;
 
 const Handle = styled.span`
