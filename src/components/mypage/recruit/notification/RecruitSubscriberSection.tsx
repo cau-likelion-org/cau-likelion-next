@@ -25,7 +25,8 @@ interface RecruitSubscriberSectionProps {
   onInterestPartFilterChange: (value: string) => void;
   selectedIds: ReadonlyMap<number, string>;
   onToggleSelect: (subscriber: RecruitmentSubscriberResponse) => void;
-  onSelectAll: () => void;
+  isAllSelected: boolean;
+  onToggleSelectAll: () => void;
 }
 
 const RecruitSubscriberSection = ({
@@ -41,7 +42,8 @@ const RecruitSubscriberSection = ({
   onInterestPartFilterChange,
   selectedIds,
   onToggleSelect,
-  onSelectAll,
+  isAllSelected,
+  onToggleSelectAll,
 }: RecruitSubscriberSectionProps) => {
   return (
     <Wrapper>
@@ -56,8 +58,8 @@ const RecruitSubscriberSection = ({
       </TitleRow>
 
       <SelectAllRow>
-        <Button variant="outlined" color="primary" size="small" onClick={onSelectAll}>
-          전체선택
+        <Button variant="outlined" color="primary" size="small" onClick={onToggleSelectAll}>
+          {isAllSelected ? '전체해제' : '전체선택'}
         </Button>
         <SelectionSummary>
           <SelectedCount $active={selectedIds.size > 0}>선택 {selectedIds.size}명</SelectedCount>

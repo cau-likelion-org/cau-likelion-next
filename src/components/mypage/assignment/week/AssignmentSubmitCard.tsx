@@ -143,7 +143,9 @@ const AssignmentSubmitCard = ({
                     <AttachmentIcon>
                       <IcDocument width={22} height={22} />
                     </AttachmentIcon>
-                    <AttachmentText>{file.originalFilename}</AttachmentText>
+                    <AttachmentText as="a" href={file.fileUrl} target="_blank" rel="noreferrer">
+                      {file.originalFilename}
+                    </AttachmentText>
                   </AttachmentField>
                   <RemoveButton type="button" aria-label="파일 삭제" onClick={() => handleKeptFileRemove(index)}>
                     <IcCircleClose width={24} height={24} />

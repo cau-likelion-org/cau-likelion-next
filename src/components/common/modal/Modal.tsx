@@ -108,8 +108,6 @@ export const ModalActionArea = styled.div`
 const Information = styled.div<{ $align: 'left' | 'center' }>`
   display: flex;
   flex-direction: column;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 
   ${(props) =>
     props.$align === 'center' &&

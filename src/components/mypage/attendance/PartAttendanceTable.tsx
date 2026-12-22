@@ -448,7 +448,6 @@ const TooltipBubble = styled.div`
   border-radius: 8px;
   background-color: ${TOOLTIP_BG};
   color: ${Inverse.label};
-  word-break: keep-all;
   /* 띄어쓰기 없는 긴 사유는 끊을 곳이 없어 말풍선 밖으로 넘치므로 강제로 접는다 */
   overflow-wrap: anywhere;
   ${typographyCss(Typography.label1Normal.medium)}

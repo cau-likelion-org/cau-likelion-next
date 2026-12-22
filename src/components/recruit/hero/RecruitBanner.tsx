@@ -77,7 +77,6 @@ const TextGroup = styled.div`
   width: 574px;
   color: ${BackgroundWhite.primary};
   text-align: center;
-  word-break: keep-all;
 
   ${media.xs} {
     top: 45.684px;

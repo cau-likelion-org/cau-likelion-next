@@ -52,6 +52,7 @@ const MyPageRecruitNotification = () => {
 
   const [interestPartFilter, setInterestPartFilter] = useState(ALL_PART_FILTER);
   const [selected, setSelected] = useState<Map<number, string>>(new Map());
+  const [allSelectedFilter, setAllSelectedFilter] = useState<string | null>(null);
   const [subscriberPage, setSubscriberPage] = useState(1);
   const interestPartName = interestPartFilter === ALL_PART_FILTER ? undefined : interestPartFilter;
 
@@ -108,11 +109,21 @@ const MyPageRecruitNotification = () => {
 
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
-  // 관심 파트 드롭다운으로 좁혀진 신청자 전체(모든 페이지)를 수신자로 선택
-  const handleSelectAll = async () => {
+  const isAllSelected =
+    allSelectedFilter === interestPartFilter &&
+    selected.size > 0 &&
+    selected.size === subscriberPageData?.totalElements;
+
+  // 관심 파트 드롭다운으로 좁혀진 신청자 전체(모든 페이지)를 수신자로 선택하고, 이미 모두 선택돼 있으면 해제
+  const handleToggleSelectAll = async () => {
+    if (isAllSelected) {
+      setSelected(new Map());
+      return;
+    }
     try {
       const subscribers = await fetchAllSubscribers(interestPartName);
       setSelected(new Map(subscribers.map((subscriber) => [subscriber.id, subscriber.email])));
+      setAllSelectedFilter(interestPartFilter);
     } catch {
       showToast('negative', '신청자 목록을 불러오지 못했습니다.\n다시 시도해 주세요.');
     }
@@ -213,7 +224,8 @@ const MyPageRecruitNotification = () => {
             }}
             selectedIds={selected}
             onToggleSelect={toggleSelect}
-            onSelectAll={handleSelectAll}
+            isAllSelected={isAllSelected}
+            onToggleSelectAll={handleToggleSelectAll}
           />
           <RecruitTextSection
             texts={textPageData?.content ?? []}

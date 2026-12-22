@@ -9,7 +9,7 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import ListboxSelect from '@common/select/ListboxSelect';
 import { toGenerationOptions } from '@utils/index';
 import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
-import { Label } from '@utils/constant/color';
+import { Black, Fill } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import usePagedItems from 'src/hooks/usePagedItems';
 
@@ -69,7 +69,7 @@ const ProjectSection = ({
   return (
     <Section>
       <TitleRow tabIndex={-1} aria-invalid={showErrors && isProjectSelectionInvalid(projects)}>
-        <Title>프로젝트</Title>
+        <Title>랜딩페이지 노출 프로젝트 선택</Title>
         {showErrors && isProjectSelectionInvalid(projects) && (
           <FieldDescription $status="negative">
             노출 프로젝트는 최소 {MIN_EXPOSED_PROJECT_COUNT}개 이상 선택해 주세요.
@@ -98,7 +98,7 @@ const ProjectSection = ({
       </FilterRow>
       <CardGrid>
         {pagedProjects.map((project) => (
-          <Card
+          <ProjectCard
             key={project.id}
             title={project.name}
             thumbnailSrc={project.thumbnail}
@@ -138,7 +138,7 @@ export default ProjectSection;
 const Section = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 34px;
   width: 100%;
 `;
 
@@ -151,8 +151,8 @@ const TitleRow = styled.div`
 const Title = styled.h3`
   flex-shrink: 0;
   margin: 0;
-  color: ${Label.normal};
-  ${typographyCss(Typography.heading2.bold)}
+  color: ${Black.b900};
+  ${typographyCss(Typography.title3.bold)}
 `;
 
 const FilterRow = styled.div`
@@ -165,6 +165,12 @@ const CardGrid = styled.div`
   grid-template-columns: repeat(3, 1fr);
   gap: 20px 20px;
   width: 100%;
+`;
+
+const ProjectCard = styled(Card)`
+  padding: 12px;
+  border-radius: 16px;
+  background-color: ${Fill.normal};
 `;
 
 const CardFooter = styled.div`
@@ -185,4 +191,5 @@ const PaginationRow = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
+  padding-top: 12px;
 `;

@@ -112,7 +112,11 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
             ))}
           </ChipRow>
         ) : (
-          !hideValue && <Text $placeholder={!value}>{value || placeholder}</Text>
+          !hideValue && (
+            <Text $placeholder={!value} $disabled={disabled}>
+              {value || placeholder}
+            </Text>
+          )
         )}
         <FieldStatusIcon status={status} />
         {!readOnly && (
@@ -181,14 +185,14 @@ const Trigger = styled.div<{ $status: FieldStatus; $disabled: boolean; $readOnly
   `}
 `;
 
-const Text = styled.span<{ $placeholder: boolean }>`
+const Text = styled.span<{ $placeholder: boolean; $disabled: boolean }>`
   flex: 1 0 0;
   min-width: 0;
   padding: 0 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: ${(props) => (props.$placeholder ? Label.assistive : Label.normal)};
+  color: ${(props) => (props.$placeholder ? Label.assistive : props.$disabled ? Label.alternative : Label.normal)};
   ${typographyCss(Typography.body1Normal.regular)}
 `;
 

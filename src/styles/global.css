@@ -23,6 +23,8 @@ html::-webkit-scrollbar {
 body {
   margin: 0;
   padding: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   /* 드래그 방지 */
   -webkit-user-select: none;
   -moz-user-select: none;
