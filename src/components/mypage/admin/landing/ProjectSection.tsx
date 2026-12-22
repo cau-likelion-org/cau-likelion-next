@@ -9,7 +9,7 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import ListboxSelect from '@common/select/ListboxSelect';
 import { toGenerationOptions } from '@utils/index';
 import { PROJECT_CATEGORY_OPTIONS } from '@utils/constant';
-import { Label } from '@utils/constant/color';
+import { Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import usePagedItems from 'src/hooks/usePagedItems';
 
@@ -98,7 +98,7 @@ const ProjectSection = ({
       </FilterRow>
       <CardGrid>
         {pagedProjects.map((project) => (
-          <Card
+          <ProjectCard
             key={project.id}
             title={project.name}
             thumbnailSrc={project.thumbnail}
@@ -165,6 +165,12 @@ const CardGrid = styled.div`
   grid-template-columns: repeat(3, 1fr);
   gap: 20px 20px;
   width: 100%;
+`;
+
+const ProjectCard = styled(Card)`
+  padding: 12px;
+  border-radius: 16px;
+  background-color: ${Fill.normal};
 `;
 
 const CardFooter = styled.div`
