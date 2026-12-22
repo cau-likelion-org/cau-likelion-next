@@ -10,7 +10,7 @@ import { UserProfile } from '@@types/request';
 import { MemberScore, getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
-import { comparePartNames, toGenerationLabel, toGenerationOptions } from '@utils/index';
+import { comparePartNames, toGenerationLabel } from '@utils/index';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -24,7 +24,7 @@ const byPartThenName = (a: MemberScore, b: MemberScore) =>
  * 아기사자 출결/과제 현황 (운영진·회장·관리자 공용)
  * 조회 범위는 서버가 역할로 판단한다 — 운영진은 본인 파트, 회장/관리자는 전체.
  * 기수·파트 구분은 응답 목록을 프론트에서 필터링해 보여준다.
- * 운영진은 현재 기수 + 본인 파트로 고정되어 필터를 바꿀 수 없다.
+ * 기수는 모두 현재 기수로 고정되고, 운영진은 파트도 본인 파트로 고정되어 바꿀 수 없다.
  */
 const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
   const tokenState = useTokenStore((state) => state.token);
@@ -37,16 +37,9 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
   });
   const scores = useMemo(() => data ?? [], [data]);
 
-  // 파트와 마찬가지로 '전체'를 항상 제공한다 — 목록이 비어도 드롭다운이 빈 값으로 보이지 않도록
-  const generationNumbers = useMemo(
-    () => Array.from(new Set(scores.map((score) => score.generationNumber))).sort((a, b) => b - a),
-    [scores],
-  );
-  const generationOptions = useMemo(() => [ALL_OPTION, ...toGenerationOptions(generationNumbers)], [generationNumbers]);
-  const [selectedGeneration, setSelectedGeneration] = useState('');
-  const latestGeneration = generationNumbers[0] != null ? toGenerationLabel(generationNumbers[0]) : ALL_OPTION;
-  // 운영진은 현재 기수 고정
-  const currentGeneration = isFixedScope ? latestGeneration : selectedGeneration || latestGeneration;
+  // 목록이 비면 빈 값 대신 '전체'로 보이도록
+  const latestGenerationNumber = scores.length > 0 ? Math.max(...scores.map((score) => score.generationNumber)) : null;
+  const currentGeneration = latestGenerationNumber != null ? toGenerationLabel(latestGenerationNumber) : ALL_OPTION;
 
   const matchesGeneration = (generationNumber: number) =>
     currentGeneration === ALL_OPTION || toGenerationLabel(generationNumber) === currentGeneration;
@@ -87,9 +80,10 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
               heading="기수 구분"
               ariaLabel="기수 선택"
               value={currentGeneration}
-              options={generationOptions}
-              onChange={setSelectedGeneration}
-              disabled={isFixedScope}
+              options={[currentGeneration]}
+              onChange={() => {}}
+              disabled
+              readOnly
             />
             <FilterSelect
               heading="파트 구분"
