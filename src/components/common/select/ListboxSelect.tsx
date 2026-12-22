@@ -90,7 +90,6 @@ const ListboxSelect = ({
             value={value}
             activeIndex={activeIndex}
             onSelect={selectOption}
-            onClose={() => setIsOpen(false)}
           />
         )}
       </Select>
