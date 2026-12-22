@@ -29,7 +29,13 @@ const RoadmapSection = ({
           <IconSlot>
             <IcImage width={22} height={22} />
           </IconSlot>
-          <FileName $empty={!imageUrl}>{imageUrl ? fileName : '이미지 파일을 선택해 주세요.'}</FileName>
+          {disabled && imageUrl ? (
+            <FileName as="a" href={imageUrl} target="_blank" rel="noreferrer" $empty={false}>
+              {fileName}
+            </FileName>
+          ) : (
+            <FileName $empty={!imageUrl}>{imageUrl ? fileName : '이미지 파일을 선택해 주세요.'}</FileName>
+          )}
           {imageUrl && !disabled && (
             <ClearButton
               type="button"
