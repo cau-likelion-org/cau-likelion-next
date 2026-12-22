@@ -390,8 +390,9 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
 
                 if (answer.type === 'FILE') {
                   const file = answer.answer ? toApplicantFile(answer.answer, answer.fileName) : undefined;
+                  const FileField = file ? LinkAnswerField : AnswerField;
                   return (
-                    <AnswerField
+                    <FileField
                       key={answer.questionId}
                       heading={heading}
                       required={answer.required}
@@ -402,6 +403,7 @@ const ApplicantDetailView = ({ applicant, roundId, canDelete }: ApplicantDetailV
                           : (file?.name ?? '-')
                       }
                       leadingIcon={<IcDocument width={22} height={22} />}
+                      {...(file && getLinkFieldProps(() => openFile(file)))}
                       trailingContent={
                         file && (
                           <IconButton
@@ -548,6 +550,7 @@ const PortalRow = styled.div`
 const linkInputCss = css`
   input {
     text-decoration: underline;
+    caret-color: transparent;
     cursor: pointer;
     pointer-events: auto;
   }
