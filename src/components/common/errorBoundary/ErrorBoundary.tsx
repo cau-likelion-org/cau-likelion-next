@@ -48,13 +48,15 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
 export default ErrorBoundary;
 
+const NAV_HEIGHT = 68;
+
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.8rem;
-  min-height: 50vh;
+  gap: 28px;
+  min-height: calc(100dvh - ${NAV_HEIGHT * 2}px);
   padding: 2rem;
   background-color: ${BackgroundWhite.primary};
 `;
@@ -69,7 +71,6 @@ const ErrorState = styled(EmptyState)`
 `;
 
 const ReloadButton = styled.button`
-  margin-top: 0.8rem;
   padding: 0.8rem 2rem;
   border: none;
   border-radius: 0.8rem;
