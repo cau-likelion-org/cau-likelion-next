@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import styled from 'styled-components';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
 import Card from '@common/card/Card';
 import ContentBadge from '@common/badge/ContentBadge';
 import EmptyState from '@common/emptyState/EmptyState';
+import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import Tab from '@common/tab/Tab';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
@@ -18,7 +19,7 @@ import PageHeader from '@common/pageHeader/PageHeader';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
 import useToast from 'src/hooks/useToast';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
-import { toGenerationLabel, toGenerationOptions } from '@utils/index';
+import { invertRecord, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -74,6 +75,9 @@ const LIST_QUERY_KEY_BY_TAB: Record<GalleryTabKey, string> = {
 
 const PROJECT_CATEGORY_FILTER_OPTIONS = ['전체', ...Object.values(GALLERY_PROJECT_CATEGORY_LABEL)];
 const ALL_OPTION = '전체';
+const PROJECT_CATEGORY_BY_LABEL = invertRecord(GALLERY_PROJECT_CATEGORY_LABEL);
+// 추억 API는 기수 필터를 받지 않아 전체를 받아 나누고, 크기는 서버 기본값(32개)에 맞춘다
+const HISTORY_PAGE_SIZE = 32;
 // CardGrid 최대 컬럼 수(xl 5열) 기준 2줄 정도 — 전체 목록 대신 "초기 화면에 보일 만한" 카드 수 근사치.
 // next/image가 기본적으로 화면 밖 썸네일은 지연 로드하므로, 전체 개수를 완료 기준으로 쓰면
 // 스크롤해서 다 보기 전까진 이벤트가 안 찍히거나 아예 안 찍힌다
@@ -92,6 +96,7 @@ const GalleryListSection = () => {
   const [generation, setGeneration] = useState(ALL_OPTION);
   const [track, setTrack] = useState(ALL_OPTION);
   const [projectCategory, setProjectCategory] = useState(ALL_OPTION);
+  const [page, setPage] = useState(1);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -109,21 +114,38 @@ const GalleryListSection = () => {
   // 프로젝트/갤러리 게시물 생성·수정·삭제는 운영진 이상만 가능 (역할 정의: 운영진/회장/admin)
   const isStaff = !!userProfile && isAdminRole(userProfile.role);
 
+  const generationNumber = generation === ALL_OPTION ? undefined : Number(generation.replace('기', ''));
+  const sessionParams = { generationNumber, partName: track === ALL_OPTION ? undefined : track, page };
   const {
-    data: sessions,
+    data: sessionPage,
     isLoading: isSessionsLoading,
     isError: isSessionsError,
-  } = useQuery({ queryKey: ['gallerySessions'], queryFn: getSessionList });
+  } = useQuery({
+    queryKey: ['gallerySessions', sessionParams],
+    queryFn: () => getSessionList(sessionParams),
+    enabled: activeTab === 'session',
+    placeholderData: keepPreviousData,
+  });
+  const projectParams = {
+    generationNumber,
+    category: projectCategory === ALL_OPTION ? undefined : PROJECT_CATEGORY_BY_LABEL[projectCategory],
+    page,
+  };
   const {
-    data: projects,
+    data: projectPage,
     isLoading: isProjectsLoading,
     isError: isProjectsError,
-  } = useQuery({ queryKey: ['galleryProjects'], queryFn: getGalleryProjectList });
+  } = useQuery({
+    queryKey: ['galleryProjects', projectParams],
+    queryFn: () => getGalleryProjectList(projectParams),
+    enabled: activeTab === 'project',
+    placeholderData: keepPreviousData,
+  });
   const {
     data: histories,
     isLoading: isHistoriesLoading,
     isError: isHistoriesError,
-  } = useQuery({ queryKey: ['galleryHistories'], queryFn: getHistoryList });
+  } = useQuery({ queryKey: ['galleryHistories'], queryFn: getHistoryList, enabled: activeTab === 'history' });
   const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   const { data: sessionDetail } = useQuery({
@@ -149,6 +171,7 @@ const GalleryListSection = () => {
     setGeneration(ALL_OPTION);
     setTrack(ALL_OPTION);
     setProjectCategory(ALL_OPTION);
+    setPage(1);
   };
 
   const closeUploadModal = () => setIsUploadModalOpen(false);
@@ -174,10 +197,12 @@ const GalleryListSection = () => {
   };
 
   const generationOptions = useMemo(() => {
-    const source: { generationNumber: number }[] =
-      activeTab === 'session' ? (sessions ?? []) : activeTab === 'project' ? (projects ?? []) : (histories ?? []);
-    return [ALL_OPTION, ...toGenerationOptions(source.map((item) => item.generationNumber))];
-  }, [activeTab, sessions, projects, histories]);
+    const numbers =
+      activeTab === 'history'
+        ? (histories ?? []).map((item) => item.generationNumber)
+        : (generations ?? []).map((item) => item.number);
+    return [ALL_OPTION, ...toGenerationOptions(numbers)];
+  }, [activeTab, generations, histories]);
 
   const partOptions = useMemo(() => {
     if (!generations) return [ALL_OPTION];
@@ -196,19 +221,23 @@ const GalleryListSection = () => {
     return [ALL_OPTION, ...(matched?.parts.map((part) => part.name) ?? [])];
   }, [generations, generation]);
 
-  const sessionCards = (sessions ?? []).filter(
-    (item) =>
-      (generation === ALL_OPTION || toGenerationLabel(item.generationNumber) === generation) &&
-      (track === ALL_OPTION || item.partName === track),
-  );
-  const projectCards = (projects ?? []).filter(
-    (item) =>
-      (generation === ALL_OPTION || toGenerationLabel(item.generationNumber) === generation) &&
-      (projectCategory === ALL_OPTION || GALLERY_PROJECT_CATEGORY_LABEL[item.category] === projectCategory),
-  );
-  const historyCards = (histories ?? []).filter(
+  const sessionCards = sessionPage?.content ?? [];
+  const projectCards = projectPage?.content ?? [];
+  const filteredHistories = (histories ?? []).filter(
     (item) => generation === ALL_OPTION || toGenerationLabel(item.generationNumber) === generation,
   );
+  const historyTotalPage = Math.max(1, Math.ceil(filteredHistories.length / HISTORY_PAGE_SIZE));
+  const historyCards = filteredHistories.slice((page - 1) * HISTORY_PAGE_SIZE, page * HISTORY_PAGE_SIZE);
+
+  const activePage =
+    activeTab === 'session'
+      ? { totalPage: sessionPage?.totalPages ?? 1, size: sessionPage?.size ?? 0 }
+      : activeTab === 'project'
+        ? { totalPage: projectPage?.totalPages ?? 1, size: projectPage?.size ?? 0 }
+        : { totalPage: historyTotalPage, size: HISTORY_PAGE_SIZE };
+  const totalPage = Math.max(1, activePage.totalPage);
+  if (page > totalPage) setPage(totalPage);
+  const firstCardPosition = (page - 1) * activePage.size;
 
   const activeCardCount =
     activeTab === 'session' ? sessionCards.length : activeTab === 'project' ? projectCards.length : historyCards.length;
@@ -223,7 +252,7 @@ const GalleryListSection = () => {
       startedAt: now(),
       fired: false,
     };
-  }, [activeTab, activeCardCount]);
+  }, [activeTab, page, activeCardCount]);
 
   const handleThumbnailLoad = () => {
     const state = imageLoadRef.current;
@@ -243,7 +272,7 @@ const GalleryListSection = () => {
       gallery_tab: tab,
       item_id: id,
       item_title: title,
-      card_position: position,
+      card_position: firstCardPosition + position,
       referrer_path: router.asPath,
     });
     setSelectedId(id);
@@ -384,6 +413,7 @@ const GalleryListSection = () => {
                 options={generationOptions}
                 onChange={(option) => {
                   setGeneration(option);
+                  setPage(1);
                 }}
               />
               {activeTab === 'session' && (
@@ -393,6 +423,7 @@ const GalleryListSection = () => {
                   options={partOptions}
                   onChange={(option) => {
                     setTrack(option);
+                    setPage(1);
                   }}
                 />
               )}
@@ -403,6 +434,7 @@ const GalleryListSection = () => {
                   options={PROJECT_CATEGORY_FILTER_OPTIONS}
                   onChange={(option) => {
                     setProjectCategory(option);
+                    setPage(1);
                   }}
                 />
               )}
@@ -522,6 +554,11 @@ const GalleryListSection = () => {
               ))}
             </CardGrid>
           ))}
+        {activeCardCount > 0 && (
+          <PaginationRow>
+            <PaginationNavigation variant="extended" currentPage={page} totalPage={totalPage} onPageChange={setPage} />
+          </PaginationRow>
+        )}
       </Wrapper>
       <PageScrollbar contentRef={contentRef} />
     </>
@@ -587,6 +624,12 @@ const AddButtonWrapper = styled.div`
   ${media.mobileDevice} {
     display: none;
   }
+`;
+
+const PaginationRow = styled.div`
+  display: flex;
+  justify-content: center;
+  width: 100%;
 `;
 
 const CardGrid = styled.div`

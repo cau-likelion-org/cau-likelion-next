@@ -6,6 +6,7 @@ import TextField from '@common/textField/TextField';
 import LoadingArea from '@common/loading/LoadingArea';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import EmptyState from '@common/emptyState/EmptyState';
+import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import Button from '@common/button/Button';
 import TextSelect from '@common/select/TextSelect';
 import ListboxSelect from '@common/select/ListboxSelect';
@@ -15,11 +16,14 @@ import { IcSearch } from '@assets/svg';
 import { NUMERIC_ONLY_REGEX, ROLE_LABEL } from '@utils/constant';
 import { excludeCommonPart, invertRecord } from '@utils/index';
 import { isEmailFormatInvalid } from '@utils/validation';
+import usePagedItems from 'src/hooks/usePagedItems';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 export const ALL_FILTER = '전체';
 const NO_PART_LABEL = '소속 없음';
+// 이메일 중복 검사가 필터 범위 전체를 봐야 해서 전체를 받아 나누고, 크기는 서버 기본값(10명)에 맞춘다
+const PAGE_SIZE = 10;
 const ROLE_OPTIONS: MemberRole[] = ['BABY_LION', 'ADULT_LION', 'STAFF', 'PRESIDENT', 'ADMIN'];
 const ROLE_BY_LABEL: Partial<Record<string, MemberRole>> = invertRecord(ROLE_LABEL);
 
@@ -218,6 +222,13 @@ const MemberSection = ({
   };
 
   const visibleMembers = members.filter((member) => !deletions.has(member.id));
+  const { currentPage, totalPage, pageItems: pageMembers, setPage } = usePagedItems(visibleMembers, PAGE_SIZE);
+  const withPageReset =
+    <T,>(onChange: (value: T) => void) =>
+    (value: T) => {
+      onChange(value);
+      setPage(1);
+    };
   const isAnyInvalid = visibleMembers.some(
     (member) => isEmailFormatInvalid(getEffectiveEmail(member)) || isEmailDuplicate(member),
   );
@@ -284,25 +295,25 @@ const MemberSection = ({
           placeholder="텍스트를 입력해 주세요."
           leadingIcon={<IcSearch width={22} height={22} />}
           value={nameQuery}
-          onChange={(event) => onNameQueryChange(event.target.value)}
+          onChange={(event) => withPageReset(onNameQueryChange)(event.target.value)}
         />
         <ListboxSelect
           heading="기수 구분"
           options={[ALL_FILTER, ...generationFilter.options]}
           value={generationFilter.value}
-          onChange={generationFilter.onChange}
+          onChange={withPageReset(generationFilter.onChange)}
         />
         <ListboxSelect
           heading="파트 구분"
           options={[ALL_FILTER, ...partFilter.options]}
           value={partFilter.value}
-          onChange={partFilter.onChange}
+          onChange={withPageReset(partFilter.onChange)}
         />
         <ListboxSelect
           heading="권한 구분"
           options={[ALL_FILTER, ...roleFilter.options]}
           value={roleFilter.value}
-          onChange={roleFilter.onChange}
+          onChange={withPageReset(roleFilter.onChange)}
         />
       </FilterRow>
 
@@ -323,7 +334,7 @@ const MemberSection = ({
         <TableEmptyState message="조건에 맞는 회원이 없습니다." />
       ) : (
         <Body>
-          {visibleMembers.map((member, index) => {
+          {pageMembers.map((member, index) => {
             const edit = edits.get(member.id);
             const generationValue = edit?.generationNumber ?? String(member.generationNumber ?? '');
             const effectiveGenerationNumber =
@@ -345,7 +356,7 @@ const MemberSection = ({
                 : undefined;
 
             return (
-              <Row key={member.id} $editing={isEditing} $divider={index !== visibleMembers.length - 1}>
+              <Row key={member.id} $editing={isEditing} $divider={index !== pageMembers.length - 1}>
                 {isEditing ? (
                   <NameInput
                     value={edit?.name ?? member.name}
@@ -414,6 +425,14 @@ const MemberSection = ({
             );
           })}
         </Body>
+      )}
+      {!isLoading && !isError && visibleMembers.length > 0 && (
+        <PaginationNavigation
+          variant="compact"
+          currentPage={currentPage}
+          totalPage={totalPage}
+          onPageChange={setPage}
+        />
       )}
       {deleteTargetId !== null && (
         <Alert

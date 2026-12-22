@@ -1,6 +1,7 @@
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import EmptyState from '@common/emptyState/EmptyState';
+import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
@@ -9,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import useToast from 'src/hooks/useToast';
+import usePagedItems from 'src/hooks/usePagedItems';
 import useSessionToast from 'src/hooks/useSessionToast';
 import {
   PROJECT_CATEGORY_LABEL,
@@ -34,6 +36,8 @@ const ALL_OPTION = '전체';
 
 const CATEGORY_OPTIONS = [ALL_OPTION, ...Object.values(PROJECT_CATEGORY_LABEL)];
 const INITIAL_VISIBLE_CARD_COUNT = 10;
+// 서버 정렬(생성일순)이 화면 정렬(기수 → 시작일 → 이름)과 달라 전체를 받아 나누고, 크기는 서버 기본값(20개)에 맞춘다
+const PAGE_SIZE = 20;
 
 const getStartTime = (startDate?: string) => {
   const time = new Date(startDate ?? '').getTime();
@@ -95,6 +99,9 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
       a.title.localeCompare(b.title, 'ko'),
   );
 
+  const { currentPage, totalPage, pageItems: pageProjects, setPage } = usePagedItems(sortedProjects, PAGE_SIZE);
+  const firstCardPosition = (currentPage - 1) * PAGE_SIZE;
+
   const hasLoadedProjects = flatProjects.length > 0;
 
   // 초기 화면에 보이는 카드 썸네일이 전부 로드되기까지 걸린 시간을 잰다 (필터가 바뀌어 카드 수가 달라지면 다시 잰다)
@@ -102,11 +109,11 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
   useEffect(() => {
     imageLoadRef.current = {
       loadedCount: 0,
-      totalCount: Math.min(sortedProjects.length, INITIAL_VISIBLE_CARD_COUNT),
+      totalCount: Math.min(pageProjects.length, INITIAL_VISIBLE_CARD_COUNT),
       startedAt: now(),
       fired: false,
     };
-  }, [sortedProjects.length]);
+  }, [currentPage, pageProjects.length]);
 
   const handleThumbnailLoad = () => {
     const state = imageLoadRef.current;
@@ -125,7 +132,7 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
     track('Project Card Clicked', {
       item_id: project.id,
       item_title: project.title,
-      card_position: position,
+      card_position: firstCardPosition + position,
       referrer_path: router.asPath,
     });
   };
@@ -142,13 +149,19 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
               heading="기수 구분"
               options={generationOptions}
               value={selectedGeneration}
-              onChange={setSelectedGeneration}
+              onChange={(option) => {
+                setSelectedGeneration(option);
+                setPage(1);
+              }}
             />
             <ListboxSelect
               heading="프로젝트 구분"
               options={CATEGORY_OPTIONS}
               value={selectedCategory}
-              onChange={setSelectedCategory}
+              onChange={(option) => {
+                setSelectedCategory(option);
+                setPage(1);
+              }}
             />
           </FilterGroup>
           {userProfile && isAdminRole(userProfile.role) && (
@@ -172,17 +185,27 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
         ) : sortedProjects.length === 0 ? (
           <EmptyState message="조건에 맞는 프로젝트가 없습니다." />
         ) : (
-          <CardGrid>
-            {sortedProjects.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                {...project}
-                thumbnailPriority={index < INITIAL_VISIBLE_CARD_COUNT}
-                onClick={() => handleCardClick(project, index)}
-                onThumbnailLoad={index < INITIAL_VISIBLE_CARD_COUNT ? handleThumbnailLoad : undefined}
+          <>
+            <CardGrid>
+              {pageProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  {...project}
+                  thumbnailPriority={index < INITIAL_VISIBLE_CARD_COUNT}
+                  onClick={() => handleCardClick(project, index)}
+                  onThumbnailLoad={index < INITIAL_VISIBLE_CARD_COUNT ? handleThumbnailLoad : undefined}
+                />
+              ))}
+            </CardGrid>
+            <PaginationRow>
+              <PaginationNavigation
+                variant="extended"
+                currentPage={currentPage}
+                totalPage={totalPage}
+                onPageChange={setPage}
               />
-            ))}
-          </CardGrid>
+            </PaginationRow>
+          </>
         )}
       </Wrapper>
       <PageScrollbar contentRef={contentRef} />
@@ -221,6 +244,12 @@ const AddButtonWrapper = styled.div`
   ${media.mobileDevice} {
     display: none;
   }
+`;
+
+const PaginationRow = styled.div`
+  display: flex;
+  justify-content: center;
+  width: 100%;
 `;
 
 const CardGrid = styled.div`
