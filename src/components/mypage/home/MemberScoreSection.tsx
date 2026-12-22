@@ -7,18 +7,15 @@ import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
 import EmptyState from '@common/emptyState/EmptyState';
 import { UserProfile } from '@@types/request';
-import { MemberScore, getMemberScores } from 'src/apis/score';
+import { getMemberScores } from 'src/apis/score';
 import useTokenStore from 'src/store/useTokenStore';
 import { COMMON_PART_NAME } from '@utils/constant';
-import { comparePartNames, toGenerationLabel } from '@utils/index';
+import { comparePartNames, comparePartThenName, toGenerationLabel } from '@utils/index';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
 const ALL_OPTION = '전체';
-
-const byPartThenName = (a: MemberScore, b: MemberScore) =>
-  comparePartNames(a.partName, b.partName) || a.name.localeCompare(b.name, 'ko');
 
 /**
  * 아기사자 출결/과제 현황 (운영진·회장·관리자 공용)
@@ -61,7 +58,7 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
       (score) =>
         matchesGeneration(score.generationNumber) && (currentPart === ALL_OPTION || score.partName === currentPart),
     )
-    .sort(byPartThenName);
+    .sort(comparePartThenName);
 
   return (
     <Section>
