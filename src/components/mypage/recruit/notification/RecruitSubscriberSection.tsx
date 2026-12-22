@@ -24,7 +24,7 @@ interface RecruitSubscriberSectionProps {
   onInterestPartFilterChange: (value: string) => void;
   selectedIds: Set<number>;
   onToggleSelect: (id: number) => void;
-  onSelectAll: () => void;
+  onToggleSelectAll: (isAllSelected: boolean) => void;
 }
 
 const RecruitSubscriberSection = ({
@@ -36,10 +36,11 @@ const RecruitSubscriberSection = ({
   onInterestPartFilterChange,
   selectedIds,
   onToggleSelect,
-  onSelectAll,
+  onToggleSelectAll,
 }: RecruitSubscriberSectionProps) => {
   const { currentPage, totalPage, pageItems, setPage } = usePagedItems(subscribers, PAGE_SIZE);
   const selectedInScopeCount = subscribers.filter((subscriber) => selectedIds.has(subscriber.id)).length;
+  const isAllSelected = subscribers.length > 0 && selectedInScopeCount === subscribers.length;
 
   return (
     <Wrapper>
@@ -57,8 +58,8 @@ const RecruitSubscriberSection = ({
       </TitleRow>
 
       <SelectAllRow>
-        <Button variant="outlined" color="primary" size="small" onClick={onSelectAll}>
-          전체선택
+        <Button variant="outlined" color="primary" size="small" onClick={() => onToggleSelectAll(isAllSelected)}>
+          {isAllSelected ? '전체해제' : '전체선택'}
         </Button>
         <SelectionSummary>
           <SelectedCount $active={selectedInScopeCount > 0}>선택 {selectedInScopeCount}명</SelectedCount>

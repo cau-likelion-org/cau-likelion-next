@@ -91,9 +91,9 @@ const MyPageRecruitNotification = () => {
 
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
-  // 관심 파트 드롭다운으로 좁혀진 현재 목록(subscribers) 전체를 수신자로 선택
-  const handleSelectAll = () => {
-    setSelectedIds(new Set((subscribers ?? []).map((subscriber) => subscriber.id)));
+  // 관심 파트 드롭다운으로 좁혀진 현재 목록(subscribers) 전체를 수신자로 선택하고, 이미 모두 선택돼 있으면 해제
+  const handleToggleSelectAll = (isAllSelected: boolean) => {
+    setSelectedIds(isAllSelected ? new Set() : new Set((subscribers ?? []).map((subscriber) => subscriber.id)));
   };
 
   const [selectedText, setSelectedText] = useState<RecruitmentTextResponse | null>(null);
@@ -184,7 +184,7 @@ const MyPageRecruitNotification = () => {
             onInterestPartFilterChange={setInterestPartFilter}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
-            onSelectAll={handleSelectAll}
+            onToggleSelectAll={handleToggleSelectAll}
           />
           <RecruitTextSection
             texts={texts ?? []}
