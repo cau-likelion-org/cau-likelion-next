@@ -1,7 +1,6 @@
 import styled from 'styled-components';
 
 import { RecruitmentSubscriberResponse } from 'src/apis/recruitment';
-import usePagedItems from 'src/hooks/usePagedItems';
 import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import Checkbox from '@common/checkbox/Checkbox';
@@ -13,22 +12,28 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import { formatDate } from '@utils/date';
 
 export const ALL_PART_FILTER = '전체';
-const PAGE_SIZE = 6;
-
 interface RecruitSubscriberSectionProps {
   subscribers: RecruitmentSubscriberResponse[];
+  totalCount: number;
+  currentPage: number;
+  totalPage: number;
+  onPageChange: (page: number) => void;
   isLoading?: boolean;
   isError?: boolean;
   interestPartOptions: string[];
   interestPartFilter: string;
   onInterestPartFilterChange: (value: string) => void;
-  selectedIds: Set<number>;
-  onToggleSelect: (id: number) => void;
+  selectedIds: ReadonlyMap<number, string>;
+  onToggleSelect: (subscriber: RecruitmentSubscriberResponse) => void;
   onSelectAll: () => void;
 }
 
 const RecruitSubscriberSection = ({
   subscribers,
+  totalCount,
+  currentPage,
+  totalPage,
+  onPageChange,
   isLoading = false,
   isError = false,
   interestPartOptions,
@@ -38,9 +43,6 @@ const RecruitSubscriberSection = ({
   onToggleSelect,
   onSelectAll,
 }: RecruitSubscriberSectionProps) => {
-  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(subscribers, PAGE_SIZE);
-  const selectedInScopeCount = subscribers.filter((subscriber) => selectedIds.has(subscriber.id)).length;
-
   return (
     <Wrapper>
       <TitleRow>
@@ -48,10 +50,7 @@ const RecruitSubscriberSection = ({
         <TextSelect
           value={interestPartFilter}
           options={[ALL_PART_FILTER, ...interestPartOptions]}
-          onChange={(value) => {
-            onInterestPartFilterChange(value);
-            setPage(1);
-          }}
+          onChange={onInterestPartFilterChange}
           ariaLabel="관심 파트 필터"
         />
       </TitleRow>
@@ -61,8 +60,8 @@ const RecruitSubscriberSection = ({
           전체선택
         </Button>
         <SelectionSummary>
-          <SelectedCount $active={selectedInScopeCount > 0}>선택 {selectedInScopeCount}명</SelectedCount>
-          <TotalCount>총 {subscribers.length}명</TotalCount>
+          <SelectedCount $active={selectedIds.size > 0}>선택 {selectedIds.size}명</SelectedCount>
+          <TotalCount>총 {totalCount}명</TotalCount>
         </SelectionSummary>
       </SelectAllRow>
 
@@ -84,13 +83,13 @@ const RecruitSubscriberSection = ({
         ) : (
           <>
             <Body>
-              {pageItems.map((subscriber, index) => (
-                <Row key={subscriber.id} $divider={index !== pageItems.length - 1}>
+              {subscribers.map((subscriber, index) => (
+                <Row key={subscriber.id} $divider={index !== subscribers.length - 1}>
                   <CheckboxCell>
                     <Checkbox
                       checked={selectedIds.has(subscriber.id)}
                       ariaLabel={`${subscriber.name} 개별 발송 선택`}
-                      onChange={() => onToggleSelect(subscriber.id)}
+                      onChange={() => onToggleSelect(subscriber)}
                     />
                   </CheckboxCell>
                   <NameCell>{subscriber.name}</NameCell>
@@ -104,7 +103,7 @@ const RecruitSubscriberSection = ({
               variant="compact"
               currentPage={currentPage}
               totalPage={totalPage}
-              onPageChange={setPage}
+              onPageChange={onPageChange}
             />
           </>
         )}
