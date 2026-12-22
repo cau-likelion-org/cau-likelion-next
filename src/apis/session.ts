@@ -2,7 +2,7 @@ import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
-import { fetchAllPages, PageResponse } from './pagination';
+import { PageResponse } from './pagination';
 
 export interface SessionListItem {
   id: number;
@@ -19,8 +19,14 @@ export interface SessionDetail extends SessionListItem {
   imageUrls: string[];
 }
 
-export const getSessionList = () => {
-  return fetchAllPages((params) => axios.get<PageResponse<SessionListItem>>(`${url}/api/gallery/sessions`, { params }));
+export interface SessionListParams {
+  generationNumber?: number;
+  partName?: string;
+  page: number;
+}
+
+export const getSessionList = (params: SessionListParams) => {
+  return axios.get<PageResponse<SessionListItem>>(`${url}/api/gallery/sessions`, { params }).then((res) => res.data);
 };
 
 export const getSession = (id: number) => {

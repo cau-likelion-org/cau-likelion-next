@@ -321,6 +321,15 @@ export interface RecruitmentTextRequest {
   subscriberIds: number[];
 }
 
+export const getSubscriberPage = (interestPartName: string | undefined, page: number, token: AuthTokens) => {
+  const authAxios = getAuthAxios(token);
+  return authAxios
+    .get<PageResponse<RecruitmentSubscriberResponse>>('/api/recruitment/subscribers', {
+      params: { interestPartName, page },
+    })
+    .then((res) => res.data);
+};
+
 export const getSubscribers = (interestPartName: string | undefined, token: AuthTokens) => {
   const authAxios = getAuthAxios(token);
   return fetchAllPages((page) =>
@@ -337,11 +346,11 @@ export const getSubscriberInterestParts = (token: AuthTokens) => {
 
 export const RECRUITMENT_TEXTS_QUERY_KEY = ['recruitmentTexts'];
 
-export const getRecruitmentTexts = (token: AuthTokens) => {
+export const getRecruitmentTexts = (token: AuthTokens, page: number) => {
   const authAxios = getAuthAxios(token);
-  return fetchAllPages((params) =>
-    authAxios.get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params }),
-  );
+  return authAxios
+    .get<PageResponse<RecruitmentTextResponse>>('/api/recruitment/texts', { params: { page } })
+    .then((res) => res.data);
 };
 
 export const createRecruitmentText = (form: RecruitmentTextRequest, token: AuthTokens) => {
