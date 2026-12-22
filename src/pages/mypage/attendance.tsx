@@ -31,7 +31,7 @@ import useTokenStore from 'src/store/useTokenStore';
 import useLoggedInOnly from 'src/hooks/useLoggedInOnly';
 import useToast from 'src/hooks/useToast';
 import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
-import { comparePartNames, excludeCommonPart } from '@utils/index';
+import { comparePartNames, comparePartThenName, excludeCommonPart } from '@utils/index';
 import { formatDate } from '@utils/date';
 import { isAdminRole, isFullAdminRole } from '@utils/role';
 import { Label } from '@utils/constant/color';
@@ -121,10 +121,9 @@ const MyPageAttendance = () => {
 
   const myRecords = [...(myAttendances ?? [])].sort((a, b) => b.weekNumber - a.weekNumber).map(toWeeklyRecord);
 
-  const members =
-    isPresident && selectedPart !== ALL_PART
-      ? (attendance ?? []).filter((member) => member.partName === selectedPart)
-      : (attendance ?? []);
+  const members = (attendance ?? [])
+    .filter((member) => !isPresident || selectedPart === ALL_PART || member.partName === selectedPart)
+    .sort((a, b) => comparePartThenName({ ...a, name: a.memberName }, { ...b, name: b.memberName }));
 
   const queryClient = useQueryClient();
   const { showToast, hideToast, toastProps } = useToast();

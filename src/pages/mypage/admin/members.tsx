@@ -29,7 +29,13 @@ import {
 import useToast from 'src/hooks/useToast';
 import useRoleGuard from 'src/apis/useRoleGuard';
 import useTokenStore from 'src/store/useTokenStore';
-import { comparePartNames, excludeCommonPart, toGenerationLabel, toGenerationOptions } from '@utils/index';
+import {
+  comparePartNames,
+  comparePartThenName,
+  excludeCommonPart,
+  toGenerationLabel,
+  toGenerationOptions,
+} from '@utils/index';
 import { canManageMemberRoles } from '@utils/role';
 import { ROLE_LABEL } from '@utils/constant';
 import { Label } from '@utils/constant/color';
@@ -164,17 +170,19 @@ const MyPageAdminMembers = () => {
     (role) => ROLE_LABEL[role],
   );
 
-  const filteredMembers = (members ?? []).filter((member) => {
-    if (nameQuery && !member.name.includes(nameQuery)) return false;
-    if (
-      generationValue !== ALL_FILTER &&
-      (member.generationNumber === null || toGenerationLabel(member.generationNumber) !== generationValue)
-    )
-      return false;
-    if (partValue !== ALL_FILTER && member.partName !== partValue) return false;
-    if (roleValue !== ALL_FILTER && ROLE_LABEL[member.role] !== roleValue) return false;
-    return true;
-  });
+  const filteredMembers = (members ?? [])
+    .filter((member) => {
+      if (nameQuery && !member.name.includes(nameQuery)) return false;
+      if (
+        generationValue !== ALL_FILTER &&
+        (member.generationNumber === null || toGenerationLabel(member.generationNumber) !== generationValue)
+      )
+        return false;
+      if (partValue !== ALL_FILTER && member.partName !== partValue) return false;
+      if (roleValue !== ALL_FILTER && ROLE_LABEL[member.role] !== roleValue) return false;
+      return true;
+    })
+    .sort(comparePartThenName);
 
   const saveMutation = useMutation({
     mutationFn: async ({ updates, deleteIds }: { updates: MemberEditUpdate[]; deleteIds: number[] }) => {

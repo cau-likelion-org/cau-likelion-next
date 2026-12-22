@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   comparePartNames,
+  comparePartThenName,
   excludeCommonPart,
   formatFileSize,
   getFileNameFromUrl,
@@ -77,6 +78,33 @@ describe('excludeCommonPart', () => {
   it('"공통" 파트만 제외한다', () => {
     const parts = [{ name: '기획' }, { name: '공통' }, { name: '프론트엔드' }];
     expect(excludeCommonPart(parts)).toEqual([{ name: '기획' }, { name: '프론트엔드' }]);
+  });
+});
+
+describe('comparePartThenName', () => {
+  it('파트 순서로 먼저 정렬하고, 같은 파트 안에서는 이름 가나다순으로 정렬한다', () => {
+    const members = [
+      { partName: '백엔드', name: '가나' },
+      { partName: '기획·디자인', name: '하늘' },
+      { partName: '백엔드', name: '가가' },
+      { partName: '프론트엔드', name: '다라' },
+      { partName: '기획·디자인', name: '나무' },
+    ];
+    expect([...members].sort(comparePartThenName)).toEqual([
+      { partName: '기획·디자인', name: '나무' },
+      { partName: '기획·디자인', name: '하늘' },
+      { partName: '프론트엔드', name: '다라' },
+      { partName: '백엔드', name: '가가' },
+      { partName: '백엔드', name: '가나' },
+    ]);
+  });
+
+  it('파트가 없는 회원은 맨 뒤에 둔다', () => {
+    const members = [
+      { partName: null, name: '가' },
+      { partName: '백엔드', name: '하' },
+    ];
+    expect([...members].sort(comparePartThenName).map((member) => member.name)).toEqual(['하', '가']);
   });
 });
 
