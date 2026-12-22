@@ -181,7 +181,6 @@ const GuideTitle = styled.p`
 
 const GuideText = styled.p`
   margin: 0;
-  word-break: keep-all;
   color: ${Label.alternative};
   ${typographyCss(Typography.label1Normal.regular)}
 `;

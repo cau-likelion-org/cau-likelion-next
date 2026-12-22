@@ -41,7 +41,6 @@ const NoticeTitle = styled.p`
 
 const NoticeText = styled.p`
   margin: 0;
-  word-break: keep-all;
   color: ${Label.alternative};
   ${typographyCss(Typography.body1Normal.medium)}
 `;

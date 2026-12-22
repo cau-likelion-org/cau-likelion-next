@@ -188,7 +188,6 @@ const Consent = styled.p`
   ${typographyCss(Typography.label2.regular)}
   color: ${Label.alternative};
   text-align: center;
-  word-break: keep-all;
   margin: 0;
   padding: 0 28px;
 `;
@@ -216,7 +215,6 @@ const PromoText = styled.p`
   ${typographyCss(Typography.label2.regular)}
   color: ${Label.alternative};
   text-align: center;
-  word-break: keep-all;
   text-wrap: pretty;
   margin: 0;
 `;

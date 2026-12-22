@@ -209,7 +209,6 @@ const TitleGroup = styled.div`
 
 const Title = styled.h1`
   margin: 0;
-  word-break: keep-all;
   ${typographyCss(Typography.display2.bold)}
 
   ${media.xs} {

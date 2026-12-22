@@ -42,7 +42,6 @@ const Box = styled.div`
 const Message = styled.p`
   margin: 0;
   white-space: pre-line;
-  word-break: keep-all;
   text-align: center;
   color: ${Label.strong};
   ${typographyCss(Typography.body1Normal.medium)}

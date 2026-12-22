@@ -5,8 +5,6 @@ import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
 const RecruitPageHeader = styled(PageHeader)`
-  word-break: keep-all;
-
   ${media.xs} {
     gap: 22px;
     padding-top: 44px;
