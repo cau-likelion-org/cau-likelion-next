@@ -92,7 +92,7 @@ export const toProjectFormValues = (data: ProjectResponseDto | undefined): Proje
   return {
     title: data?.title ?? '',
     subtitle: data?.tagline ?? '',
-    description: data?.summary ?? '',
+    description: data?.summary?.replace(/\\n/g, '\n') ?? '',
     generation: data ? String(data.generationNumber) : '',
     category: data ? PROJECT_CATEGORY_LABEL[data.category] : PROJECT_CATEGORY_OPTIONS[0],
     teamName: data?.teamName ?? '',

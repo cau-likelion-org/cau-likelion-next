@@ -238,7 +238,8 @@ const DateRow = styled.div`
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  width: 100%;
+  width: 482px;
+  max-width: 100%;
 `;
 
 const ActionArea = styled.div`

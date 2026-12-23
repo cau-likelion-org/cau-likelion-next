@@ -33,7 +33,7 @@ import { INACTIVE_MEMBER_NOTICE_KEY } from '@utils/constant';
 import { comparePartNames, excludeCommonPart } from '@utils/index';
 import { isAdminRole, isFullAdminRole } from '@utils/role';
 import { IcPlus } from '@assets/svg';
-import { Fill, Label, Line } from '@utils/constant/color';
+import { Fill, Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 import useUserProfile from 'src/apis/useUserProfile';
@@ -263,21 +263,13 @@ const CreateButton = styled.button`
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  padding: 6px 12px;
-  border: 1px solid ${Line.normal};
+  padding: 7px 14px;
+  border: none;
   border-radius: 8px;
-  background: none;
-  color: ${Label.normal};
+  background-color: ${Fill.normal};
+  color: ${Label.neutral};
   cursor: pointer;
-  ${typographyCss(Typography.body2Normal.medium)}
-
-  ${media.xs} {
-    padding: 7px 14px;
-    border: none;
-    background-color: ${Fill.normal};
-    color: ${Label.neutral};
-    ${typographyCss({ ...Typography.label2.bold, fontWeight: 500 })}
-  }
+  ${typographyCss({ ...Typography.label2.bold, fontWeight: 500 })}
 
   ${media.mobileDevice} {
     display: none;

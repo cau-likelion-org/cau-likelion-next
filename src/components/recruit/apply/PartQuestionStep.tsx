@@ -31,6 +31,7 @@ import { parseKstDateTime } from '@utils/date';
 import { toRecruitQuestions } from '@utils/recruitQuestion';
 import { isUnfilled } from '@utils/validation';
 import { media } from '@utils/constant/breakpoint';
+import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ApplyFieldHeading from './ApplyFieldHeading';
 import ApplyFileField from './ApplyFileField';
@@ -420,7 +421,18 @@ const Field = styled.div`
 const ChoiceList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 8px;
+
+  > div {
+    padding: 12px 20px;
+  }
+
+  label {
+    padding: 0;
+    ${typographyCss(Typography.body1Normal.regular)}
+  }
 `;
 
 const Actions = styled.div`

@@ -99,6 +99,12 @@ describe('toInitialImageSlots', () => {
 });
 
 describe('toProjectPayload', () => {
+  it('설명에 글자로 저장된 \\n은 줄바꿈으로 불러와 저장한다', () => {
+    const values = toProjectFormValues({ ...project, summary: '첫 줄\\n둘째 줄' });
+    expect(values.description).toBe('첫 줄\n둘째 줄');
+    expect(toProjectPayload(values, project.generationId)?.summary).toBe('첫 줄\n둘째 줄');
+  });
+
   it('불러온 값을 그대로 저장하면 서버에 같은 내용을 보낸다', () => {
     const payload = toProjectPayload(toProjectFormValues(project), project.generationId);
     expect(payload).toEqual({

@@ -20,6 +20,8 @@ import {
 } from 'src/apis/signUp';
 import { excludeCommonPart } from '@utils/index';
 import { isUnfilled } from '@utils/validation';
+import { media } from '@utils/constant/breakpoint';
+import { Typography, typographyCss } from '@utils/constant/typography';
 import { track, newAttemptId } from 'src/lib/amplitude';
 
 const classifyFailureReason = (error: unknown): 'validation_error' | 'network_error' | 'server_error' => {
@@ -172,6 +174,10 @@ const Wrapper = styled.div`
   gap: 78px;
   width: 520px;
   max-width: 100%;
+
+  ${media.xs} {
+    padding: 0 15px;
+  }
 `;
 
 const ContentGroup = styled.div`
@@ -192,6 +198,11 @@ const FieldGroup = styled.div`
   align-items: flex-start;
   gap: 39px;
   width: 100%;
+
+  label,
+  label + span {
+    ${typographyCss(Typography.title3.bold)}
+  }
 `;
 
 const SubmitButton = styled(Button)`
