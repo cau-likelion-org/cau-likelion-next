@@ -7,8 +7,10 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 import Chip from '../chip/Chip';
 import {
   FieldDescription,
+  FieldHeadingGroup,
   FieldStatus,
   FieldStatusIcon,
+  getDescribedBy,
   getFieldBackground,
   getFieldBoxShadow,
 } from '@common/fieldStatus/FieldStatus';
@@ -28,6 +30,7 @@ export interface SelectProps {
   heading?: string;
   required?: boolean;
   description?: string;
+  caption?: string;
   disabled?: boolean;
   readOnly?: boolean;
   hideValue?: boolean;
@@ -50,6 +53,7 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
     heading,
     required = false,
     description,
+    caption,
     disabled = false,
     readOnly = false,
     hideValue = false,
@@ -64,15 +68,25 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
   const generatedId = useId();
   const selectId = id ?? generatedId;
   const descriptionId = description ? `${selectId}-description` : undefined;
+  const captionId = caption ? `${selectId}-caption` : undefined;
   const isInteractive = !disabled && !readOnly;
 
   return (
     <Wrapper className={className}>
-      {heading && (
-        <Heading>
-          <HeadingLabel htmlFor={selectId}>{heading}</HeadingLabel>
-          {required && <Required>*</Required>}
-        </Heading>
+      {(heading || caption) && (
+        <FieldHeadingGroup>
+          {heading && (
+            <Heading>
+              <HeadingLabel htmlFor={selectId}>{heading}</HeadingLabel>
+              {required && <Required>*</Required>}
+            </Heading>
+          )}
+          {caption && (
+            <FieldDescription id={captionId} $status="normal">
+              {caption}
+            </FieldDescription>
+          )}
+        </FieldHeadingGroup>
       )}
       <Trigger
         ref={ref}
@@ -90,7 +104,7 @@ const Select = forwardRef<HTMLDivElement, SelectProps & { id?: string }>(functio
         aria-disabled={disabled || readOnly}
         aria-haspopup="listbox"
         aria-expanded={ariaExpanded}
-        aria-describedby={descriptionId}
+        aria-describedby={getDescribedBy(captionId, descriptionId)}
         aria-invalid={status === 'negative'}
         $status={status}
         $disabled={disabled}

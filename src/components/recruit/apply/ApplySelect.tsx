@@ -11,10 +11,11 @@ export interface ApplySelectProps {
   value: string;
   status?: FieldStatus;
   description?: string;
+  caption?: string;
   onChange: (value: string) => void;
 }
 
-const ApplySelect = ({ heading, options, value, status, description, onChange }: ApplySelectProps) => (
+const ApplySelect = ({ heading, options, value, status, description, caption, onChange }: ApplySelectProps) => (
   <StyledSelect
     fullWidth
     heading={heading}
@@ -25,6 +26,7 @@ const ApplySelect = ({ heading, options, value, status, description, onChange }:
     value={value}
     status={status}
     description={description}
+    caption={caption}
     onChange={onChange}
   />
 );

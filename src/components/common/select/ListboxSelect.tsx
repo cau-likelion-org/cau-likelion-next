@@ -18,6 +18,7 @@ interface ListboxSelectProps {
   ariaLabel?: string;
   status?: 'normal' | 'positive' | 'negative';
   description?: string;
+  caption?: string;
   leadingIcon?: ReactNode;
   hideValue?: boolean;
   fullWidth?: boolean;
@@ -36,6 +37,7 @@ const ListboxSelect = ({
   ariaLabel,
   status,
   description,
+  caption,
   leadingIcon,
   hideValue,
   fullWidth = false,
@@ -78,6 +80,7 @@ const ListboxSelect = ({
         aria-controls={listId}
         status={status}
         description={description}
+        caption={caption}
         leadingIcon={leadingIcon}
         hideValue={hideValue}
       >
