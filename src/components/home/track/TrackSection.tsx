@@ -159,7 +159,7 @@ const BulletBox = styled.ul`
   flex: 1 0 0;
   min-width: 0;
   margin: 0;
-  padding: 22px;
+  padding: 32px;
   border-radius: 8px;
   background-color: ${BackgroundWhite.tertiary};
   ${typographyCss(Typography.body1Normal.medium)}
@@ -176,6 +176,7 @@ const BulletBox = styled.ul`
   ${media.xs} {
     flex: 0 0 auto;
     width: 100%;
+    padding: 22px;
   }
 `;
 
