@@ -5,8 +5,10 @@ import { Fill, Label, Line, Orange, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import {
   FieldDescription,
+  FieldHeadingGroup,
   FieldStatus,
   FieldStatusIcon,
+  getDescribedBy,
   getFieldBackground,
   getFieldBoxShadow,
 } from '@common/fieldStatus/FieldStatus';
@@ -23,6 +25,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   heading?: string;
   required?: boolean;
   description?: string;
+  caption?: string;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   trailingButton?: TrailingButtonConfig;
@@ -35,6 +38,7 @@ const TextField = ({
   heading,
   required = false,
   description,
+  caption,
   leadingIcon,
   trailingIcon,
   trailingButton,
@@ -47,6 +51,7 @@ const TextField = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const descriptionId = description ? `${inputId}-description` : undefined;
+  const captionId = caption ? `${inputId}-caption` : undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   const leadingRef = useRef<HTMLSpanElement>(null);
 
@@ -62,11 +67,20 @@ const TextField = ({
 
   return (
     <Wrapper className={className}>
-      {heading && (
-        <Heading>
-          <HeadingLabel htmlFor={inputId}>{heading}</HeadingLabel>
-          {required && <Required>*</Required>}
-        </Heading>
+      {(heading || caption) && (
+        <FieldHeadingGroup>
+          {heading && (
+            <Heading>
+              <HeadingLabel htmlFor={inputId}>{heading}</HeadingLabel>
+              {required && <Required>*</Required>}
+            </Heading>
+          )}
+          {caption && (
+            <FieldDescription id={captionId} $status="normal">
+              {caption}
+            </FieldDescription>
+          )}
+        </FieldHeadingGroup>
       )}
       <InputRow>
         <InputWrapper
@@ -87,7 +101,7 @@ const TextField = ({
             disabled={disabled}
             readOnly={readOnly}
             aria-invalid={status === 'negative'}
-            aria-describedby={descriptionId}
+            aria-describedby={getDescribedBy(captionId, descriptionId)}
             $readOnly={readOnly}
             {...inputProps}
           />

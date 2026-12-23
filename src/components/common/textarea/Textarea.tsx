@@ -5,8 +5,10 @@ import { Label, Status } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import {
   FieldDescription,
+  FieldHeadingGroup,
   FieldStatus,
   FieldStatusIcon,
+  getDescribedBy,
   getFieldBackground,
   getFieldBoxShadow,
 } from '@common/fieldStatus/FieldStatus';
@@ -22,6 +24,7 @@ export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   heading?: string;
   required?: boolean;
   description?: string;
+  caption?: string;
   bottomLeadingContent?: ReactNode;
   bottomTrailingContent?: ReactNode;
 }
@@ -41,6 +44,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
     heading,
     required = false,
     description,
+    caption,
     bottomLeadingContent,
     bottomTrailingContent,
     disabled = false,
@@ -54,6 +58,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
   const generatedId = useId();
   const textareaId = id ?? generatedId;
   const descriptionId = description ? `${textareaId}-description` : undefined;
+  const captionId = caption ? `${textareaId}-caption` : undefined;
   const hasStatusIcon = status !== 'normal';
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => textareaRef.current as HTMLTextAreaElement);
@@ -70,11 +75,20 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
 
   return (
     <Wrapper className={className}>
-      {heading && (
-        <Heading>
-          <HeadingLabel htmlFor={textareaId}>{heading}</HeadingLabel>
-          {required && <Required>*</Required>}
-        </Heading>
+      {(heading || caption) && (
+        <FieldHeadingGroup>
+          {heading && (
+            <Heading>
+              <HeadingLabel htmlFor={textareaId}>{heading}</HeadingLabel>
+              {required && <Required>*</Required>}
+            </Heading>
+          )}
+          {caption && (
+            <FieldDescription id={captionId} $status="normal">
+              {caption}
+            </FieldDescription>
+          )}
+        </FieldHeadingGroup>
       )}
       <InputWrapper $status={status} $disabled={disabled} $readOnly={readOnly} onMouseDown={focusTextarea}>
         <StyledTextarea
@@ -89,7 +103,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textare
           $readOnly={readOnly}
           style={maxHeight ? { maxHeight } : undefined}
           aria-invalid={status === 'negative'}
-          aria-describedby={descriptionId}
+          aria-describedby={getDescribedBy(captionId, descriptionId)}
           {...textareaProps}
         />
         <StatusIcon status={status} />

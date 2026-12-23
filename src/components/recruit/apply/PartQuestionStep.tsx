@@ -251,7 +251,8 @@ const PartQuestionForm = ({
                 maxLength={Number(question.maxLength) || undefined}
                 value={text}
                 status={toFieldStatus(error)}
-                description={error ?? (question.description || undefined)}
+                caption={question.description || undefined}
+                description={error}
                 bottomTrailingContent={
                   question.maxLength && (
                     <Count>
@@ -279,7 +280,8 @@ const PartQuestionForm = ({
                 placeholder="https://"
                 value={text}
                 status={toFieldStatus(error)}
-                description={error ?? (question.description || undefined)}
+                caption={question.description || undefined}
+                description={error}
                 onChange={(event) => changeText(question.id, event.target.value.replace(/\n/g, ''))}
               />
             );
@@ -296,7 +298,7 @@ const PartQuestionForm = ({
                 file={files[question.id]?.file}
                 showFileSize
                 loading={uploadMutation.isPending && uploadMutation.variables?.id === question.id}
-                description={question.description || undefined}
+                caption={question.description || undefined}
                 error={error}
                 onSelect={(file) => selectFile(question.id, file)}
                 onRemove={() => removeFile(question.id)}
@@ -308,7 +310,11 @@ const PartQuestionForm = ({
           const ChoiceControl = question.type === 'SINGLE_CHOICE' ? Radio : Checkbox;
           return (
             <Field key={question.id} aria-invalid={!!error} tabIndex={-1}>
-              <ApplyFieldHeading title={heading} required={question.isRequired} />
+              <ApplyFieldHeading
+                title={heading}
+                required={question.isRequired}
+                caption={question.description || undefined}
+              />
               <ChoiceList>
                 {question.choices.map((choice) => (
                   <ChoiceControl
@@ -319,9 +325,7 @@ const PartQuestionForm = ({
                   />
                 ))}
               </ChoiceList>
-              {(error ?? question.description) && (
-                <FieldDescription $status={toFieldStatus(error)}>{error ?? question.description}</FieldDescription>
-              )}
+              {error && <FieldDescription $status="negative">{error}</FieldDescription>}
             </Field>
           );
         })}

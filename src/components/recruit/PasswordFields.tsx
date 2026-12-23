@@ -69,7 +69,8 @@ const PasswordFields = ({
           />
         }
         status={toFieldStatus(passwordError)}
-        description={passwordError ?? PASSWORD_CAPTION}
+        caption={PASSWORD_CAPTION}
+        description={passwordError}
         onChange={(event) => onPasswordChange(event.target.value)}
         onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
       />

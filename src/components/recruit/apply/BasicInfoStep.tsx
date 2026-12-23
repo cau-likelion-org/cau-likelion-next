@@ -252,7 +252,7 @@ const BasicInfoForm = ({
             heading="이메일"
             value={applicant.email}
             disabled
-            description="본인 확인 단계에서 입력한 정보는 수정할 수 없습니다."
+            caption="본인 확인 단계에서 입력한 정보는 수정할 수 없습니다."
           />
         </ProfileGroup>
         <ApplyTextarea
@@ -280,7 +280,8 @@ const BasicInfoForm = ({
           options={options.grades}
           value={grade}
           status={toFieldStatus(errors.grade)}
-          description={errors.grade ?? '3월 기준으로 선택해주세요.'}
+          caption="3월 기준으로 선택해주세요."
+          description={errors.grade}
           onChange={setGrade}
         />
         <ApplyTextarea
@@ -298,7 +299,8 @@ const BasicInfoForm = ({
           options={options.enrollments}
           value={enrollmentStatus}
           status={toFieldStatus(errors.enrollmentStatus)}
-          description={errors.enrollmentStatus ?? '3월 기준으로 선택해주세요.'}
+          caption="3월 기준으로 선택해주세요."
+          description={errors.enrollmentStatus}
           onChange={setEnrollmentStatus}
         />
         <ApplyFileField
@@ -309,7 +311,7 @@ const BasicInfoForm = ({
           accept=".jpg,.jpeg,.png"
           file={portalImage?.file}
           loading={portalUploadMutation.isPending}
-          description="필요한 영역 외 개인정보는 가려주세요."
+          caption="필요한 영역 외 개인정보는 가려주세요."
           error={errors.portalImage}
           onSelect={changePortalImage}
           onRemove={() => setPortalImage(null)}

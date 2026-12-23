@@ -15,6 +15,15 @@ export const getFieldBoxShadow = (status: FieldStatus, disabled: boolean) => {
   return `inset 0 0 0 1px ${Line.normal}, 0 1px 2px -1px rgba(23, 23, 23, 0.1)`;
 };
 
+export const getDescribedBy = (...ids: (string | undefined)[]) => ids.filter(Boolean).join(' ') || undefined;
+
+export const FieldHeadingGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+`;
+
 export const FieldStatusIcon = ({ className, status }: { className?: string; status: FieldStatus }) => {
   if (status === 'normal') return null;
 

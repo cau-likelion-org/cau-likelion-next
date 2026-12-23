@@ -22,7 +22,7 @@ export interface ApplyFileFieldProps {
   file?: File;
   showFileSize?: boolean;
   loading?: boolean;
-  description?: string;
+  caption?: string;
   error?: string;
   onSelect: (file: File) => void;
   onRemove: () => void;
@@ -37,13 +37,12 @@ const ApplyFileField = ({
   file,
   showFileSize = false,
   loading = false,
-  description,
+  caption,
   error,
   onSelect,
   onRemove,
 }: ApplyFileFieldProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const message = error ?? description;
 
   const changeFile = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0];
@@ -54,7 +53,7 @@ const ApplyFileField = ({
 
   return (
     <Wrapper>
-      <ApplyFieldHeading title={heading} required={required} trailing={headingTrailing} />
+      <ApplyFieldHeading title={heading} required={required} trailing={headingTrailing} caption={caption} />
       {/* [다음]을 눌렀을 때 첫 오류 위치로 스크롤하기 위한 기준점 (useScrollToFirstError가 aria-invalid로 찾는다) */}
       <ErrorAnchor aria-invalid={!!error} tabIndex={-1}>
         {file ? (
@@ -66,7 +65,7 @@ const ApplyFileField = ({
               leadingIcon={<IcDocument width={22} height={22} />}
               trailingContent={showFileSize && <FileSize>{formatFileSize(file.size)}</FileSize>}
               status={toFieldStatus(error)}
-              description={message}
+              description={error}
             />
             <AttachedRemove>
               <RemoveButton type="button" aria-label={`${heading} 삭제`} onClick={onRemove}>
@@ -87,7 +86,7 @@ const ApplyFileField = ({
         )}
       </ErrorAnchor>
       <HiddenFileInput ref={inputRef} type="file" accept={accept} aria-label={heading} onChange={changeFile} />
-      {!file && message && <FieldDescription $status={toFieldStatus(error)}>{message}</FieldDescription>}
+      {!file && error && <FieldDescription $status="negative">{error}</FieldDescription>}
     </Wrapper>
   );
 };
