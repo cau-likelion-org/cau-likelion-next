@@ -9,7 +9,7 @@ import ChungAngLogo from 'src/assets/svg/logo/logo-chungang-symbol.svg';
 import IcMenu from 'src/assets/svg/icon/ic-menu.svg';
 import IcClose from 'src/assets/svg/icon/ic-close.svg';
 import { BackgroundColor, Label } from '@utils/constant/color';
-import { media } from '@utils/constant/breakpoint';
+import { media, MobileNavBarHeight } from '@utils/constant/breakpoint';
 import MobileNavMenu from './MobileNavMenu';
 
 const MobileNavBar = () => {
@@ -56,7 +56,7 @@ const Wrapper = styled.div`
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  height: calc(60px + env(safe-area-inset-top, 0px));
+  height: calc(${MobileNavBarHeight}px + env(safe-area-inset-top, 0px));
   padding: 0 20px;
   padding-top: env(safe-area-inset-top, 0px);
   background-color: ${BackgroundColor};
