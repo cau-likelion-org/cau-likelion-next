@@ -85,10 +85,17 @@ export const deriveDraftKey = async (email: string, password: string) => {
     },
     baseKey,
     { name: 'AES-GCM', length: 256 },
-    false,
+    true,
     ['encrypt', 'decrypt'],
   );
 };
+
+// 새로고침해도 이어 쓸 수 있도록 탭이 열려 있는 동안 sessionStorage에 키를 둔다
+export const exportDraftKey = async (key: CryptoKey) =>
+  toBase64(new Uint8Array(await crypto.subtle.exportKey('raw', key)));
+
+export const importDraftKey = (raw: string) =>
+  crypto.subtle.importKey('raw', fromBase64(raw), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
 
 // 저장소가 꽉 찼거나 막혀 있으면 false를 돌려준다
 export const saveApplyDraft = async (email: string, key: CryptoKey, draft: ApplyDraft, expiresAt: string) => {

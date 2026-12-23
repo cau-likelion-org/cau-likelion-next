@@ -135,6 +135,9 @@ export interface MyApplicationResponse {
 
 const withApplicantToken = (accessToken: string) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
 
+export const isApplicantUnauthorizedError = (error: unknown) =>
+  axios.isAxiosError(error) && error.response?.status === 401;
+
 export const loginApplicant = (payload: { email: string; password: string }) => {
   return axios
     .post<{ accessToken: string }>(`${url}/api/recruitment/applicants/login`, payload)

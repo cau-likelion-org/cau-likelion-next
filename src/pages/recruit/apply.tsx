@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
+import Alert from '@common/alert/Alert';
 import LeaveConfirmAlert from '@common/alert/LeaveConfirmAlert';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Toast from '@common/toast/Toast';
@@ -14,6 +15,7 @@ import BasicInfoStep from '@recruit/apply/BasicInfoStep';
 import IdentityStep from '@recruit/apply/IdentityStep';
 import PartQuestionStep from '@recruit/apply/PartQuestionStep';
 import useApplyDraftAutosave from '@recruit/apply/useApplyDraftAutosave';
+import { decodeJwtExpiry } from 'src/apis/authAxios';
 import { ApplicantProfile, ApplicationBasicRequest } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import useLeaveGuard from 'src/hooks/useLeaveGuard';
@@ -29,7 +31,20 @@ import {
 } from '@utils/applyDraft';
 import { media } from '@utils/constant/breakpoint';
 
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
 const RecruitApply = () => {
+  const isRestored = useApplicantSessionStore((state) => state.isRestored);
+  const restoreSession = useApplicantSessionStore((state) => state.restoreSession);
+
+  useEffect(() => {
+    void restoreSession();
+  }, [restoreSession]);
+
+  return isRestored ? <ApplyContent /> : null;
+};
+
+const ApplyContent = () => {
   const router = useRouter();
   const { data: recruit, isPending: isRecruitPending } = useRecruitInfo();
   // 접수 기간에 들어왔다면 작성 중에 마감돼도 내보내지 않는다 (마감 후 제출은 지각 제출로 접수된다)
@@ -104,7 +119,7 @@ const RecruitApply = () => {
       },
     [basicDraft, answersDraft, restoredAnswers],
   );
-  const { isConfirmOpen, confirmLeave, cancelLeave } = useLeaveGuard(
+  const { isConfirmOpen, confirmLeave, cancelLeave, allowLeave } = useLeaveGuard(
     !!currentDraft && !submittedAt && (currentDraft.hasFiles || !isEmptyApplyDraft(currentDraft)),
   );
 
@@ -114,6 +129,26 @@ const RecruitApply = () => {
     applyEndAt: recruit?.applyEndAt,
     isPaused: !!submittedAt || isDraftChoicePending,
   });
+
+  const isExpired = useApplicantSessionStore((state) => state.isExpired);
+  const expireSession = useApplicantSessionStore((state) => state.expireSession);
+
+  useEffect(() => {
+    if (!session || submittedAt) return;
+    const expiresAt = decodeJwtExpiry(session.accessToken);
+    const delay = expiresAt === null ? null : expiresAt - Date.now();
+    // setTimeout은 약 24.8일을 넘기면 바로 실행되므로 그보다 긴 토큰은 401로만 알아챈다
+    if (delay === null || delay > MAX_TIMEOUT_MS) return;
+    const timer = setTimeout(expireSession, Math.max(0, delay));
+    return () => clearTimeout(timer);
+  }, [session, submittedAt, expireSession]);
+
+  // 작성하던 내용은 브라우저에 남아 있어, 다시 로그인하면 불러올 수 있다
+  const goToLogin = async () => {
+    allowLeave();
+    await router.replace('/recruit/history');
+    clearSession();
+  };
 
   // 지원서 작성은 접수 기간 중 [지원하기]로만 들어올 수 있다
   useEffect(() => {
@@ -238,6 +273,13 @@ const RecruitApply = () => {
             setIsPrevConfirmOpen(false);
             goToStep('basic');
           }}
+        />
+      )}
+      {isExpired && (
+        <Alert
+          heading="로그인 유효 시간이 만료되었습니다."
+          body="다시 로그인하면 작성하던 내용을 불러와 이어서 작성할 수 있습니다."
+          actions={[{ label: '확인', variant: 'primary', onClick: goToLogin }]}
         />
       )}
     </Wrapper>

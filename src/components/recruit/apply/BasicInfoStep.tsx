@@ -11,6 +11,7 @@ import TextField from '@common/textField/TextField';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
+import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import {
   APPLY_FORM_OPTIONS_QUERY_KEY,
   ApplicantProfile,
@@ -19,6 +20,7 @@ import {
   checkStudentNumber,
   getApplyFormOptions,
   getInterviewTimes,
+  isApplicantUnauthorizedError,
   uploadApplicantFile,
 } from 'src/apis/recruitment';
 import { comparePartNames } from '@utils/index';
@@ -159,6 +161,8 @@ const BasicInfoForm = ({
     interviewSlots: requiredError(interviewSlots.length < MIN_INTERVIEW_SLOTS),
   };
 
+  const expireSession = useApplicantSessionStore((state) => state.expireSession);
+
   const duplicateCheckMutation = useMutation({
     mutationFn: (checkedStudentId: string) => checkStudentNumber(accessToken, checkedStudentId),
     networkMode: 'always',
@@ -181,7 +185,8 @@ const BasicInfoForm = ({
       // 중복 오류는 학번 칸에 표시되므로 그 위치로 스크롤한다
       validate(true);
     },
-    onError: (_, checkedStudentId) => {
+    onError: (error, checkedStudentId) => {
+      if (isApplicantUnauthorizedError(error)) return expireSession();
       setCheckFailedStudentId(checkedStudentId);
       validate(true);
     },
@@ -191,8 +196,11 @@ const BasicInfoForm = ({
     mutationFn: (file: File) => uploadApplicantFile(accessToken, 'CAPTURE', file),
     networkMode: 'always',
     onSuccess: (key, file) => setPortalImage({ file, key }),
-    onError: (error) =>
-      isUploadLimitError(error) ? setIsUploadLimitOpen(true) : setPortalImageError(UPLOAD_ERROR_MESSAGE),
+    onError: (error) => {
+      if (isApplicantUnauthorizedError(error)) return expireSession();
+      if (isUploadLimitError(error)) return setIsUploadLimitOpen(true);
+      setPortalImageError(UPLOAD_ERROR_MESSAGE);
+    },
   });
 
   const changePortalImage = (file: File) => {

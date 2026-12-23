@@ -1,7 +1,7 @@
-import axios, { AxiosAdapter } from 'axios';
+import axios, { AxiosAdapter, AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApplicantResultResponse, getLatestApplicantResult } from './recruitment';
+import { ApplicantResultResponse, getLatestApplicantResult, isApplicantUnauthorizedError } from './recruitment';
 
 vi.mock('src/lib/env', () => ({ env: { apiUrl: 'https://api.test' } }));
 
@@ -57,5 +57,27 @@ describe('getLatestApplicantResult', () => {
 
     await expect(getLatestApplicantResult('token')).resolves.toMatchObject({ stage: 'DOCUMENT', status: 'EVALUATING' });
     expect(requestedUrls()).toHaveLength(1);
+  });
+});
+
+describe('isApplicantUnauthorizedError', () => {
+  const errorWithStatus = (status: number) =>
+    new AxiosError('failed', String(status), undefined, null, {
+      data: null,
+      status,
+      statusText: '',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
+
+  it('401 응답만 지원자 토큰이 유효하지 않은 것으로 본다', () => {
+    expect(isApplicantUnauthorizedError(errorWithStatus(401))).toBe(true);
+    expect(isApplicantUnauthorizedError(errorWithStatus(403))).toBe(false);
+    expect(isApplicantUnauthorizedError(errorWithStatus(500))).toBe(false);
+  });
+
+  it('응답이 없는 네트워크 오류는 401로 보지 않는다', () => {
+    expect(isApplicantUnauthorizedError(new AxiosError('Network Error'))).toBe(false);
+    expect(isApplicantUnauthorizedError(new Error('failed'))).toBe(false);
   });
 });
