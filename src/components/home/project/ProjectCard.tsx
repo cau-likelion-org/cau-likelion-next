@@ -3,10 +3,10 @@ import { useState } from 'react';
 import styled from 'styled-components';
 
 import ContentBadge from '@common/badge/ContentBadge';
+import AwardBanner from '@common/card/AwardBanner';
 import ThumbnailPlaceholder from '@common/thumbnail/ThumbnailPlaceholder';
-import { IcTrophy } from '@assets/svg';
 import { PROJECT_CATEGORY_LABEL, ProjectCategory } from 'src/apis/project';
-import { Black, Label, Line, Orange } from '@utils/constant/color';
+import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
 
@@ -41,12 +41,7 @@ const ProjectCard = ({ title, generationNumber, category, banner, thumbnail, hre
           ) : (
             <ThumbnailPlaceholder />
           )}
-          {banner && (
-            <AwardBanner>
-              <IcTrophy width={24} height={24} />
-              <AwardText>{banner}</AwardText>
-            </AwardBanner>
-          )}
+          {banner && <AwardBanner text={banner} size="large" />}
         </ThumbnailArea>
         <Info>
           <Name>{title}</Name>
@@ -88,29 +83,6 @@ const ThumbnailArea = styled.div`
     height: 100%;
     object-fit: cover;
   }
-`;
-
-const AwardBanner = styled.div`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  background-color: ${Black.b900};
-`;
-
-const AwardText = styled.p`
-  ${typographyCss(Typography.heading1.bold)}
-  flex: 1 0 0;
-  min-width: 0;
-  color: ${Orange.o500};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
 `;
 
 const Name = styled.p`

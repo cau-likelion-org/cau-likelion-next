@@ -190,6 +190,7 @@ export interface AdminProjectListItem {
   title: string;
   generationNumber: number;
   category: ProjectCategory;
+  banner: string;
   isExposed: boolean;
   thumbnail: string;
 }

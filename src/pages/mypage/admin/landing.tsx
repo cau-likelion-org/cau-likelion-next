@@ -96,6 +96,7 @@ const projectToLocal = (project: AdminProjectListItem): FeaturedProject => ({
   category: PROJECT_CATEGORY_LABEL[project.category],
   selected: project.isExposed,
   thumbnail: project.thumbnail,
+  banner: project.banner,
 });
 
 const MyPageAdminLanding = () => {

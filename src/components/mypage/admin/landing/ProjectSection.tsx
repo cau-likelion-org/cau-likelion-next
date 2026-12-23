@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 
 import Card from '@common/card/Card';
+import AwardBanner from '@common/card/AwardBanner';
 import { FieldDescription } from '@common/fieldStatus/FieldStatus';
 import Checkbox from '@common/checkbox/Checkbox';
 import ContentBadge from '@common/badge/ContentBadge';
@@ -20,6 +21,7 @@ export interface FeaturedProject {
   category: string;
   selected: boolean;
   thumbnail: string;
+  banner: string;
 }
 
 export const MIN_EXPOSED_PROJECT_COUNT = 5;
@@ -104,6 +106,7 @@ const ProjectSection = ({
             thumbnailSrc={project.thumbnail}
             thumbnailAlt={project.name}
             thumbnailRatio={246 / 138.375}
+            thumbnailOverlay={project.banner && <AwardBanner text={project.banner} />}
             bottomContent={
               <CardFooter>
                 <BadgeRow>
