@@ -177,6 +177,13 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
         );
       }
       afterSave('변경사항이 저장되었습니다.');
+      // 공개 후 합격으로 바꾼 지원자는 면접 정보가 저장될 때까지 지원자에게 이전 결과(불합격)가 보인다
+      const missingInterview = Object.entries(results).some(
+        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(interviews[Number(id)]),
+      );
+      if (stage === 'DOCUMENT' && isPublished && missingInterview) {
+        setNotice('면접 정보를 입력해야\n지원자에게 합격이 보입니다.');
+      }
     },
   });
   const interviewMutation = useMutation({
@@ -244,15 +251,6 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
 
   const saveResults = () => {
     if (isLocked) return;
-    if (stage === 'DOCUMENT' && isPublished) {
-      const missingInterview = Object.entries(resultPending).some(
-        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(interviews[Number(id)]),
-      );
-      if (missingInterview) {
-        setNotice('합격으로 바꾼 지원자의 면접 정보를\n먼저 저장해 주세요.');
-        return;
-      }
-    }
     confirmOrRun(() => resultMutation.mutate(resultPending));
   };
 
