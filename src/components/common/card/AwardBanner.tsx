@@ -10,7 +10,7 @@ interface AwardBannerProps {
 }
 
 const AwardBanner = ({ text, size = 'medium' }: AwardBannerProps) => (
-  <Wrapper>
+  <Wrapper $size={size}>
     <IcTrophy width={24} height={24} />
     <Text $size={size}>{text}</Text>
   </Wrapper>
@@ -18,14 +18,14 @@ const AwardBanner = ({ text, size = 'medium' }: AwardBannerProps) => (
 
 export default AwardBanner;
 
-const Wrapper = styled.div`
+const Wrapper = styled.div<{ $size: 'medium' | 'large' }>`
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: ${({ $size }) => ($size === 'large' ? 10 : 12)}px;
   padding: 12px;
   background-color: ${Black.b900};
 `;
