@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
@@ -13,7 +13,7 @@ import { COMMON_PART_NAME } from '@utils/constant';
 import { comparePartNames, comparePartThenName, toGenerationLabel } from '@utils/index';
 import { BackgroundColor, Black, Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
-import { media } from '@utils/constant/breakpoint';
+import { media, MobileNavBarHeight, NavBarHeight } from '@utils/constant/breakpoint';
 
 const ALL_OPTION = '전체';
 
@@ -50,6 +50,7 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scores, currentGeneration]);
   const [selectedPart, setSelectedPart] = useState(ALL_OPTION);
+  const headerScrollRef = useRef<HTMLDivElement>(null);
   // 운영진은 본인 파트 고정
   const currentPart = isFixedScope ? userProfile.partName : selectedPart;
 
@@ -93,37 +94,45 @@ const MemberScoreSection = ({ userProfile }: { userProfile: UserProfile }) => {
           </FilterRow>
 
           <Table>
-            <HeaderRow>
-              <HeadCell $width={90}>아기사자</HeadCell>
-              <HeadCell $width={50}>기수</HeadCell>
-              <HeadCell $width={92}>파트</HeadCell>
-              <HeadCell $width={50}>지각</HeadCell>
-              <HeadCell $width={50}>결석</HeadCell>
-              <HeadCell $width={63}>무단결석</HeadCell>
-              <HeadCell $width={63}>지각제출</HeadCell>
-              <HeadCell $width={50}>미제출</HeadCell>
-              <HeadCell $width={80} $sticky>
-                총점
-              </HeadCell>
-            </HeaderRow>
+            <HeaderScroll ref={headerScrollRef}>
+              <HeaderRow>
+                <HeadCell $width={90}>아기사자</HeadCell>
+                <HeadCell $width={50}>기수</HeadCell>
+                <HeadCell $width={92}>파트</HeadCell>
+                <HeadCell $width={50}>지각</HeadCell>
+                <HeadCell $width={50}>결석</HeadCell>
+                <HeadCell $width={63}>무단결석</HeadCell>
+                <HeadCell $width={63}>지각제출</HeadCell>
+                <HeadCell $width={50}>미제출</HeadCell>
+                <HeadCell $width={80} $sticky>
+                  총점
+                </HeadCell>
+              </HeaderRow>
+            </HeaderScroll>
 
-            <Body>
-              {rows.map((score) => (
-                <Row key={score.memberId}>
-                  <Name>{score.name}</Name>
-                  <Value $width={50} $center>
-                    {score.generationNumber}
-                  </Value>
-                  <Value $width={92}>{score.partName}</Value>
-                  <CountCell width={50} value={score.lateCount} />
-                  <CountCell width={50} value={score.absentCount} />
-                  <CountCell width={63} value={score.unauthorizedAbsentCount} />
-                  <CountCell width={63} value={score.lateSubmitCount} />
-                  <CountCell width={50} value={score.missedCount} />
-                  <Total>{score.total}점</Total>
-                </Row>
-              ))}
-            </Body>
+            <BodyScroll
+              onScroll={(event) => {
+                if (headerScrollRef.current) headerScrollRef.current.scrollLeft = event.currentTarget.scrollLeft;
+              }}
+            >
+              <Body>
+                {rows.map((score) => (
+                  <Row key={score.memberId}>
+                    <Name>{score.name}</Name>
+                    <Value $width={50} $center>
+                      {score.generationNumber}
+                    </Value>
+                    <Value $width={92}>{score.partName}</Value>
+                    <CountCell width={50} value={score.lateCount} />
+                    <CountCell width={50} value={score.absentCount} />
+                    <CountCell width={63} value={score.unauthorizedAbsentCount} />
+                    <CountCell width={63} value={score.lateSubmitCount} />
+                    <CountCell width={50} value={score.missedCount} />
+                    <Total>{score.total}점</Total>
+                  </Row>
+                ))}
+              </Body>
+            </BodyScroll>
           </Table>
         </>
       )}
@@ -180,9 +189,37 @@ const Table = styled.div`
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  margin-top: 40px;
+  margin-top: 20px;
+`;
 
-  /* 좁은 화면에서는 컬럼을 줄이지 않고 표 전체를 가로로 스크롤한다 */
+const HeaderScroll = styled.div`
+  position: sticky;
+  top: calc(${NavBarHeight}px + env(safe-area-inset-top, 0px));
+  z-index: 2;
+  width: 100%;
+  padding: 20px 0 44px;
+  background: linear-gradient(to bottom, ${BackgroundColor} calc(100% - 32px), rgba(255, 255, 255, 0));
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 20px;
+    background-color: ${BackgroundColor};
+  }
+
+  ${media.xs} {
+    top: calc(${MobileNavBarHeight}px + env(safe-area-inset-top, 0px));
+    overflow-x: hidden;
+  }
+`;
+
+/* 좁은 화면에서는 컬럼을 줄이지 않고 표 전체를 가로로 스크롤한다 */
+const BodyScroll = styled.div`
+  width: 100%;
+
   ${media.xs} {
     overflow-x: auto;
     /* 스크롤바가 마지막 행에 겹치지 않도록 아래 여백 확보 */
@@ -208,6 +245,7 @@ const stickyRightCss = `
     right: 0;
     z-index: 1;
     background-color: ${BackgroundColor};
+    box-shadow: 4px 0 0 ${BackgroundColor};
 
     &::before {
       content: '';
@@ -235,7 +273,6 @@ const Body = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin-top: 32px;
 `;
 
 const Row = styled.div`
