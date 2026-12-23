@@ -4,10 +4,10 @@ import styled from 'styled-components';
 import { ProjectListItem } from 'src/apis/project';
 import Card from '@common/card/Card';
 import ContentBadge from '@common/badge/ContentBadge';
-import { Black, Orange, BackgroundColor } from '@utils/constant/color';
+import AwardBanner from '@common/card/AwardBanner';
+import { Orange, BackgroundColor } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
-import { IcTrophy } from '@assets/svg';
 
 interface ProjectCardProps extends ProjectListItem {
   generation: string;
@@ -41,12 +41,7 @@ const ProjectCard = ({
         thumbnailOverlay={
           (banner || introText) && (
             <>
-              {banner && (
-                <AwardBanner>
-                  <IcTrophy width={24} height={24} />
-                  <AwardText>{banner}</AwardText>
-                </AwardBanner>
-              )}
+              {banner && <AwardBanner text={banner} />}
               {introText && (
                 <HoverOverlay>
                   <HoverText>{introText.replace(/\\n/g, ' ')}</HoverText>
@@ -72,29 +67,6 @@ export default ProjectCard;
 const CardLink = styled(Link)`
   display: block;
   cursor: pointer;
-`;
-
-const AwardBanner = styled.div`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  background-color: ${Black.b900};
-`;
-
-const AwardText = styled.p`
-  margin: 0;
-  flex: 1 0 0;
-  min-width: 0;
-  color: ${Orange.o500};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  ${typographyCss(Typography.headline1.bold)}
 `;
 
 const HoverOverlay = styled.div`
