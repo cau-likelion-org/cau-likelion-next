@@ -11,6 +11,7 @@ import TextField from '@common/textField/TextField';
 import LoadingArea from '@common/loading/LoadingArea';
 import InterviewTimeGrid, { InterviewSchedule } from '@common/interviewTimeGrid/InterviewTimeGrid';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
+import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import {
   APPLY_FORM_OPTIONS_QUERY_KEY,
   ApplicantProfile,
@@ -160,6 +161,8 @@ const BasicInfoForm = ({
     interviewSlots: requiredError(interviewSlots.length < MIN_INTERVIEW_SLOTS),
   };
 
+  const expireSession = useApplicantSessionStore((state) => state.expireSession);
+
   const duplicateCheckMutation = useMutation({
     mutationFn: (checkedStudentId: string) => checkStudentNumber(accessToken, checkedStudentId),
     networkMode: 'always',
@@ -183,7 +186,7 @@ const BasicInfoForm = ({
       validate(true);
     },
     onError: (error, checkedStudentId) => {
-      if (isApplicantUnauthorizedError(error)) return;
+      if (isApplicantUnauthorizedError(error)) return expireSession();
       setCheckFailedStudentId(checkedStudentId);
       validate(true);
     },
@@ -194,7 +197,7 @@ const BasicInfoForm = ({
     networkMode: 'always',
     onSuccess: (key, file) => setPortalImage({ file, key }),
     onError: (error) => {
-      if (isApplicantUnauthorizedError(error)) return;
+      if (isApplicantUnauthorizedError(error)) return expireSession();
       if (isUploadLimitError(error)) return setIsUploadLimitOpen(true);
       setPortalImageError(UPLOAD_ERROR_MESSAGE);
     },

@@ -1,13 +1,7 @@
-import axios, { AxiosAdapter, AxiosError } from 'axios';
+import axios, { AxiosAdapter, AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
-import {
-  ApplicantResultResponse,
-  checkStudentNumber,
-  getLatestApplicantResult,
-  submitApplication,
-} from './recruitment';
+import { ApplicantResultResponse, getLatestApplicantResult, isApplicantUnauthorizedError } from './recruitment';
 
 vi.mock('src/lib/env', () => ({ env: { apiUrl: 'https://api.test' } }));
 
@@ -66,57 +60,24 @@ describe('getLatestApplicantResult', () => {
   });
 });
 
-describe('지원서 작성 API의 토큰 만료', () => {
-  const originalAdapter = axios.defaults.adapter;
-  const adapter = vi.fn<AxiosAdapter>();
+describe('isApplicantUnauthorizedError', () => {
+  const errorWithStatus = (status: number) =>
+    new AxiosError('failed', String(status), undefined, null, {
+      data: null,
+      status,
+      statusText: '',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
 
-  const respondWithStatus = (status: number) =>
-    adapter.mockImplementation((config) =>
-      Promise.reject(
-        new AxiosError('failed', String(status), config, null, {
-          data: null,
-          status,
-          statusText: '',
-          headers: {},
-          config,
-        }),
-      ),
-    );
-
-  beforeEach(() => {
-    axios.defaults.adapter = adapter;
-    useApplicantSessionStore.setState({ isExpired: false });
+  it('401 응답만 지원자 토큰이 유효하지 않은 것으로 본다', () => {
+    expect(isApplicantUnauthorizedError(errorWithStatus(401))).toBe(true);
+    expect(isApplicantUnauthorizedError(errorWithStatus(403))).toBe(false);
+    expect(isApplicantUnauthorizedError(errorWithStatus(500))).toBe(false);
   });
 
-  afterEach(() => {
-    axios.defaults.adapter = originalAdapter;
-    adapter.mockReset();
-  });
-
-  it('401을 받으면 세션을 만료 상태로 바꾸고 에러는 그대로 던진다', async () => {
-    respondWithStatus(401);
-
-    await expect(checkStudentNumber('token', '20241234')).rejects.toBeInstanceOf(AxiosError);
-    expect(useApplicantSessionStore.getState().isExpired).toBe(true);
-  });
-
-  it('401이 아닌 에러는 만료로 보지 않는다', async () => {
-    respondWithStatus(500);
-
-    await expect(
-      submitApplication('token', {
-        roundPartId: 1,
-        studentNumber: '20241234',
-        department: '소프트웨어학부',
-        grade: 'SECOND',
-        semester: 3,
-        enrollment: 'ENROLLED',
-        capInfo: 'key',
-        source: 'INSTAGRAM',
-        interviewTimeIds: [],
-        answers: [],
-      }),
-    ).rejects.toBeInstanceOf(AxiosError);
-    expect(useApplicantSessionStore.getState().isExpired).toBe(false);
+  it('응답이 없는 네트워크 오류는 401로 보지 않는다', () => {
+    expect(isApplicantUnauthorizedError(new AxiosError('Network Error'))).toBe(false);
+    expect(isApplicantUnauthorizedError(new Error('failed'))).toBe(false);
   });
 });

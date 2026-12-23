@@ -14,6 +14,7 @@ import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useToast from 'src/hooks/useToast';
+import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import { RecruitQuestion } from '@utils/recruitQuestion';
 import {
   ApplicationAnswerRequest,
@@ -147,12 +148,14 @@ const PartQuestionForm = ({
     onAnswersChange({ texts, choices }, Object.keys(files).length > 0);
   }, [texts, choices, files, onAnswersChange]);
 
+  const expireSession = useApplicantSessionStore((state) => state.expireSession);
+
   const uploadMutation = useMutation({
     mutationFn: ({ file }: { id: string; file: File }) => uploadApplicantFile(accessToken, 'PORTFOLIO', file),
     networkMode: 'always',
     onSuccess: (key, { id, file }) => setFiles((prev) => ({ ...prev, [id]: { file, key } })),
     onError: (error, { id }) => {
-      if (isApplicantUnauthorizedError(error)) return;
+      if (isApplicantUnauthorizedError(error)) return expireSession();
       if (isUploadLimitError(error)) return setIsUploadLimitOpen(true);
       setFileErrors((prev) => ({ ...prev, [id]: UPLOAD_ERROR_MESSAGE }));
     },
@@ -170,7 +173,7 @@ const PartQuestionForm = ({
     // 입력값은 그대로 두고 실패만 알린다
     onError: (error) => {
       setIsSubmitConfirmOpen(false);
-      if (isApplicantUnauthorizedError(error)) return;
+      if (isApplicantUnauthorizedError(error)) return expireSession();
       const errorCode = getServerErrorCode(error);
       const message = errorCode && SUBMIT_ERROR_CODES_WITH_MESSAGE.includes(errorCode) && getServerMessage(error);
       showToast('negative', message || SUBMIT_ERROR_MESSAGE);
