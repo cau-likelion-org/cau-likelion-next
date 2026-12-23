@@ -9,12 +9,11 @@ import Button from '@common/button/Button';
 import LoadingArea from '@common/loading/LoadingArea';
 import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
-import { getProjectList } from 'src/apis/project';
+import ProjectCard from '@common/card/ProjectCard';
+import { getProjectList, PROJECT_CATEGORY_LABEL } from 'src/apis/project';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
-
-import ProjectCard from './ProjectCard';
 
 // Swiper loop 모드가 매끄럽게 돌려면 실제 슬라이드가 slidesPerView의 2배 정도는 있어야 해서
 // 받아온 프로젝트를 반복시켜 채운다. 노출 프로젝트가 2~3개처럼 적으면 고정 3배로도 부족해
@@ -57,7 +56,15 @@ const ProjectSection = () => {
           >
             {slides.map((project, index) => (
               <SwiperSlide key={index}>
-                <ProjectCard {...project} href={`/project/${project.id}`} />
+                <ProjectCard
+                  id={project.id}
+                  title={project.title}
+                  thumbnail={project.thumbnail}
+                  generation={String(project.generationNumber)}
+                  category={PROJECT_CATEGORY_LABEL[project.category]}
+                  banner={project.banner}
+                  bannerSize="large"
+                />
               </SwiperSlide>
             ))}
           </CardSwiper>

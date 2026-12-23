@@ -11,6 +11,8 @@ import { media } from '@utils/constant/breakpoint';
 
 interface ProjectCardProps extends ProjectListItem {
   generation: string;
+  bannerSize?: 'medium' | 'large';
+  shallow?: boolean;
   thumbnailPriority?: boolean;
   onClick?: () => void;
   onThumbnailLoad?: () => void;
@@ -25,6 +27,8 @@ const ProjectCard = ({
   description,
   banner,
   generation,
+  bannerSize,
+  shallow = false,
   thumbnailPriority = false,
   onClick,
   onThumbnailLoad,
@@ -32,7 +36,7 @@ const ProjectCard = ({
   const introText = subtitle || description;
 
   return (
-    <CardLink href={`/project/${id}`} prefetch={false} shallow scroll={false} onClick={onClick}>
+    <CardLink href={`/project/${id}`} prefetch={false} shallow={shallow} scroll={!shallow} onClick={onClick}>
       <Card
         thumbnailSrc={thumbnail}
         thumbnailAlt={title}
@@ -41,7 +45,7 @@ const ProjectCard = ({
         thumbnailOverlay={
           (banner || introText) && (
             <>
-              {banner && <AwardBanner text={banner} />}
+              {banner && <AwardBanner text={banner} size={bannerSize} />}
               {introText && (
                 <HoverOverlay>
                   <HoverText>{introText.replace(/\\n/g, ' ')}</HoverText>

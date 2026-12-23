@@ -5,6 +5,7 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
+import ProjectCard from '@common/card/ProjectCard';
 import { IcAdd } from '@assets/svg';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -27,7 +28,6 @@ import { isAdminRole } from '@utils/role';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
 import { track, getDeviceType } from 'src/lib/amplitude';
 import styled from 'styled-components';
-import ProjectCard from './ProjectCard';
 import ListboxSelect from '@common/select/ListboxSelect';
 import { containerCss, media } from '@utils/constant/breakpoint';
 import useUserProfile from 'src/apis/useUserProfile';
@@ -191,6 +191,7 @@ const ProjectListSection = ({ staticData }: { staticData: ProjectsByGeneration |
                 <ProjectCard
                   key={project.id}
                   {...project}
+                  shallow
                   thumbnailPriority={index < INITIAL_VISIBLE_CARD_COUNT}
                   onClick={() => handleCardClick(project, index)}
                   onThumbnailLoad={index < INITIAL_VISIBLE_CARD_COUNT ? handleThumbnailLoad : undefined}
