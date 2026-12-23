@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
+import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
 import { url } from '.';
 import { InterviewTimesByDate } from '@utils/interviewTimes';
 import { getAuthAxios } from './authAxios';
@@ -135,6 +136,15 @@ export interface MyApplicationResponse {
 
 const withApplicantToken = (accessToken: string) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
 
+export const isApplicantUnauthorizedError = (error: unknown) =>
+  axios.isAxiosError(error) && error.response?.status === 401;
+
+// 지원서 작성 중에 지원자 토큰이 만료되면 작성 화면에서 다시 로그인하도록 안내한다
+const expireOnUnauthorized = (error: unknown): never => {
+  if (isApplicantUnauthorizedError(error)) useApplicantSessionStore.getState().expireSession();
+  throw error;
+};
+
 export const loginApplicant = (payload: { email: string; password: string }) => {
   return axios
     .post<{ accessToken: string }>(`${url}/api/recruitment/applicants/login`, payload)
@@ -186,7 +196,8 @@ export const checkStudentNumber = (accessToken: string, studentNumber: string) =
       { studentNumber },
       withApplicantToken(accessToken),
     )
-    .then((res) => res.data);
+    .then((res) => res.data)
+    .catch(expireOnUnauthorized);
 };
 
 export type ApplicantFileType = 'CAPTURE' | 'PORTFOLIO';
@@ -199,11 +210,13 @@ interface UploadUrlResponse {
 
 // 서버가 발급한 주소로 S3에 바로 올리고, 제출 때 보낼 파일 key를 돌려준다
 export const uploadApplicantFile = async (accessToken: string, type: ApplicantFileType, file: File) => {
-  const { data } = await axios.post<UploadUrlResponse>(
-    `${url}/api/recruitment/uploads/presign`,
-    { type, fileName: file.name, contentType: file.type, size: file.size },
-    withApplicantToken(accessToken),
-  );
+  const { data } = await axios
+    .post<UploadUrlResponse>(
+      `${url}/api/recruitment/uploads/presign`,
+      { type, fileName: file.name, contentType: file.type, size: file.size },
+      withApplicantToken(accessToken),
+    )
+    .catch(expireOnUnauthorized);
   await axios.put(data.uploadUrl, file, { headers: { 'Content-Type': data.contentType } });
   return data.key;
 };
@@ -237,7 +250,8 @@ export const submitApplication = (
       request,
       withApplicantToken(accessToken),
     )
-    .then((res) => res.data);
+    .then((res) => res.data)
+    .catch(expireOnUnauthorized);
 };
 
 export type QuestionType = 'LONG_TEXT' | 'LINK' | 'FILE' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';

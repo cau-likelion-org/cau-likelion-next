@@ -1,7 +1,13 @@
-import axios, { AxiosAdapter } from 'axios';
+import axios, { AxiosAdapter, AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApplicantResultResponse, getLatestApplicantResult } from './recruitment';
+import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
+import {
+  ApplicantResultResponse,
+  checkStudentNumber,
+  getLatestApplicantResult,
+  submitApplication,
+} from './recruitment';
 
 vi.mock('src/lib/env', () => ({ env: { apiUrl: 'https://api.test' } }));
 
@@ -57,5 +63,60 @@ describe('getLatestApplicantResult', () => {
 
     await expect(getLatestApplicantResult('token')).resolves.toMatchObject({ stage: 'DOCUMENT', status: 'EVALUATING' });
     expect(requestedUrls()).toHaveLength(1);
+  });
+});
+
+describe('지원서 작성 API의 토큰 만료', () => {
+  const originalAdapter = axios.defaults.adapter;
+  const adapter = vi.fn<AxiosAdapter>();
+
+  const respondWithStatus = (status: number) =>
+    adapter.mockImplementation((config) =>
+      Promise.reject(
+        new AxiosError('failed', String(status), config, null, {
+          data: null,
+          status,
+          statusText: '',
+          headers: {},
+          config,
+        }),
+      ),
+    );
+
+  beforeEach(() => {
+    axios.defaults.adapter = adapter;
+    useApplicantSessionStore.setState({ isExpired: false });
+  });
+
+  afterEach(() => {
+    axios.defaults.adapter = originalAdapter;
+    adapter.mockReset();
+  });
+
+  it('401을 받으면 세션을 만료 상태로 바꾸고 에러는 그대로 던진다', async () => {
+    respondWithStatus(401);
+
+    await expect(checkStudentNumber('token', '20241234')).rejects.toBeInstanceOf(AxiosError);
+    expect(useApplicantSessionStore.getState().isExpired).toBe(true);
+  });
+
+  it('401이 아닌 에러는 만료로 보지 않는다', async () => {
+    respondWithStatus(500);
+
+    await expect(
+      submitApplication('token', {
+        roundPartId: 1,
+        studentNumber: '20241234',
+        department: '소프트웨어학부',
+        grade: 'SECOND',
+        semester: 3,
+        enrollment: 'ENROLLED',
+        capInfo: 'key',
+        source: 'INSTAGRAM',
+        interviewTimeIds: [],
+        answers: [],
+      }),
+    ).rejects.toBeInstanceOf(AxiosError);
+    expect(useApplicantSessionStore.getState().isExpired).toBe(false);
   });
 });

@@ -19,6 +19,7 @@ import {
   checkStudentNumber,
   getApplyFormOptions,
   getInterviewTimes,
+  isApplicantUnauthorizedError,
   uploadApplicantFile,
 } from 'src/apis/recruitment';
 import { comparePartNames } from '@utils/index';
@@ -181,7 +182,8 @@ const BasicInfoForm = ({
       // 중복 오류는 학번 칸에 표시되므로 그 위치로 스크롤한다
       validate(true);
     },
-    onError: (_, checkedStudentId) => {
+    onError: (error, checkedStudentId) => {
+      if (isApplicantUnauthorizedError(error)) return;
       setCheckFailedStudentId(checkedStudentId);
       validate(true);
     },
@@ -191,8 +193,11 @@ const BasicInfoForm = ({
     mutationFn: (file: File) => uploadApplicantFile(accessToken, 'CAPTURE', file),
     networkMode: 'always',
     onSuccess: (key, file) => setPortalImage({ file, key }),
-    onError: (error) =>
-      isUploadLimitError(error) ? setIsUploadLimitOpen(true) : setPortalImageError(UPLOAD_ERROR_MESSAGE),
+    onError: (error) => {
+      if (isApplicantUnauthorizedError(error)) return;
+      if (isUploadLimitError(error)) return setIsUploadLimitOpen(true);
+      setPortalImageError(UPLOAD_ERROR_MESSAGE);
+    },
   });
 
   const changePortalImage = (file: File) => {
