@@ -30,6 +30,17 @@ import {
 import { media } from '@utils/constant/breakpoint';
 
 const RecruitApply = () => {
+  const isRestored = useApplicantSessionStore((state) => state.isRestored);
+  const restoreSession = useApplicantSessionStore((state) => state.restoreSession);
+
+  useEffect(() => {
+    void restoreSession();
+  }, [restoreSession]);
+
+  return isRestored ? <ApplyContent /> : null;
+};
+
+const ApplyContent = () => {
   const router = useRouter();
   const { data: recruit, isPending: isRecruitPending } = useRecruitInfo();
   // 접수 기간에 들어왔다면 작성 중에 마감돼도 내보내지 않는다 (마감 후 제출은 지각 제출로 접수된다)
