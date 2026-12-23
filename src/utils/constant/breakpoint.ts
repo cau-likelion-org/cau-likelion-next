@@ -25,6 +25,10 @@ export const media = {
   xl: `@media (min-width: ${Breakpoint.xl}px)`,
 } as const;
 
+export const NavBarHeight = 69;
+
+export const MobileNavBarHeight = 60;
+
 // 콘텐츠 좌우 여백
 export const ContainerPadding = 20;
 
