@@ -7,7 +7,7 @@ import Textarea from '@common/textarea/Textarea';
 import Button from '@common/button/Button';
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import { isUnfilled } from '@utils/validation';
-import { Label, Line, Orange, Status } from '@utils/constant/color';
+import { Label, Line, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import useShowFieldErrors from 'src/hooks/useShowFieldErrors';
 import useDirtyFromInitial from 'src/hooks/useDirtyFromInitial';
@@ -179,9 +179,7 @@ const RecruitComposeModal = ({
       </Field>
 
       <Field>
-        <Heading>
-          발송 예약<Required>*</Required>
-        </Heading>
+        <Heading>발송 예약</Heading>
         <DateRow>
           <DateTimeInput
             aria-label="발송 날짜"
@@ -215,11 +213,6 @@ const Heading = styled.p`
   ${typographyCss(Typography.label1Normal.bold)}
 `;
 
-const Required = styled.span`
-  color: ${Status.negative};
-  ${typographyCss(Typography.label1Normal.bold)}
-`;
-
 const RecipientBox = styled.div<{ $status: 'normal' | 'negative' }>`
   display: flex;
   align-items: flex-start;
@@ -238,7 +231,8 @@ const DateRow = styled.div`
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  width: 100%;
+  width: 482px;
+  max-width: 100%;
 `;
 
 const ActionArea = styled.div`
