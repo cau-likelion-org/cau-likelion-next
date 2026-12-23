@@ -20,6 +20,7 @@ import {
 } from 'src/apis/signUp';
 import { excludeCommonPart } from '@utils/index';
 import { isUnfilled } from '@utils/validation';
+import { media } from '@utils/constant/breakpoint';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { track, newAttemptId } from 'src/lib/amplitude';
 
@@ -173,6 +174,10 @@ const Wrapper = styled.div`
   gap: 78px;
   width: 520px;
   max-width: 100%;
+
+  ${media.xs} {
+    padding: 0 15px;
+  }
 `;
 
 const ContentGroup = styled.div`
