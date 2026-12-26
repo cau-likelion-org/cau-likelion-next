@@ -21,7 +21,7 @@ const svgrOptions = {
 
 const nextConfig = {
   output: 'standalone',
-  // `npm run typecheck`로 떼어내 CI에서 빌드와 병렬로 돌림
+  // PR에서는 typecheck.yml이 따로 검사하지만, 실패해도 머지는 되므로 빌드에서도 검사해 배포를 막는다
   typescript: { ignoreBuildErrors: false },
   reactStrictMode: true,
   // styled-components 변환. 예전엔 .babelrc의 babel-plugin-styled-components로 처리했는데,

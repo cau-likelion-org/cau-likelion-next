@@ -80,7 +80,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## AI가 하면 안 되는 것
 
-- 신규 코드에 `any` 타입 사용 금지 → `unknown` 또는 정확한 타입 사용 (기존 코드에 `any`가 다수 남아있으나 신규 작성분부터 지킬 것)
+- `any` 타입 사용 금지 → `unknown` 또는 정확한 타입 사용 (기존 코드의 `any`도 모두 정리됨)
 - `useEffect`로 데이터 패칭 금지 → `react-query`(`useQuery`/`useMutation`) 사용
 - `React.FC` 타입 사용 금지 → 명시적 props 타입 + function declaration/화살표 함수 (현재 컨벤션 그대로 유지, 이미 `React.FC` 미사용)
 - `src/` 외부에 파일 생성 금지 (루트 설정 파일 제외)
@@ -100,8 +100,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - **전역 상태**: Zustand (`src/store/`) — Recoil 마이그레이션 완료
 - **서버 상태**: TanStack Query(react-query) v5 + axios (커스텀 `authAxios` 인터셉터)
 - **에러 모니터링**: Sentry (`@sentry/nextjs`, `src/lib/errorReporter.ts`에서 지연 로드)
+- **사용자 분석**: Amplitude (`src/lib/amplitude.ts`에서 지연 로드, 개발 모드에서는 전송 안 함) — 새 이벤트는 `src/lib/amplitudeEvents.ts`에 이름과 속성을 먼저 등록한 뒤 `track()`으로 보낸다
+- **컴포넌트 문서**: Storybook (`npm run storybook`, 포트 6006) — 스토리는 공용 컴포넌트 옆에 `*.stories.tsx`로 둔다
 - **테스트**: Vitest (유닛 테스트, `npm test`) — 컨벤션은 아래 "테스트" 섹션 참고
-- **배포**: Vercel (Git 기반 CI/CD) — `main` push 시 GitHub Actions로 빌드 검증(`.github/workflows/deploy.yml`)
+- **배포**: Vercel (Git 기반 CI/CD) — `main` push 시 GitHub Actions로 빌드 검증(`.github/workflows/deploy.yml`), `dev` push 시 AWS EC2 스테이징에 Docker 이미지로 배포(`.github/workflows/deploy-aws-staging.yml`)
 
 ---
 
@@ -113,7 +115,8 @@ src/
 ├── apis/                # API 함수 + axios 인스턴스 (도메인별: account, attendance, blog, gallery, project, score 등)
 ├── components/          # 공용 UI / 기능별 컴포넌트 (기능 단위 하위 폴더)
 ├── hooks/               # 공용 훅
-├── lib/                 # Sentry(errorReporter), Firebase 푸시(pushNotification) 등 외부 연동 설정
+├── assets/              # 폰트, 이미지, Lottie, SVG
+├── lib/                 # 환경변수(env), Sentry(errorReporter), Amplitude, Firebase 푸시(pushNotification) 등 외부 연동 설정
 ├── store/                # Zustand 스토어 (클라이언트 전역 상태)
 ├── utils/               # 공용 유틸, localStorage 래퍼
 ├── styles/              # 전역 스타일
@@ -164,7 +167,7 @@ import { getAttendanceList } from 'src/apis/attendance';
 ### react-query — 서버 상태
 
 - `src/apis/[도메인].ts`에 axios 기반 API 함수를 정의하고, 컴포넌트/훅에서 `useQuery`/`useMutation`으로 호출
-- 인증이 필요한 요청은 `getAuthAxios(token)` 사용 (401/403 응답 시 refresh token으로 자동 재발급 후 원래 메서드로 재요청)
+- 인증이 필요한 요청은 `getAuthAxios(token)` 사용 (액세스 토큰 만료 10초 전부터는 요청을 보내기 전에 미리 재발급하고, 401 응답을 받으면 재발급 후 원래 요청을 다시 보냄. 재발급에 실패하면 로그아웃하고 `/login`으로 이동. 403은 재발급하지 않음)
 - `src/hooks/`에는 순수 클라이언트 훅만 두고, 서버 상태 훅은 `src/apis/` 옆에 두거나 컴포넌트 내부에 정의
 
 ---
@@ -173,7 +176,14 @@ import { getAttendanceList } from 'src/apis/attendance';
 
 - 전역 리셋/스타일은 `src/styles/global.css`에 위치
 - 컴포넌트 파일이 길어지면 (예: `HeroSection.tsx`처럼 styled 정의가 절반 이상을 차지하는 경우) 스타일을 별도 파일로 분리 고려
-- SVG는 `@svgr/webpack`으로 컴포넌트화해서 사용 (webpack·Turbopack 양쪽에 동일하게 등록, `next.config.js` 참고)
+- SVG는 `@svgr/webpack`으로 컴포넌트화해서 사용 (webpack·Turbopack 양쪽에 동일하게 등록, `next.config.js` 참고). 장식용 큰 그래픽은 JS 번들에 넣지 않도록 `.svg?url`로 불러와 주소만 쓴다
+
+---
+
+## 환경변수 / 개발용 프록시
+
+- `NEXT_PUBLIC_*` 환경변수는 `src/lib/env.ts`에 등록하고 `env`로만 읽는다 (다른 파일에서 `process.env.NEXT_PUBLIC_*`를 직접 참조하지 않음)
+- 백엔드에 localhost용 CORS 설정이 없어서, 개발 모드에서는 `next.config.js`의 `rewrites`가 `/api/*` 요청을 백엔드로 넘긴다 (프로덕션에는 적용되지 않음). 쓰려면 `API_PROXY_TARGET`에 백엔드 주소를, `NEXT_PUBLIC_API_KEY`(API 기본 주소)에 `http://localhost:3000`을 넣는다
 
 ---
 
@@ -200,6 +210,11 @@ fix: 출석 생성 대상 인원을 14기 회장단으로 수정
 feat: 아카이빙 갤러리 탭 노출
 chore: sharp 0.31.3으로 업그레이드
 ```
+
+커밋할 때 husky가 두 가지를 검사한다.
+
+- `pre-commit`: lint-staged가 바뀐 파일에 `eslint --fix`와 `prettier --write` 실행
+- `commit-msg`: commitlint(`config-conventional`)가 메시지 형식 검사. subject를 대문자 영어로 시작하면 막히므로(예: `chore: Amplitude 정리`) 한글이나 소문자로 시작한다
 
 ---
 
@@ -233,12 +248,14 @@ refactor/설명     ← 리팩토링 브랜치 (예: refactor/token)
 - 초과하면 CI 실패 + PR에 초과 내역 코멘트 자동 등록/갱신
 - 공유 청크나 특정 라우트 번들이 크게 늘어나는 변경(신규 라이브러리 추가, 동적 import 제거 등)을 할 때는 로컬에서 `npm run build` 후 예산 초과 여부를 먼저 확인
 
-### 타입 체크 / 이미지 최적화 한도
+### 코드 검사 / 이미지 최적화 한도
 
-- 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 별도 실행 (`next build`에 포함되지 않음)
+- 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 실행 (`main`, `dev`로 가는 모든 PR). `next build`에서도 한 번 더 검사하므로 타입 오류가 있으면 빌드와 배포가 실패한다 (`next.config.js`의 `ignoreBuildErrors: false` 유지)
 - 유닛 테스트는 `test.yml`에서 `npm test`로 실행 (`main`, `dev`로 가는 모든 PR)
+- 린트는 `lint.yml`에서 저장소 전체를 `npm run lint -- --max-warnings 0`으로 검사 (`main`, `dev`로 가는 모든 PR, 경고가 하나라도 있으면 실패)
+- `gitleaks.yml`이 커밋 이력에 키·토큰 같은 비밀값이 있는지 검사 (`main`, `dev`로 가는 모든 PR과 `main` push)
 - `eslint.config.mjs`의 `no-restricted-syntax` 규칙이 `unoptimized` 속성이 없는 `<Image>`를 오류로 막음 (lint-staged와 `lint.yml`의 `main`, `dev` PR 검사) — Vercel Hobby의 이미지 변환 한도(월 5,000회)를 넘기면 이미지 최적화가 멈추므로 S3 이미지는 최적화 없이 직접 받는다 (업로드 전에 프론트 `uploadImage`가 WebP 변환과 긴 변 2400px 이하 리사이징을 하고, 백엔드도 업로드할 때 리사이징한다. 그 전에 PNG로 올라간 이미지는 백엔드가 WebP로 일괄 변환했다). 공용 `Thumbnail`은 항상 `unoptimized`로 그린다
-- ISR 페이지(`/project/[id]`)로 가는 카드 링크에는 `prefetch={false}`를 붙인다 (화면에 보이는 링크마다 `/_next/data` 요청이 나가 Vercel 사용량이 늘어남)
+- ISR 페이지(`/project/[id]`, 파일은 `src/pages/project/[[...id]].tsx`)로 가는 카드 링크에는 `prefetch={false}`를 붙인다 (화면에 보이는 링크마다 `/_next/data` 요청이 나가 Vercel 사용량이 늘어남)
 
 ---
 
