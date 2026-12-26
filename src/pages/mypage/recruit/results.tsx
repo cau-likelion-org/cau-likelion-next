@@ -73,6 +73,7 @@ const MyPageRecruitResults = () => {
             key={stage}
             stage={stage}
             data={resultQuery.data}
+            parts={(roundPartsQuery.data?.parts ?? []).filter((part) => part.roundPartId !== null)}
             onToast={(message) => showToast('positive', message)}
             onDirtyChange={setIsDirty}
           />

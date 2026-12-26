@@ -72,9 +72,9 @@ const toInterviewInfo = ({ fixedInterviewDate, fixedInterviewSpot }: InterviewIn
   place: fixedInterviewSpot ?? '',
 });
 
-const toResultApplicant = (
+export const toResultApplicant = (
   applicant: ApplicantSummaryResponse,
-  interviewInfos: Map<number, InterviewInfoResponse>,
+  interviewInfos?: Map<number, InterviewInfoResponse>,
 ): ResultApplicant[] =>
   applicant.applicationId === null
     ? []
@@ -87,7 +87,7 @@ const toResultApplicant = (
           submitStatus: applicant.submitStatus,
           documentResult: applicant.documentResult ?? undefined,
           interviewResult: applicant.finalResult ?? undefined,
-          interviewSlots: toInterviewSlots(interviewInfos.get(applicant.applicationId)),
+          interviewSlots: toInterviewSlots(interviewInfos?.get(applicant.applicationId)),
         },
       ];
 

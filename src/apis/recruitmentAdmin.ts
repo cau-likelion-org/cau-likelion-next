@@ -177,6 +177,27 @@ export const getApplicants = (token: AuthTokens, roundId?: number) => {
   );
 };
 
+export type ApplicantResultQuery = ApplicantResultFilter | 'DOCUMENT_NOT_ENTERED' | 'FINAL_NOT_ENTERED';
+
+export interface ApplicantPageParams {
+  submitStatus?: ApplicantSubmitStatus[];
+  roundPartId?: number;
+  result?: ApplicantResultQuery;
+  keyword?: string;
+  page: number;
+  size?: number;
+}
+
+// 여러 값을 받는 필터는 submitStatus=A&submitStatus=B 형식이어야 서버가 읽는다
+export const getApplicantPage = (params: ApplicantPageParams, token: AuthTokens) => {
+  return getAuthAxios(token)
+    .get<PageResponse<ApplicantSummaryResponse>>('/api/recruitment/applicants', {
+      params,
+      paramsSerializer: { indexes: null },
+    })
+    .then((res) => res.data);
+};
+
 export const APPLICANT_QUERY_KEY = ['recruitApplicant'];
 
 export const getApplicantDetail = (applicantId: number, token: AuthTokens, roundId?: number) => {
