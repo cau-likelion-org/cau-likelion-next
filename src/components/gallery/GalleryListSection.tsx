@@ -19,7 +19,7 @@ import PageHeader from '@common/pageHeader/PageHeader';
 import usePageEngagementTracking from 'src/hooks/usePageEngagementTracking';
 import useToast from 'src/hooks/useToast';
 import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
-import { invertRecord, toGenerationLabel, toGenerationOptions } from '@utils/index';
+import { invertRecord, toGenerationOptions } from '@utils/index';
 import { COMMON_PART_NAME } from '@utils/constant';
 import { Label } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -76,8 +76,6 @@ const LIST_QUERY_KEY_BY_TAB: Record<GalleryTabKey, string> = {
 const PROJECT_CATEGORY_FILTER_OPTIONS = ['전체', ...Object.values(GALLERY_PROJECT_CATEGORY_LABEL)];
 const ALL_OPTION = '전체';
 const PROJECT_CATEGORY_BY_LABEL = invertRecord(GALLERY_PROJECT_CATEGORY_LABEL);
-// 추억 API는 기수 필터를 받지 않아 전체를 받아 나누고, 크기는 서버 기본값(32개)에 맞춘다
-const HISTORY_PAGE_SIZE = 32;
 // CardGrid 최대 컬럼 수(xl 5열) 기준 2줄 정도 — 전체 목록 대신 "초기 화면에 보일 만한" 카드 수 근사치.
 // next/image가 기본적으로 화면 밖 썸네일은 지연 로드하므로, 전체 개수를 완료 기준으로 쓰면
 // 스크롤해서 다 보기 전까진 이벤트가 안 찍히거나 아예 안 찍힌다
@@ -141,11 +139,17 @@ const GalleryListSection = () => {
     enabled: activeTab === 'project',
     placeholderData: keepPreviousData,
   });
+  const historyParams = { generationNumber, page };
   const {
-    data: histories,
+    data: historyPage,
     isLoading: isHistoriesLoading,
     isError: isHistoriesError,
-  } = useQuery({ queryKey: ['galleryHistories'], queryFn: getHistoryList, enabled: activeTab === 'history' });
+  } = useQuery({
+    queryKey: ['galleryHistories', historyParams],
+    queryFn: () => getHistoryList(historyParams),
+    enabled: activeTab === 'history',
+    placeholderData: keepPreviousData,
+  });
   const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   const { data: sessionDetail } = useQuery({
@@ -196,13 +200,10 @@ const GalleryListSection = () => {
     showToast('positive', '삭제가 완료되었습니다.');
   };
 
-  const generationOptions = useMemo(() => {
-    const numbers =
-      activeTab === 'history'
-        ? (histories ?? []).map((item) => item.generationNumber)
-        : (generations ?? []).map((item) => item.number);
-    return [ALL_OPTION, ...toGenerationOptions(numbers)];
-  }, [activeTab, generations, histories]);
+  const generationOptions = useMemo(
+    () => [ALL_OPTION, ...toGenerationOptions((generations ?? []).map((item) => item.number))],
+    [generations],
+  );
 
   const partOptions = useMemo(() => {
     if (!generations) return [ALL_OPTION];
@@ -223,18 +224,14 @@ const GalleryListSection = () => {
 
   const sessionCards = sessionPage?.content ?? [];
   const projectCards = projectPage?.content ?? [];
-  const filteredHistories = (histories ?? []).filter(
-    (item) => generation === ALL_OPTION || toGenerationLabel(item.generationNumber) === generation,
-  );
-  const historyTotalPage = Math.max(1, Math.ceil(filteredHistories.length / HISTORY_PAGE_SIZE));
-  const historyCards = filteredHistories.slice((page - 1) * HISTORY_PAGE_SIZE, page * HISTORY_PAGE_SIZE);
+  const historyCards = historyPage?.content ?? [];
 
   const activePage =
     activeTab === 'session'
       ? { totalPage: sessionPage?.totalPages ?? 1, size: sessionPage?.size ?? 0 }
       : activeTab === 'project'
         ? { totalPage: projectPage?.totalPages ?? 1, size: projectPage?.size ?? 0 }
-        : { totalPage: historyTotalPage, size: HISTORY_PAGE_SIZE };
+        : { totalPage: historyPage?.totalPages ?? 1, size: historyPage?.size ?? 0 };
   const totalPage = Math.max(1, activePage.totalPage);
   if (page > totalPage) setPage(totalPage);
   const firstCardPosition = (page - 1) * activePage.size;
