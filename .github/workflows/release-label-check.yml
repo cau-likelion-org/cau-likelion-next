@@ -1,6 +1,6 @@
 name: Release Label Check
 
-# main으로 가는 PR은 머지 즉시 Amplify가 배포하므로, 어떤 버전으로 나가는지를
+# main으로 가는 PR은 머지 즉시 Vercel이 배포하므로, 어떤 버전으로 나가는지를
 # 머지 전에 확정해둔다. 라벨이 없거나 여러 개면 여기서 막는다.
 on:
   pull_request:
