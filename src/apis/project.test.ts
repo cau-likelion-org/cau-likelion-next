@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   getAdminProjectList,
-  getProjectList,
+  getLandingProjects,
   getProjects,
   getProjectThumbnail,
   getSortedProjectImages,
@@ -110,14 +110,6 @@ describe('프로젝트 목록 응답 변환', () => {
     });
   });
 
-  it('getProjectList는 이미지 배열 대신 대표 썸네일만 남긴다', async () => {
-    const [first] = await getProjectList();
-
-    expect(first.thumbnail).toBe('https://example.com/11.webp');
-    expect(first).not.toHaveProperty('images');
-    expect(first.isExposed).toBe(true);
-  });
-
   it('getAdminProjectList도 같은 방식으로 썸네일을 채운다', async () => {
     const list = await getAdminProjectList();
 
@@ -126,5 +118,44 @@ describe('프로젝트 목록 응답 변환', () => {
       'https://example.com/21.webp',
       'https://example.com/31.webp',
     ]);
+  });
+});
+
+describe('getLandingProjects', () => {
+  const originalAdapter = axios.defaults.adapter;
+  const adapter = vi.fn<AxiosAdapter>();
+
+  afterEach(() => {
+    axios.defaults.adapter = originalAdapter;
+    adapter.mockReset();
+  });
+
+  it('대표 이미지 주소를 썸네일로 쓰고 없으면 빈 문자열로 둔다', async () => {
+    axios.defaults.adapter = adapter;
+    adapter.mockImplementation((config) =>
+      Promise.resolve({
+        data: [
+          {
+            id: 1,
+            generationNumber: 14,
+            title: '프로젝트 1',
+            category: 'HACKATHON',
+            banner: '대상',
+            thumbnailUrl: 'https://example.com/1.webp',
+          },
+          { id: 2, generationNumber: 13, title: '프로젝트 2', category: 'ETC', banner: null, thumbnailUrl: null },
+        ],
+        status: 200,
+        statusText: '',
+        headers: {},
+        config,
+      }),
+    );
+
+    const projects = await getLandingProjects();
+
+    expect(adapter.mock.calls[0][0].url).toBe('https://api.test/api/admin/landing/projects');
+    expect(projects.map(({ thumbnail }) => thumbnail)).toEqual(['https://example.com/1.webp', '']);
+    expect(projects[0]).not.toHaveProperty('thumbnailUrl');
   });
 });

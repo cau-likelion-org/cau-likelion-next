@@ -10,7 +10,7 @@ import LoadingArea from '@common/loading/LoadingArea';
 import LinearLoading from '@common/loading/LinearLoading';
 import EmptyState from '@common/emptyState/EmptyState';
 import ProjectCard from '@common/card/ProjectCard';
-import { getProjectList, PROJECT_CATEGORY_LABEL } from 'src/apis/project';
+import { getLandingProjects, PROJECT_CATEGORY_LABEL } from 'src/apis/project';
 import { Black } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { media } from '@utils/constant/breakpoint';
@@ -23,8 +23,11 @@ const MIN_REPEAT_COUNT = 3;
 
 const ProjectSection = () => {
   const router = useRouter();
-  const { data: projects, isLoading, isError } = useQuery({ queryKey: ['landingProjects'], queryFn: getProjectList });
-  const exposedProjects = projects?.filter((project) => project.isExposed) ?? [];
+  const {
+    data: exposedProjects = [],
+    isLoading,
+    isError,
+  } = useQuery({ queryKey: ['landingProjects'], queryFn: getLandingProjects });
 
   const repeatCount =
     exposedProjects.length === 0 ? 0 : Math.max(MIN_REPEAT_COUNT, Math.ceil(MIN_SLIDE_COUNT / exposedProjects.length));
@@ -62,7 +65,7 @@ const ProjectSection = () => {
                   thumbnail={project.thumbnail}
                   generation={String(project.generationNumber)}
                   category={PROJECT_CATEGORY_LABEL[project.category]}
-                  banner={project.banner}
+                  banner={project.banner ?? undefined}
                   bannerSize="large"
                 />
               </SwiperSlide>
