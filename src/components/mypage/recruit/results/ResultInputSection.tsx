@@ -25,11 +25,10 @@ import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 import { comparePartNames } from '@utils/index';
 
-import { APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
+import { ALL, APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
 import ResultSection, { BorderBox, GrayBox, Inset } from './ResultSection';
 import { InterviewInfo, RESULT_QUERY_KEY, ResultApplicant, toResultApplicant } from './resultData';
 import { formatDate } from '@utils/date';
-import { ALL } from '../useApplicantFilter';
 
 const UNSET = '미입력';
 const SEARCH_DEBOUNCE_DELAY = 300;

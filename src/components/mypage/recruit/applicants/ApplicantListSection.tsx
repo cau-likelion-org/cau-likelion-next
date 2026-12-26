@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 import Button from '@common/button/Button';
@@ -22,10 +22,12 @@ import {
   ROUNDS_QUERY_KEY,
   ROUND_PARTS_QUERY_KEY,
   exportApplicants,
+  getApplicantPage,
   getApplicants,
   getRoundParts,
   getRounds,
 } from 'src/apis/recruitmentAdmin';
+import useDebouncedValue from 'src/hooks/useDebouncedValue';
 import useToast from 'src/hooks/useToast';
 import useTokenStore from 'src/store/useTokenStore';
 import { IcDownload, IcSearch } from '@assets/svg';
@@ -36,16 +38,10 @@ import { formatPhoneNumber } from '@utils/validation';
 import { Black, Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import {
-  RESULT_FILTER_LABEL,
-  SUBMIT_STATUS_LABEL,
-  getResultFilters,
-  toApplicationResultLabel,
-} from '../applicantStatus';
+import { ALL, RESULT_FILTER_LABEL, SUBMIT_STATUS_LABEL, toApplicationResultLabel } from '../applicantStatus';
 import StatCounts from '../StatCounts';
-import useApplicantFilter, { ALL } from '../useApplicantFilter';
 
-const PAGE_SIZE = 10;
+const SEARCH_DEBOUNCE_DELAY = 300;
 
 const SUBMISSION_STATUS_OPTIONS = [ALL, ...Object.values(SUBMIT_STATUS_LABEL)];
 const RESULT_OPTIONS = [ALL, ...Object.values(RESULT_FILTER_LABEL)];
@@ -66,12 +62,6 @@ const EMAIL_COLUMN = COLUMNS.findIndex(({ title }) => title === '이메일');
 
 const findKey = <Key extends string>(labels: Record<Key, string>, label: string) =>
   (Object.keys(labels) as Key[]).find((key) => labels[key] === label);
-
-const byLatestSubmission = (a: ApplicantSummaryResponse, b: ApplicantSummaryResponse) => {
-  if (a.submittedAt && b.submittedAt) return b.submittedAt.localeCompare(a.submittedAt);
-  if (a.submittedAt || b.submittedAt) return a.submittedAt ? -1 : 1;
-  return b.applicantId - a.applicantId;
-};
 
 const toRoundLabel = (name: string) => `${name} 모집`;
 
@@ -95,38 +85,67 @@ const ApplicantListSection = () => {
   const selectedRound = rounds.find((round) => round.id === selectedRoundId);
   const pastRoundId = selectedRoundId !== currentRoundId ? selectedRoundId : undefined;
 
-  const applicantsQuery = useQuery({
+  // round-parts가 현재 회차만 줘서 지난 회차는 지원자 전체에서 파트를 모은다
+  const pastApplicantsQuery = useQuery({
     queryKey: [...APPLICANTS_QUERY_KEY, pastRoundId],
     queryFn: () => getApplicants(tokenState, pastRoundId),
+    enabled: pastRoundId !== undefined,
   });
-  const applicants = applicantsQuery.data ?? [];
-  // 지난 회차는 파트 구성이 다를 수 있어 지원자에게서 파트를 모은다
-  const partNames = (
+  const parts = (
     pastRoundId
-      ? [...new Set(applicants.flatMap((applicant) => (applicant.part ? [applicant.part] : [])))]
-      : (roundPartsQuery.data?.parts.map((part) => part.partName) ?? [])
-  ).sort(comparePartNames);
+      ? [
+          ...new Map(
+            (pastApplicantsQuery.data ?? []).flatMap(({ part, roundPartId }) =>
+              part && roundPartId !== null ? [[part, { partName: part, roundPartId }] as const] : [],
+            ),
+          ).values(),
+        ]
+      : (roundPartsQuery.data?.parts ?? []).flatMap(({ partName, roundPartId }) =>
+          roundPartId === null ? [] : [{ partName, roundPartId }],
+        )
+  ).sort((a, b) => comparePartNames(a.partName, b.partName));
 
-  const {
-    statusFilter,
-    partFilter,
-    resultFilter,
-    keyword,
-    changeStatusFilter,
-    changePartFilter,
-    changeResultFilter,
-    changeKeyword,
-    filtered,
-    pageItems,
-    currentPage,
-    totalPage,
-    setPage,
-  } = useApplicantFilter([...applicants].sort(byLatestSubmission), {
-    pageSize: PAGE_SIZE,
-    getStatusLabel: (applicant) => SUBMIT_STATUS_LABEL[applicant.submitStatus],
-    getStudentNumber: (applicant) => applicant.studentNumber,
-    getResultLabels: (applicant) => getResultFilters(applicant).map((filter) => RESULT_FILTER_LABEL[filter]),
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [partFilter, setPartFilter] = useState(ALL);
+  const [resultFilter, setResultFilter] = useState(ALL);
+  const [keyword, setKeyword] = useState('');
+  const [page, setPage] = useState(1);
+  const debouncedKeyword = useDebouncedValue(keyword, SEARCH_DEBOUNCE_DELAY);
+  const withPageReset = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    setPage(1);
+  };
+
+  const filterParams = {
+    roundId: pastRoundId,
+    submitStatus: findKey<ApplicantSubmitStatus>(SUBMIT_STATUS_LABEL, statusFilter),
+    roundPartId: parts.find((part) => part.partName === partFilter)?.roundPartId,
+    result: findKey<ApplicantResultFilter>(RESULT_FILTER_LABEL, resultFilter),
+    keyword: debouncedKeyword.trim() || undefined,
+  };
+  const listQuery = useQuery({
+    queryKey: [...APPLICANTS_QUERY_KEY, 'page', { ...filterParams, page }],
+    queryFn: () =>
+      getApplicantPage(
+        { ...filterParams, submitStatus: filterParams.submitStatus && [filterParams.submitStatus], page },
+        tokenState,
+      ),
+    placeholderData: keepPreviousData,
   });
+  const countQueries = useQueries({
+    queries: [undefined, ...parts.map((part) => part.roundPartId)].map((roundPartId) => {
+      const params = { roundId: pastRoundId, roundPartId, page: 1, size: 1 };
+      return {
+        queryKey: [...APPLICANTS_QUERY_KEY, 'count', params],
+        queryFn: () => getApplicantPage(params, tokenState).then((data) => data.totalElements),
+      };
+    }),
+  });
+  const [totalCount = 0, ...partCounts] = countQueries.map((query) => query.data);
+
+  const pageItems = listQuery.data?.content ?? [];
+  const totalPage = Math.max(1, listQuery.data?.totalPages ?? 1);
+  if (page > totalPage) setPage(totalPage);
 
   const [emailWidth, setEmailWidth] = useState(COLUMNS[EMAIL_COLUMN].width);
   const emailSizerRef = useRef<HTMLSpanElement>(null);
@@ -148,17 +167,7 @@ const ApplicantListSection = () => {
 
   // 서버 파일명은 CORS로 읽을 수 없어 같은 형식으로 직접 붙인다
   const exportMutation = useMutation({
-    mutationFn: () =>
-      exportApplicants(
-        {
-          roundId: pastRoundId,
-          submitStatus: findKey<ApplicantSubmitStatus>(SUBMIT_STATUS_LABEL, statusFilter),
-          roundPartId: applicants.find((applicant) => applicant.part === partFilter)?.roundPartId ?? undefined,
-          result: findKey<ApplicantResultFilter>(RESULT_FILTER_LABEL, resultFilter),
-          keyword: keyword.trim() || undefined,
-        },
-        tokenState,
-      ),
+    mutationFn: () => exportApplicants(filterParams, tokenState),
     onSuccess: (blob) =>
       downloadBlob(`${selectedRound?.name ?? ''}_지원서_${toKstDateString(new Date()).replace(/-/g, '')}.csv`, blob),
     onError: () => showToast('negative', 'CSV 다운로드에 실패했습니다.\n다시 시도해 주세요.'),
@@ -172,7 +181,7 @@ const ApplicantListSection = () => {
           size="small"
           color="assistive"
           trailingIcon={<IcDownload width={16} height={16} />}
-          disabled={filtered.length === 0}
+          disabled={!listQuery.data?.totalElements}
           loading={exportMutation.isPending}
           onClick={() => exportMutation.mutate()}
         >
@@ -197,11 +206,8 @@ const ApplicantListSection = () => {
           </SummaryTitle>
           <StatCounts
             items={[
-              ...partNames.map((part) => ({
-                label: part,
-                count: applicants.filter((applicant) => applicant.part === part).length,
-              })),
-              { label: '총', count: applicants.length, tone: 'strong' as const },
+              ...parts.map((part, index) => ({ label: part.partName, count: partCounts[index] ?? 0 })),
+              { label: '총', count: totalCount, tone: 'strong' as const },
             ]}
           />
         </SummaryRow>
@@ -211,31 +217,34 @@ const ApplicantListSection = () => {
               heading="제출 상태"
               options={SUBMISSION_STATUS_OPTIONS}
               value={statusFilter}
-              onChange={changeStatusFilter}
+              onChange={withPageReset(setStatusFilter)}
             />
             <FilterSelect
               heading="파트 구분"
-              options={[ALL, ...partNames]}
+              options={[ALL, ...parts.map((part) => part.partName)]}
               value={partFilter}
-              onChange={changePartFilter}
+              onChange={withPageReset(setPartFilter)}
             />
-            <FilterSelect heading="결과" options={RESULT_OPTIONS} value={resultFilter} onChange={changeResultFilter} />
+            <FilterSelect
+              heading="결과"
+              options={RESULT_OPTIONS}
+              value={resultFilter}
+              onChange={withPageReset(setResultFilter)}
+            />
             <SearchField
               heading="이름/학번 검색"
               placeholder="텍스트를 입력해 주세요."
               leadingIcon={<IcSearch width={22} height={22} />}
               value={keyword}
-              onChange={(event) => changeKeyword(event.target.value)}
+              onChange={(event) => withPageReset(setKeyword)(event.target.value)}
             />
           </Filters>
-          {applicantsQuery.isPending ? (
+          {listQuery.isPending ? (
             <LoadingArea minHeight={300} />
-          ) : applicantsQuery.isError ? (
+          ) : listQuery.isError ? (
             <Empty variant="error" />
-          ) : applicants.length === 0 ? (
-            <Empty message="아직 지원자가 없습니다." />
-          ) : filtered.length === 0 ? (
-            <Empty message="검색 결과가 없습니다." />
+          ) : pageItems.length === 0 ? (
+            <Empty message={totalCount === 0 ? '아직 지원자가 없습니다.' : '검색 결과가 없습니다.'} />
           ) : (
             <TableArea>
               <HorizontalScrollArea>
@@ -273,13 +282,13 @@ const ApplicantListSection = () => {
                   </Rows>
                 </Table>
               </HorizontalScrollArea>
-              <Pagination currentPage={currentPage} totalPage={totalPage} onPageChange={setPage} />
+              <Pagination currentPage={page} totalPage={totalPage} onPageChange={setPage} />
             </TableArea>
           )}
         </Content>
       </Body>
       <EmailSizer ref={emailSizerRef} aria-hidden>
-        {applicants.map((applicant) => (
+        {pageItems.map((applicant) => (
           <span key={applicant.applicantId}>{applicant.email}</span>
         ))}
       </EmailSizer>

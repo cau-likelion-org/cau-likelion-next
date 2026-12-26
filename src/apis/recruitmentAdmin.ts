@@ -180,6 +180,7 @@ export const getApplicants = (token: AuthTokens, roundId?: number) => {
 export type ApplicantResultQuery = ApplicantResultFilter | 'DOCUMENT_NOT_ENTERED' | 'FINAL_NOT_ENTERED';
 
 export interface ApplicantPageParams {
+  roundId?: number;
   submitStatus?: ApplicantSubmitStatus[];
   roundPartId?: number;
   result?: ApplicantResultQuery;
