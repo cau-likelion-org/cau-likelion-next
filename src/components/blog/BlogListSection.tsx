@@ -15,6 +15,7 @@ import { invertRecord, toGenerationLabel, toGenerationOptions } from '@utils/ind
 import { toDateString } from '@utils/date';
 import { Label } from '@utils/constant/color';
 import { track } from 'src/lib/amplitude';
+import useDebouncedValue from 'src/hooks/useDebouncedValue';
 
 import BlogCard from './BlogCard';
 import { containerCss, media } from '@utils/constant/breakpoint';
@@ -40,14 +41,9 @@ const BlogListSection = () => {
   const [generation, setGeneration] = useState(ALL_OPTION);
   const [category, setCategory] = useState(ALL_OPTION);
   const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
   const [page, setPage] = useState(1);
+  const debouncedKeyword = useDebouncedValue(keyword, SEARCH_DEBOUNCE_DELAY);
   const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedKeyword(keyword), SEARCH_DEBOUNCE_DELAY);
-    return () => clearTimeout(timer);
-  }, [keyword]);
 
   // 블로그는 새 탭으로 열리므로, 원래 탭이 다시 보이는 시점을 "복귀"로 본다
   useEffect(() => {
