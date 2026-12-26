@@ -250,7 +250,7 @@ refactor/설명     ← 리팩토링 브랜치 (예: refactor/token)
 
 ### 코드 검사 / 이미지 최적화 한도
 
-- 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 별도 실행 (`next build`에 포함되지 않음)
+- 타입 체크는 `typecheck.yml`에서 `npm run typecheck`로 실행 (`main`, `dev`로 가는 모든 PR). `next build`에서도 한 번 더 검사하므로 타입 오류가 있으면 빌드와 배포가 실패한다 (`next.config.js`의 `ignoreBuildErrors: false` 유지)
 - 유닛 테스트는 `test.yml`에서 `npm test`로 실행 (`main`, `dev`로 가는 모든 PR)
 - 린트는 `lint.yml`에서 저장소 전체를 `npm run lint -- --max-warnings 0`으로 검사 (`main`, `dev`로 가는 모든 PR, 경고가 하나라도 있으면 실패)
 - `gitleaks.yml`이 커밋 이력에 키·토큰 같은 비밀값이 있는지 검사 (`main`, `dev`로 가는 모든 PR과 `main` push)
