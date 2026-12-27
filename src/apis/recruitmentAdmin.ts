@@ -127,6 +127,8 @@ export interface ApplicantSummaryResponse {
   submittedAt: string | null;
   documentResult: ApplicationResult | null;
   finalResult: ApplicationResult | null;
+  fixedInterviewDate: string | null;
+  fixedInterviewSpot: string | null;
 }
 
 export interface ApplicantAnswerResponse {
@@ -308,15 +310,21 @@ export const saveApplicantResults = (
 
 export interface InterviewInfoResponse {
   applicationId: number;
+  name: string;
+  part: string | null;
   interviewTimes: InterviewTimesByDate[];
   fixedInterviewDate: string | null;
   fixedInterviewSpot: string | null;
 }
 
-export const getInterviewInfos = (token: AuthTokens) => {
-  return fetchAllPages((params) =>
-    getAuthAxios(token).get<PageResponse<InterviewInfoResponse>>('/api/recruitment/results/interview', { params }),
-  );
+export interface InterviewInfoPageResponse extends PageResponse<InterviewInfoResponse> {
+  notEnteredCount: number;
+}
+
+export const getInterviewInfoPage = (page: number, token: AuthTokens) => {
+  return getAuthAxios(token)
+    .get<InterviewInfoPageResponse>('/api/recruitment/results/interview', { params: { page } })
+    .then((res) => res.data);
 };
 
 export interface InterviewScheduleWarning {

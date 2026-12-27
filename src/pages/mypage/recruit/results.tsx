@@ -66,7 +66,7 @@ const MyPageRecruitResults = () => {
       {resultQuery.isPending && <LoadingArea minHeight={300} />}
       {resultQuery.isError && <Empty variant="error" />}
       {resultQuery.data &&
-        (resultQuery.data.applicants.length === 0 ? (
+        (resultQuery.data.submittedCount === 0 ? (
           <Empty message="아직 지원자가 없습니다." />
         ) : (
           <ResultStageView

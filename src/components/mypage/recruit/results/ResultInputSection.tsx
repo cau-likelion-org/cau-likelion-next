@@ -27,7 +27,7 @@ import { comparePartNames } from '@utils/index';
 
 import { ALL, APPLICATION_RESULT_LABEL, SUBMIT_STATUS_LABEL } from '../applicantStatus';
 import ResultSection, { BorderBox, GrayBox, Inset } from './ResultSection';
-import { InterviewInfo, RESULT_QUERY_KEY, ResultApplicant, toResultApplicant } from './resultData';
+import { RESULT_QUERY_KEY, ResultApplicant, toResultApplicant } from './resultData';
 import { formatDate } from '@utils/date';
 
 const UNSET = '미입력';
@@ -44,11 +44,10 @@ export interface ResultInputSectionProps {
   title: string;
   stage: ResultStage;
   parts: RoundPartHeadCount[];
-  interviews: Record<number, InterviewInfo>;
   pending: Record<number, ApplicationResult>;
   selected: ReadonlyMap<number, ResultApplicant>;
   saving: boolean;
-  onPendingChange: (pending: Record<number, ApplicationResult>) => void;
+  onPendingChange: (pending: Record<number, ApplicationResult>, changed: ResultApplicant[]) => void;
   onSelectedChange: (selected: ReadonlyMap<number, ResultApplicant>) => void;
   onSave: () => void;
 }
@@ -57,7 +56,7 @@ export const getSavedResult = (stage: ResultStage, applicant: ResultApplicant) =
   stage === 'DOCUMENT' ? applicant.documentResult : applicant.interviewResult;
 
 const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(function ResultInputSection(
-  { title, stage, parts, interviews, pending, selected, saving, onPendingChange, onSelectedChange, onSave },
+  { title, stage, parts, pending, selected, saving, onPendingChange, onSelectedChange, onSave },
   ref,
 ) {
   const tokenState = useTokenStore((state) => state.token);
@@ -113,7 +112,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
       if (getSavedResult(stage, applicant) === result) delete next[applicant.id];
       else next[applicant.id] = result;
     });
-    onPendingChange(next);
+    onPendingChange(next, applicants);
   };
 
   const toggleSelected = (applicant: ResultApplicant, checked: boolean) => {
@@ -228,7 +227,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
               <Rows>
                 {pageItems.map((applicant) => {
                   const result = currentResult(applicant);
-                  const interview = interviews[applicant.id];
+                  const { interview } = applicant;
                   const options = RESULTS.map((item) => APPLICATION_RESULT_LABEL[item]);
                   return (
                     <BodyRow key={applicant.id} role="row">
