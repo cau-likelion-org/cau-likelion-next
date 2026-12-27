@@ -21,9 +21,11 @@ export interface RoundPartsResponse {
 }
 
 // 회차가 없거나 회차에 기수가 연결되지 않았으면 null
-export const getRoundParts = async (token: AuthTokens) => {
+export const getRoundParts = async (token: AuthTokens, roundId?: number) => {
   try {
-    const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts');
+    const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts', {
+      params: { roundId },
+    });
     return data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) return null;

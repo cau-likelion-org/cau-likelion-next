@@ -23,7 +23,6 @@ import {
   ROUND_PARTS_QUERY_KEY,
   exportApplicants,
   getApplicantPage,
-  getApplicants,
   getRoundParts,
   getRounds,
 } from 'src/apis/recruitmentAdmin';
@@ -85,25 +84,14 @@ const ApplicantListSection = () => {
   const selectedRound = rounds.find((round) => round.id === selectedRoundId);
   const pastRoundId = selectedRoundId !== currentRoundId ? selectedRoundId : undefined;
 
-  // round-parts가 현재 회차만 줘서 지난 회차는 지원자 전체에서 파트를 모은다
-  const pastApplicantsQuery = useQuery({
-    queryKey: [...APPLICANTS_QUERY_KEY, pastRoundId],
-    queryFn: () => getApplicants(tokenState, pastRoundId),
+  const pastRoundPartsQuery = useQuery({
+    queryKey: [...ROUND_PARTS_QUERY_KEY, pastRoundId],
+    queryFn: () => getRoundParts(tokenState, pastRoundId),
     enabled: pastRoundId !== undefined,
   });
-  const parts = (
-    pastRoundId
-      ? [
-          ...new Map(
-            (pastApplicantsQuery.data ?? []).flatMap(({ part, roundPartId }) =>
-              part && roundPartId !== null ? [[part, { partName: part, roundPartId }] as const] : [],
-            ),
-          ).values(),
-        ]
-      : (roundPartsQuery.data?.parts ?? []).flatMap(({ partName, roundPartId }) =>
-          roundPartId === null ? [] : [{ partName, roundPartId }],
-        )
-  ).sort((a, b) => comparePartNames(a.partName, b.partName));
+  const parts = ((pastRoundId ? pastRoundPartsQuery.data : roundPartsQuery.data)?.parts ?? [])
+    .flatMap(({ partName, roundPartId }) => (roundPartId === null ? [] : [{ partName, roundPartId }]))
+    .sort((a, b) => comparePartNames(a.partName, b.partName));
 
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [partFilter, setPartFilter] = useState(ALL);
