@@ -162,6 +162,9 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
     onToast(message);
   };
 
+  const updateSelected = (update: (applicant: ResultApplicant) => ResultApplicant) =>
+    setSelected((prev) => new Map([...prev].map(([id, applicant]) => [id, update(applicant)])));
+
   const showError = (error: unknown) => setNotice(getServerMessage(error) ?? SAVE_FAILED_MESSAGE);
 
   const resultMutation = useMutation({
@@ -173,6 +176,10 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
     onError: showError,
     onSuccess: (_, results) => {
       setResultPending((prev) => omitSaved(prev, results));
+      const resultKey = stage === 'DOCUMENT' ? 'documentResult' : 'interviewResult';
+      updateSelected((applicant) =>
+        applicant.id in results ? { ...applicant, [resultKey]: results[applicant.id] } : applicant,
+      );
       if (stage === 'DOCUMENT') {
         setInterviewPending((prev) =>
           Object.fromEntries(Object.entries(prev).filter(([id]) => (results[Number(id)] ?? 'PASS') === 'PASS')),
@@ -205,6 +212,9 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
     onSuccess: async (warnings, infos) => {
       await refresh();
       setInterviewPending((prev) => omitSaved(prev, infos));
+      updateSelected((applicant) =>
+        applicant.id in infos ? { ...applicant, interview: infos[applicant.id] } : applicant,
+      );
       onToast('변경사항이 저장되었습니다.');
       if (warnings.length > 0) setNotice(warnings.join('\n'));
     },
