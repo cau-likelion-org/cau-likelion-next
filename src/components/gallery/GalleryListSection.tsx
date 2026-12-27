@@ -118,6 +118,8 @@ const GalleryListSection = () => {
     data: sessionPage,
     isLoading: isSessionsLoading,
     isError: isSessionsError,
+    isSuccess: isSessionsSuccess,
+    isPlaceholderData: isSessionsPlaceholder,
   } = useQuery({
     queryKey: ['gallerySessions', sessionParams],
     queryFn: () => getSessionList(sessionParams),
@@ -133,6 +135,8 @@ const GalleryListSection = () => {
     data: projectPage,
     isLoading: isProjectsLoading,
     isError: isProjectsError,
+    isSuccess: isProjectsSuccess,
+    isPlaceholderData: isProjectsPlaceholder,
   } = useQuery({
     queryKey: ['galleryProjects', projectParams],
     queryFn: () => getGalleryProjectList(projectParams),
@@ -144,6 +148,8 @@ const GalleryListSection = () => {
     data: historyPage,
     isLoading: isHistoriesLoading,
     isError: isHistoriesError,
+    isSuccess: isHistoriesSuccess,
+    isPlaceholderData: isHistoriesPlaceholder,
   } = useQuery({
     queryKey: ['galleryHistories', historyParams],
     queryFn: () => getHistoryList(historyParams),
@@ -228,12 +234,24 @@ const GalleryListSection = () => {
 
   const activePage =
     activeTab === 'session'
-      ? { totalPage: sessionPage?.totalPages ?? 1, size: sessionPage?.size ?? 0 }
+      ? {
+          totalPage: sessionPage?.totalPages ?? 1,
+          size: sessionPage?.size ?? 0,
+          isFetched: isSessionsSuccess && !isSessionsPlaceholder,
+        }
       : activeTab === 'project'
-        ? { totalPage: projectPage?.totalPages ?? 1, size: projectPage?.size ?? 0 }
-        : { totalPage: historyPage?.totalPages ?? 1, size: historyPage?.size ?? 0 };
+        ? {
+            totalPage: projectPage?.totalPages ?? 1,
+            size: projectPage?.size ?? 0,
+            isFetched: isProjectsSuccess && !isProjectsPlaceholder,
+          }
+        : {
+            totalPage: historyPage?.totalPages ?? 1,
+            size: historyPage?.size ?? 0,
+            isFetched: isHistoriesSuccess && !isHistoriesPlaceholder,
+          };
   const totalPage = Math.max(1, activePage.totalPage);
-  if (page > totalPage) setPage(totalPage);
+  if (activePage.isFetched && page > totalPage) setPage(totalPage);
   const firstCardPosition = (page - 1) * activePage.size;
 
   const activeCardCount =
