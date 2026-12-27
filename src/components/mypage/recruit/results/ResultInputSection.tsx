@@ -102,7 +102,7 @@ const ResultInputSection = forwardRef<HTMLElement, ResultInputSectionProps>(func
 
   const pageItems = (listQuery.data?.content ?? []).flatMap((applicant) => toResultApplicant(applicant));
   const totalPage = Math.max(1, listQuery.data?.totalPages ?? 1);
-  if (page > totalPage) setPage(totalPage);
+  if (listQuery.isSuccess && !listQuery.isPlaceholderData && page > totalPage) setPage(totalPage);
 
   const currentResult = (applicant: ResultApplicant) => pending[applicant.id] ?? getSavedResult(stage, applicant);
 

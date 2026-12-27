@@ -137,7 +137,7 @@ const ApplicantListSection = () => {
 
   const pageItems = listQuery.data?.content ?? [];
   const totalPage = Math.max(1, listQuery.data?.totalPages ?? 1);
-  if (page > totalPage) setPage(totalPage);
+  if (listQuery.isSuccess && !listQuery.isPlaceholderData && page > totalPage) setPage(totalPage);
 
   const [emailWidth, setEmailWidth] = useState(COLUMNS[EMAIL_COLUMN].width);
   const emailSizerRef = useRef<HTMLSpanElement>(null);

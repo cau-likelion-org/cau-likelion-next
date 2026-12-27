@@ -78,6 +78,8 @@ const BlogListSection = () => {
     data: blogPage,
     isLoading,
     isError,
+    isSuccess,
+    isPlaceholderData,
   } = useQuery({
     queryKey: ['blogs', blogParams],
     queryFn: () => getBlogList(blogParams),
@@ -85,7 +87,7 @@ const BlogListSection = () => {
   });
   const posts = blogPage?.content ?? [];
   const totalPage = Math.max(1, blogPage?.totalPages ?? 1);
-  if (page > totalPage) setPage(totalPage);
+  if (isSuccess && !isPlaceholderData && page > totalPage) setPage(totalPage);
 
   return (
     <>

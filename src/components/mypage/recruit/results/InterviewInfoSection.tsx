@@ -50,7 +50,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
   const totalCount = listQuery.data?.totalElements ?? 0;
   const notEnteredCount = listQuery.data?.notEnteredCount ?? 0;
   const totalPage = Math.max(1, listQuery.data?.totalPages ?? 1);
-  if (page > totalPage) setPage(totalPage);
+  if (listQuery.isSuccess && !listQuery.isPlaceholderData && page > totalPage) setPage(totalPage);
 
   const savedInfo = new Map(pageItems.map((applicant) => [applicant.id, applicant.interview]));
   const infoOf = (id: number) => pending[id] ?? savedInfo.get(id) ?? EMPTY_INFO;
