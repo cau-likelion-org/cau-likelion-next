@@ -89,7 +89,8 @@ const ApplicantListSection = () => {
     queryFn: () => getRoundParts(tokenState, pastRoundId),
     enabled: pastRoundId !== undefined,
   });
-  const parts = ((pastRoundId ? pastRoundPartsQuery.data : roundPartsQuery.data)?.parts ?? [])
+  const partsQuery = pastRoundId ? pastRoundPartsQuery : roundPartsQuery;
+  const parts = (partsQuery.data?.parts ?? [])
     .flatMap(({ partName, roundPartId }) => (roundPartId === null ? [] : [{ partName, roundPartId }]))
     .sort((a, b) => comparePartNames(a.partName, b.partName));
 
@@ -104,10 +105,12 @@ const ApplicantListSection = () => {
     setPage(1);
   };
 
+  const selectedPart = parts.find((part) => part.partName === partFilter);
+  const isPartMissing = partFilter !== ALL && !selectedPart;
   const filterParams = {
     roundId: pastRoundId,
     submitStatus: findKey<ApplicantSubmitStatus>(SUBMIT_STATUS_LABEL, statusFilter),
-    roundPartId: parts.find((part) => part.partName === partFilter)?.roundPartId,
+    roundPartId: selectedPart?.roundPartId,
     result: findKey<ApplicantResultFilter>(RESULT_FILTER_LABEL, resultFilter),
     keyword: debouncedKeyword.trim() || undefined,
   };
@@ -119,6 +122,7 @@ const ApplicantListSection = () => {
         tokenState,
       ),
     placeholderData: keepPreviousData,
+    enabled: !isPartMissing,
   });
   const countQueries = useQueries({
     queries: [undefined, ...parts.map((part) => part.roundPartId)].map((roundPartId) => {
@@ -169,7 +173,7 @@ const ApplicantListSection = () => {
           size="small"
           color="assistive"
           trailingIcon={<IcDownload width={16} height={16} />}
-          disabled={!listQuery.data?.totalElements}
+          disabled={isPartMissing || !listQuery.data?.totalElements}
           loading={exportMutation.isPending}
           onClick={() => exportMutation.mutate()}
         >
@@ -227,8 +231,10 @@ const ApplicantListSection = () => {
               onChange={(event) => withPageReset(setKeyword)(event.target.value)}
             />
           </Filters>
-          {listQuery.isPending ? (
+          {(isPartMissing ? partsQuery.isPending : listQuery.isPending) ? (
             <LoadingArea minHeight={300} />
+          ) : isPartMissing ? (
+            <Empty message="검색 결과가 없습니다." />
           ) : listQuery.isError ? (
             <Empty variant="error" />
           ) : pageItems.length === 0 ? (
