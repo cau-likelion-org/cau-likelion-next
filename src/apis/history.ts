@@ -2,7 +2,7 @@ import axios from 'axios';
 import { AuthTokens } from 'src/store/useTokenStore';
 import { url } from '.';
 import { getAuthAxios } from './authAxios';
-import { fetchAllPages, PageResponse } from './pagination';
+import { PageResponse } from './pagination';
 
 export interface HistoryListItem {
   id: number;
@@ -23,10 +23,13 @@ export interface HistoryDetail {
   imageUrls: string[];
 }
 
-export const getHistoryList = () => {
-  return fetchAllPages((params) =>
-    axios.get<PageResponse<HistoryListItem>>(`${url}/api/gallery/histories`, { params }),
-  );
+export interface HistoryListParams {
+  generationNumber?: number;
+  page: number;
+}
+
+export const getHistoryList = (params: HistoryListParams) => {
+  return axios.get<PageResponse<HistoryListItem>>(`${url}/api/gallery/histories`, { params }).then((res) => res.data);
 };
 
 export const getHistory = (id: number) => {

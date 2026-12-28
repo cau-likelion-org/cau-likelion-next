@@ -1,8 +1,10 @@
 import { forwardRef, useState } from 'react';
 import styled from 'styled-components';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import DateTimeInput from '@common/dateTimeInput/DateTimeInput';
 import EmptyState from '@common/emptyState/EmptyState';
+import LoadingArea from '@common/loading/LoadingArea';
 import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import HorizontalScrollArea from '@common/scrollArea/HorizontalScrollArea';
 import TextField from '@common/textField/TextField';
@@ -12,20 +14,19 @@ import { INTERVIEW_WARNING, InterviewPeriod, getInterviewWarnings } from '@utils
 import { Label, Line } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
 
-import ResultSection, { Inset } from './ResultSection';
-import { InterviewInfo, ResultApplicant } from './resultData';
-import usePagedItems from 'src/hooks/usePagedItems';
+import { getInterviewInfoPage } from 'src/apis/recruitmentAdmin';
+import useTokenStore from 'src/store/useTokenStore';
 
-const PAGE_SIZE = 4;
+import ResultSection, { Inset } from './ResultSection';
+import { InterviewInfo, RESULT_QUERY_KEY, toInterviewApplicant } from './resultData';
+
 const EMPTY_INFO: InterviewInfo = { date: '', time: '', place: '' };
 
 export const isInterviewInfoFilled = (info?: InterviewInfo) => !!info?.date && !!info.time && !!info.place.trim();
 
 export interface InterviewInfoSectionProps {
   title: string;
-  applicants: ResultApplicant[];
   period: InterviewPeriod | null;
-  interviews: Record<number, InterviewInfo>;
   pending: Record<number, InterviewInfo>;
   saving: boolean;
   onPendingChange: (pending: Record<number, InterviewInfo>) => void;
@@ -33,21 +34,32 @@ export interface InterviewInfoSectionProps {
 }
 
 const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(function InterviewInfoSection(
-  { title, applicants, period, interviews, pending, saving, onPendingChange, onSave },
+  { title, period, pending, saving, onPendingChange, onSave },
   ref,
 ) {
+  const tokenState = useTokenStore((state) => state.token);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
-  const infoOf = (id: number) => pending[id] ?? interviews[id] ?? EMPTY_INFO;
-  const filledCount = applicants.filter((applicant) => isInterviewInfoFilled(infoOf(applicant.id))).length;
+  const listQuery = useQuery({
+    queryKey: [...RESULT_QUERY_KEY, 'interviews', page],
+    queryFn: () => getInterviewInfoPage(page, tokenState),
+    placeholderData: keepPreviousData,
+  });
+  const pageItems = (listQuery.data?.content ?? []).map(toInterviewApplicant);
+  const totalCount = listQuery.data?.totalElements ?? 0;
+  const notEnteredCount = listQuery.data?.notEnteredCount ?? 0;
+  const totalPage = Math.max(1, listQuery.data?.totalPages ?? 1);
+  if (listQuery.isSuccess && !listQuery.isPlaceholderData && page > totalPage) setPage(totalPage);
 
-  const sameTimeCounts = applicants.reduce<Record<string, number>>((acc, applicant) => {
+  const savedInfo = new Map(pageItems.map((applicant) => [applicant.id, applicant.interview]));
+  const infoOf = (id: number) => pending[id] ?? savedInfo.get(id) ?? EMPTY_INFO;
+
+  const sameTimeCounts = pageItems.reduce<Record<string, number>>((acc, applicant) => {
     const { date, time } = infoOf(applicant.id);
     if (date && time) acc[`${date}T${time}`] = (acc[`${date}T${time}`] ?? 0) + 1;
     return acc;
   }, {});
-
-  const { currentPage, totalPage, pageItems, setPage } = usePagedItems(applicants, PAGE_SIZE);
 
   const changeInfo = (id: number, patch: Partial<InterviewInfo>) =>
     onPendingChange({ ...pending, [id]: { ...infoOf(id), ...patch } });
@@ -57,20 +69,20 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
       ref={ref}
       title={title}
       counts={[
-        { label: '서류 합격자 총', count: applicants.length },
-        { label: '입력', count: filledCount },
-        {
-          label: '미입력',
-          count: applicants.length - filledCount,
-          tone: applicants.length - filledCount > 0 ? 'accent' : 'normal',
-        },
+        { label: '서류 합격자 총', count: totalCount },
+        { label: '입력', count: totalCount - notEnteredCount },
+        { label: '미입력', count: notEnteredCount, tone: notEnteredCount > 0 ? 'accent' : 'normal' },
       ]}
       saveDisabled={Object.keys(pending).length === 0}
       saving={saving}
       onSave={onSave}
     >
       <Inset>
-        {applicants.length === 0 ? (
+        {listQuery.isPending ? (
+          <LoadingArea minHeight={300} />
+        ) : listQuery.isError ? (
+          <Empty variant="error" />
+        ) : pageItems.length === 0 ? (
           <Empty message="서류 합격자가 없습니다." />
         ) : (
           <TableArea>
@@ -122,7 +134,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
                           {applicant.part}
                         </BodyCell>
                         <SlotCell role="cell" tabIndex={0}>
-                          {applicant.interviewSlots?.length && period
+                          {applicant.interviewSlots.length && period
                             ? formatInterviewSlots(applicant.interviewSlots, period.unitMinutes)
                             : '-'}
                         </SlotCell>
@@ -165,7 +177,7 @@ const InterviewInfoSection = forwardRef<HTMLElement, InterviewInfoSectionProps>(
                 </Rows>
               </Table>
             </HorizontalScrollArea>
-            <Pagination currentPage={currentPage} totalPage={totalPage} onPageChange={setPage} />
+            <Pagination currentPage={page} totalPage={totalPage} onPageChange={setPage} />
           </TableArea>
         )}
       </Inset>

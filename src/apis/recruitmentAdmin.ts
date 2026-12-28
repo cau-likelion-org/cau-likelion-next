@@ -21,9 +21,11 @@ export interface RoundPartsResponse {
 }
 
 // 회차가 없거나 회차에 기수가 연결되지 않았으면 null
-export const getRoundParts = async (token: AuthTokens) => {
+export const getRoundParts = async (token: AuthTokens, roundId?: number) => {
   try {
-    const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts');
+    const { data } = await getAuthAxios(token).get<RoundPartsResponse>('/api/recruitment/round-parts', {
+      params: { roundId },
+    });
     return data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) return null;
@@ -125,6 +127,8 @@ export interface ApplicantSummaryResponse {
   submittedAt: string | null;
   documentResult: ApplicationResult | null;
   finalResult: ApplicationResult | null;
+  fixedInterviewDate: string | null;
+  fixedInterviewSpot: string | null;
 }
 
 export interface ApplicantAnswerResponse {
@@ -175,6 +179,28 @@ export const getApplicants = (token: AuthTokens, roundId?: number) => {
       params: { roundId, ...page },
     }),
   );
+};
+
+export type ApplicantResultQuery = ApplicantResultFilter | 'DOCUMENT_NOT_ENTERED' | 'FINAL_NOT_ENTERED';
+
+export interface ApplicantPageParams {
+  roundId?: number;
+  submitStatus?: ApplicantSubmitStatus[];
+  roundPartId?: number;
+  result?: ApplicantResultQuery;
+  keyword?: string;
+  page: number;
+  size?: number;
+}
+
+// 여러 값을 받는 필터는 submitStatus=A&submitStatus=B 형식이어야 서버가 읽는다
+export const getApplicantPage = (params: ApplicantPageParams, token: AuthTokens) => {
+  return getAuthAxios(token)
+    .get<PageResponse<ApplicantSummaryResponse>>('/api/recruitment/applicants', {
+      params,
+      paramsSerializer: { indexes: null },
+    })
+    .then((res) => res.data);
 };
 
 export const APPLICANT_QUERY_KEY = ['recruitApplicant'];
@@ -284,15 +310,21 @@ export const saveApplicantResults = (
 
 export interface InterviewInfoResponse {
   applicationId: number;
+  name: string;
+  part: string | null;
   interviewTimes: InterviewTimesByDate[];
   fixedInterviewDate: string | null;
   fixedInterviewSpot: string | null;
 }
 
-export const getInterviewInfos = (token: AuthTokens) => {
-  return fetchAllPages((params) =>
-    getAuthAxios(token).get<PageResponse<InterviewInfoResponse>>('/api/recruitment/results/interview', { params }),
-  );
+export interface InterviewInfoPageResponse extends PageResponse<InterviewInfoResponse> {
+  notEnteredCount: number;
+}
+
+export const getInterviewInfoPage = (page: number, token: AuthTokens) => {
+  return getAuthAxios(token)
+    .get<InterviewInfoPageResponse>('/api/recruitment/results/interview', { params: { page } })
+    .then((res) => res.data);
 };
 
 export interface InterviewScheduleWarning {

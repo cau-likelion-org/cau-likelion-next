@@ -10,6 +10,7 @@ import {
   ApplicationResult,
   ResultStage,
   ResultTemplateType,
+  RoundPartHeadCount,
   cancelResultPublish,
   reserveResultPublish,
   saveInterviewSchedule,
@@ -18,7 +19,7 @@ import {
 } from 'src/apis/recruitmentAdmin';
 import useNotifyDirty from 'src/hooks/useNotifyDirty';
 import useTokenStore from 'src/store/useTokenStore';
-import { comparePartNames, getServerMessage } from '@utils/index';
+import { getServerMessage } from '@utils/index';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -28,7 +29,7 @@ import ResultInputSection from './ResultInputSection';
 import ResultReservationSection, { ReservationInput } from './ResultReservationSection';
 import { BorderBox } from './ResultSection';
 import ResultTemplateSection from './ResultTemplateSection';
-import { InterviewInfo, RESULT_QUERY_KEY, ResultData } from './resultData';
+import { InterviewInfo, RESULT_QUERY_KEY, ResultApplicant, ResultData } from './resultData';
 
 type StepKey = 'result' | 'interview' | 'template' | 'reservation';
 
@@ -115,11 +116,12 @@ const PUBLISHED_CONFIRM = '이미 공개된 결과입니다.\n저장하면 지�
 export interface ResultStageViewProps {
   stage: ResultStage;
   data: ResultData;
+  parts: RoundPartHeadCount[];
   onToast: (message: string) => void;
   onDirtyChange: (isDirty: boolean) => void;
 }
 
-const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageViewProps) => {
+const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultStageViewProps) => {
   const queryClient = useQueryClient();
   const tokenState = useTokenStore((state) => state.token);
   const config = STAGE_CONFIG[stage];
@@ -129,12 +131,12 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
 
   const [activeStep, setActiveStep] = useState<StepKey>('result');
   const [resultPending, setResultPending] = useState<Record<number, ApplicationResult>>({});
+  const [changedApplicants, setChangedApplicants] = useState<ReadonlyMap<number, ResultApplicant>>(new Map());
   const [interviewPending, setInterviewPending] = useState<Record<number, InterviewInfo>>({});
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selected, setSelected] = useState<ReadonlyMap<number, ResultApplicant>>(new Map());
   const [templatePending, setTemplatePending] = useState<Partial<Record<ResultTemplateType, string>>>({});
   const [confirm, setConfirm] = useState<{ heading: string; onConfirm: () => void } | null>(null);
   const [notice, setNotice] = useState('');
-  const interviews = data.interviews;
 
   const resultRef = useRef<HTMLElement>(null);
   const interviewRef = useRef<HTMLElement>(null);
@@ -160,6 +162,9 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
     onToast(message);
   };
 
+  const updateSelected = (update: (applicant: ResultApplicant) => ResultApplicant) =>
+    setSelected((prev) => new Map([...prev].map(([id, applicant]) => [id, update(applicant)])));
+
   const showError = (error: unknown) => setNotice(getServerMessage(error) ?? SAVE_FAILED_MESSAGE);
 
   const resultMutation = useMutation({
@@ -171,6 +176,10 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
     onError: showError,
     onSuccess: (_, results) => {
       setResultPending((prev) => omitSaved(prev, results));
+      const resultKey = stage === 'DOCUMENT' ? 'documentResult' : 'interviewResult';
+      updateSelected((applicant) =>
+        applicant.id in results ? { ...applicant, [resultKey]: results[applicant.id] } : applicant,
+      );
       if (stage === 'DOCUMENT') {
         setInterviewPending((prev) =>
           Object.fromEntries(Object.entries(prev).filter(([id]) => (results[Number(id)] ?? 'PASS') === 'PASS')),
@@ -179,7 +188,7 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
       afterSave('변경사항이 저장되었습니다.');
       // 공개 후 합격으로 바꾼 지원자는 면접 정보가 저장될 때까지 지원자에게 이전 결과(불합격)가 보인다
       const missingInterview = Object.entries(results).some(
-        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(interviews[Number(id)]),
+        ([id, result]) => result === 'PASS' && !isInterviewInfoFilled(changedApplicants.get(Number(id))?.interview),
       );
       if (stage === 'DOCUMENT' && isPublished && missingInterview) {
         setNotice('면접 정보를 입력해야\n지원자에게 합격이 보입니다.');
@@ -203,6 +212,9 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
     onSuccess: async (warnings, infos) => {
       await refresh();
       setInterviewPending((prev) => omitSaved(prev, infos));
+      updateSelected((applicant) =>
+        applicant.id in infos ? { ...applicant, interview: infos[applicant.id] } : applicant,
+      );
       onToast('변경사항이 저장되었습니다.');
       if (warnings.length > 0) setNotice(warnings.join('\n'));
     },
@@ -239,12 +251,7 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
     return <StageEmpty message="면접 전형은 서류 결과 공개 후 입력할 수 있습니다." />;
   }
 
-  const eligible =
-    stage === 'DOCUMENT' ? data.applicants : data.applicants.filter((item) => item.documentResult === 'PASS');
-  const documentPassed = data.applicants.filter(
-    (applicant) => (resultPending[applicant.id] ?? applicant.documentResult) === 'PASS',
-  );
-  const selectedApplicant = eligible.find((applicant) => applicant.id === selectedIds[0]);
+  const [selectedApplicant] = selected.values();
 
   const confirmOrRun = (run: () => void, heading = '변경사항을 저장하시겠습니까?') =>
     setConfirm({ heading: isPublished ? PUBLISHED_CONFIRM : heading, onConfirm: run });
@@ -304,23 +311,22 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
           ref={resultRef}
           title={resultTitle}
           stage={stage}
-          applicants={eligible}
-          partNames={[...new Set(eligible.map((applicant) => applicant.part))].sort(comparePartNames)}
-          interviews={interviews}
+          parts={parts}
           pending={resultPending}
-          selectedIds={selectedIds}
+          selected={selected}
           saving={resultMutation.isPending}
-          onPendingChange={setResultPending}
-          onSelectedIdsChange={setSelectedIds}
+          onPendingChange={(pending, changed) => {
+            setResultPending(pending);
+            setChangedApplicants((prev) => new Map([...prev, ...changed.map((item) => [item.id, item] as const)]));
+          }}
+          onSelectedChange={setSelected}
           onSave={saveResults}
         />
         {stage === 'DOCUMENT' && (
           <InterviewInfoSection
             ref={interviewRef}
             title={stepTitle('interview')}
-            applicants={documentPassed}
             period={data.interviewPeriod}
-            interviews={interviews}
             pending={interviewPending}
             saving={interviewMutation.isPending}
             onPendingChange={setInterviewPending}
@@ -335,7 +341,7 @@ const ResultStageView = ({ stage, data, onToast, onDirtyChange }: ResultStageVie
           savedTemplates={data.savedTemplates}
           pending={templatePending}
           previewApplicant={
-            selectedApplicant && { name: selectedApplicant.name, interview: interviews[selectedApplicant.id] }
+            selectedApplicant && { name: selectedApplicant.name, interview: selectedApplicant.interview }
           }
           saving={templateMutation.isPending}
           onPendingChange={setTemplatePending}

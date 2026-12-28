@@ -27,6 +27,17 @@ export interface BlogRequest {
   category: BlogCategory;
 }
 
+export interface BlogListParams {
+  generationId?: number;
+  category?: BlogCategory;
+  keyword?: string;
+  page: number;
+}
+
+export const getBlogList = (params: BlogListParams) => {
+  return axios.get<PageResponse<BlogResponse>>(`${url}/api/blogs`, { params }).then((res) => res.data);
+};
+
 export async function getBlogs() {
   return fetchAllPages((params) => axios.get<PageResponse<BlogResponse>>(`${url}/api/blogs`, { params }));
 }

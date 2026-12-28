@@ -168,21 +168,18 @@ export interface LandingProjectListItem {
   generationNumber: number;
   title: string;
   category: ProjectCategory;
-  banner: string;
-  isExposed: boolean;
+  banner: string | null;
   thumbnail: string;
 }
 
-interface LandingProjectListResponseItem extends Omit<LandingProjectListItem, 'thumbnail'> {
-  images: ProjectImageDto[];
+interface LandingProjectResponseItem extends Omit<LandingProjectListItem, 'thumbnail'> {
+  thumbnailUrl: string | null;
 }
 
-// 랜딩페이지 프로젝트 캐러셀 전용 — GET /api/projects 응답 중 캐러셀에 필요한 필드만 사용
-export async function getProjectList(): Promise<LandingProjectListItem[]> {
-  const data = await fetchAllPages((params) =>
-    axios.get<PageResponse<LandingProjectListResponseItem>>(`${url}/api/projects`, { params }),
-  );
-  return data.map(({ images, ...rest }) => ({ ...rest, thumbnail: getProjectThumbnail(images) }));
+// 랜딩페이지에 노출된 프로젝트만 생성일 최신순으로 받는다
+export async function getLandingProjects(): Promise<LandingProjectListItem[]> {
+  const { data } = await axios.get<LandingProjectResponseItem[]>(`${url}/api/admin/landing/projects`);
+  return data.map(({ thumbnailUrl, ...rest }) => ({ ...rest, thumbnail: thumbnailUrl ?? '' }));
 }
 
 export interface AdminProjectListItem {

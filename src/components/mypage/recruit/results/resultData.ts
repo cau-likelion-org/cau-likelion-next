@@ -7,8 +7,7 @@ import {
   ResultPublishResponse,
   ResultStage,
   ResultTemplateType,
-  getApplicants,
-  getInterviewInfos,
+  getApplicantPage,
   getInterviewTimeSetting,
   getResultPublish,
   getResultTemplate,
@@ -48,34 +47,48 @@ export interface ResultApplicant {
   submitStatus: ApplicantSubmitStatus;
   documentResult?: ApplicationResult;
   interviewResult?: ApplicationResult;
-  interviewSlots?: string[];
+  interview?: InterviewInfo;
+}
+
+export interface InterviewApplicant {
+  id: number;
+  name: string;
+  part: string;
+  interviewSlots: string[];
+  interview: InterviewInfo;
 }
 
 export interface ResultData {
-  applicants: ResultApplicant[];
+  submittedCount: number;
   publish: Record<ResultStage, StagePublish>;
   templates: Record<ResultTemplateType, string>;
   savedTemplates: ResultTemplateType[];
-  interviews: Record<number, InterviewInfo>;
   recruitEndDate: string;
   interviewPeriod: InterviewPeriod | null;
 }
 
 export const RESULT_QUERY_KEY = ['recruitResults'];
 
-const toInterviewSlots = (info?: InterviewInfoResponse) =>
-  info?.interviewTimes.flatMap(({ date, times }) => times.map(({ startTime }) => `${date}T${startTime.slice(0, 5)}`));
-
-const toInterviewInfo = ({ fixedInterviewDate, fixedInterviewSpot }: InterviewInfoResponse): InterviewInfo => ({
+const toInterviewInfo = ({
+  fixedInterviewDate,
+  fixedInterviewSpot,
+}: Pick<InterviewInfoResponse, 'fixedInterviewDate' | 'fixedInterviewSpot'>): InterviewInfo => ({
   date: fixedInterviewDate?.slice(0, 10) ?? '',
   time: fixedInterviewDate?.slice(11, 16) ?? '',
   place: fixedInterviewSpot ?? '',
 });
 
-const toResultApplicant = (
-  applicant: ApplicantSummaryResponse,
-  interviewInfos: Map<number, InterviewInfoResponse>,
-): ResultApplicant[] =>
+export const toInterviewApplicant = (info: InterviewInfoResponse): InterviewApplicant => ({
+  id: info.applicationId,
+  name: info.name,
+  part: info.part ?? '',
+  interviewSlots: info.interviewTimes.flatMap(({ date, times }) =>
+    times.map(({ startTime }) => `${date}T${startTime.slice(0, 5)}`),
+  ),
+  interview: toInterviewInfo(info),
+});
+
+export const toResultApplicant = (applicant: ApplicantSummaryResponse): ResultApplicant[] =>
   applicant.applicationId === null
     ? []
     : [
@@ -87,7 +100,7 @@ const toResultApplicant = (
           submitStatus: applicant.submitStatus,
           documentResult: applicant.documentResult ?? undefined,
           interviewResult: applicant.finalResult ?? undefined,
-          interviewSlots: toInterviewSlots(interviewInfos.get(applicant.applicationId)),
+          interview: applicant.fixedInterviewDate ? toInterviewInfo(applicant) : undefined,
         },
       ];
 
@@ -113,29 +126,23 @@ const toStagePublish = (publish: ResultPublishResponse): StagePublish => ({
 });
 
 export const getResultData = async (token: AuthTokens): Promise<ResultData> => {
-  const [applicants, interviewInfos, documentPublish, finalPublish, templates, notice, interviewSetting] =
-    await Promise.all([
-      getApplicants(token),
-      getInterviewInfos(token),
-      getResultPublish('DOCUMENT', token),
-      getResultPublish('FINAL', token),
-      Promise.all(TEMPLATE_KEYS.map((key) => getResultTemplate(key, token))),
-      getCurrentRoundNotice(),
-      getInterviewTimeSetting(token),
-    ]);
+  const [submitted, documentPublish, finalPublish, templates, notice, interviewSetting] = await Promise.all([
+    getApplicantPage({ submitStatus: ['SUBMITTED', 'LATE_SUBMITTED'], page: 1, size: 1 }, token),
+    getResultPublish('DOCUMENT', token),
+    getResultPublish('FINAL', token),
+    Promise.all(TEMPLATE_KEYS.map((key) => getResultTemplate(key, token))),
+    getCurrentRoundNotice(),
+    getInterviewTimeSetting(token),
+  ]);
   const setting = toInterviewPeriod(interviewSetting);
-  const interviewInfoById = new Map(interviewInfos.map((info) => [info.applicationId, info]));
   return {
-    applicants: applicants
-      .filter(({ submitStatus }) => submitStatus === 'SUBMITTED' || submitStatus === 'LATE_SUBMITTED')
-      .flatMap((applicant) => toResultApplicant(applicant, interviewInfoById)),
+    submittedCount: submitted.totalElements,
     publish: { DOCUMENT: toStagePublish(documentPublish), FINAL: toStagePublish(finalPublish) },
     templates: Object.fromEntries(templates.map(({ type, text }) => [type, text])) as Record<
       ResultTemplateType,
       string
     >,
     savedTemplates: templates.filter(({ usingDefault }) => !usingDefault).map(({ type }) => type),
-    interviews: Object.fromEntries(interviewInfos.map((info) => [info.applicationId, toInterviewInfo(info)])),
     recruitEndDate: notice?.applyEndAt?.slice(0, 10) ?? '',
     interviewPeriod: setting.startDate ? setting : null,
   };

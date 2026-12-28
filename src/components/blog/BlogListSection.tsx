@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import PageHeader from '@common/pageHeader/PageHeader';
 import LoadingArea from '@common/loading/LoadingArea';
 import ListboxSelect from '@common/select/ListboxSelect';
@@ -9,12 +9,13 @@ import PaginationNavigation from '@common/pagination/PaginationNavigation';
 import TextField from '@common/textField/TextField';
 import PageScrollbar from '@common/pageScrollbar/PageScrollbar';
 import { IcSearch } from '@assets/svg';
-import { getBlogs, BlogCategory } from 'src/apis/blog';
-import usePagedItems from 'src/hooks/usePagedItems';
-import { toGenerationLabel, toGenerationOptions } from '@utils/index';
+import { getBlogList, BlogCategory } from 'src/apis/blog';
+import { GENERATIONS_QUERY_KEY, getGenerations } from 'src/apis/account';
+import { invertRecord, toGenerationLabel, toGenerationOptions } from '@utils/index';
 import { toDateString } from '@utils/date';
 import { Label } from '@utils/constant/color';
 import { track } from 'src/lib/amplitude';
+import useDebouncedValue from 'src/hooks/useDebouncedValue';
 
 import BlogCard from './BlogCard';
 import { containerCss, media } from '@utils/constant/breakpoint';
@@ -28,7 +29,7 @@ const CATEGORY_LABEL: Record<BlogCategory, string> = {
   ETC: '기타',
 };
 const CATEGORY_OPTIONS = [ALL_OPTION, ...Object.values(CATEGORY_LABEL)];
-const PAGE_SIZE = 10;
+const CATEGORY_BY_LABEL = invertRecord(CATEGORY_LABEL);
 const SEARCH_DEBOUNCE_DELAY = 300;
 
 // react-hooks/purity가 useEffect 안의 Date.now() 호출도 막아서, 계측용 타임스탬프는 밖에서 받는다
@@ -37,16 +38,12 @@ const now = () => Date.now();
 const BlogListSection = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   const pendingReturnRef = useRef<{ postId: number; clickedAt: number } | null>(null);
-  const { data: blogs, isLoading, isError } = useQuery({ queryKey: ['blogs'], queryFn: getBlogs });
   const [generation, setGeneration] = useState(ALL_OPTION);
   const [category, setCategory] = useState(ALL_OPTION);
   const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedKeyword(keyword), SEARCH_DEBOUNCE_DELAY);
-    return () => clearTimeout(timer);
-  }, [keyword]);
+  const [page, setPage] = useState(1);
+  const debouncedKeyword = useDebouncedValue(keyword, SEARCH_DEBOUNCE_DELAY);
+  const { data: generations } = useQuery({ queryKey: GENERATIONS_QUERY_KEY, queryFn: getGenerations });
 
   // 블로그는 새 탭으로 열리므로, 원래 탭이 다시 보이는 시점을 "복귀"로 본다
   useEffect(() => {
@@ -67,23 +64,30 @@ const BlogListSection = () => {
   };
 
   const generationOptions = useMemo(
-    () => [ALL_OPTION, ...toGenerationOptions((blogs ?? []).map((blog) => blog.generationNumber))],
-    [blogs],
+    () => [ALL_OPTION, ...toGenerationOptions((generations ?? []).map((item) => item.number))],
+    [generations],
   );
 
-  const posts = useMemo(
-    () =>
-      (blogs ?? []).filter((blog) => {
-        const matchesGeneration = generation === ALL_OPTION || toGenerationLabel(blog.generationNumber) === generation;
-        const matchesCategory = category === ALL_OPTION || CATEGORY_LABEL[blog.category] === category;
-        const trimmedKeyword = debouncedKeyword.trim().toLowerCase();
-        const matchesKeyword =
-          blog.title.toLowerCase().includes(trimmedKeyword) || blog.writer.toLowerCase().includes(trimmedKeyword);
-        return matchesGeneration && matchesCategory && matchesKeyword;
-      }),
-    [blogs, generation, category, debouncedKeyword],
-  );
-  const { currentPage, totalPage, pageItems: pagePosts, setPage } = usePagedItems(posts, PAGE_SIZE);
+  const blogParams = {
+    generationId: generations?.find((item) => toGenerationLabel(item.number) === generation)?.id,
+    category: category === ALL_OPTION ? undefined : CATEGORY_BY_LABEL[category],
+    keyword: debouncedKeyword.trim() || undefined,
+    page,
+  };
+  const {
+    data: blogPage,
+    isLoading,
+    isError,
+    isSuccess,
+    isPlaceholderData,
+  } = useQuery({
+    queryKey: ['blogs', blogParams],
+    queryFn: () => getBlogList(blogParams),
+    placeholderData: keepPreviousData,
+  });
+  const posts = blogPage?.content ?? [];
+  const totalPage = Math.max(1, blogPage?.totalPages ?? 1);
+  if (isSuccess && !isPlaceholderData && page > totalPage) setPage(totalPage);
 
   return (
     <>
@@ -131,7 +135,7 @@ const BlogListSection = () => {
         ) : (
           <>
             <PostList>
-              {pagePosts.map((post) => (
+              {posts.map((post) => (
                 <BlogCard
                   key={post.id}
                   title={post.title}
@@ -148,7 +152,7 @@ const BlogListSection = () => {
             <PaginationRow>
               <PaginationNavigation
                 variant="extended"
-                currentPage={currentPage}
+                currentPage={page}
                 totalPage={totalPage}
                 onPageChange={setPage}
               />
