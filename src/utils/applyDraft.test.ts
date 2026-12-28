@@ -5,6 +5,7 @@ import {
   ApplyDraft,
   clearApplyDraft,
   deriveDraftKey,
+  isEmptyApplyAnswers,
   isEmptyApplyDraft,
   loadApplyDraft,
   saveApplyDraft,
@@ -96,6 +97,18 @@ describe('toApplyDraftExpiresAt', () => {
     expect(toApplyDraftExpiresAt(new Date('2027-03-09T23:59:00+09:00'))).toBe(
       new Date('2027-03-10T00:59:00+09:00').toISOString(),
     );
+  });
+});
+
+describe('isEmptyApplyAnswers', () => {
+  it('답변 칸이 없거나 공백·빈 선택뿐이면 빈 답변으로 본다', () => {
+    expect(isEmptyApplyAnswers({ texts: {}, choices: {} })).toBe(true);
+    expect(isEmptyApplyAnswers({ texts: { q1: '  ' }, choices: { q2: [] } })).toBe(true);
+  });
+
+  it('글이나 선택이 하나라도 있으면 빈 답변이 아니다', () => {
+    expect(isEmptyApplyAnswers({ texts: { q1: '동기' }, choices: {} })).toBe(false);
+    expect(isEmptyApplyAnswers({ texts: {}, choices: { q2: ['A'] } })).toBe(false);
   });
 });
 
