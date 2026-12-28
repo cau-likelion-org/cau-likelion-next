@@ -10,6 +10,7 @@ import TextField from '@common/textField/TextField';
 import Toast from '@common/toast/Toast';
 import { ToastWrapper } from '@common/toast/toastLayout';
 import ApplyNoticeModal from '@recruit/apply/ApplyNoticeModal';
+import PasswordVisibilityToggle from '@recruit/PasswordVisibilityToggle';
 import RecruitPageHeader from '@recruit/RecruitPageHeader';
 import { applyFieldHeadingCss } from '@recruit/apply/applyFieldStyle';
 import useApplicantSessionStore from 'src/store/useApplicantSessionStore';
@@ -54,6 +55,7 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory, loading = 
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isLoginFailed, setIsLoginFailed] = useState(false);
   const [isNoHistoryOpen, setIsNoHistoryOpen] = useState(false);
   const [isNoAccountOpen, setIsNoAccountOpen] = useState(false);
@@ -119,10 +121,16 @@ const ApplicantLoginForm = ({ title, isApplyOpen, onSubmittedHistory, loading = 
         />
         <LoginTextField
           heading="비밀번호"
-          type="password"
+          type={isPasswordVisible ? 'text' : 'password'}
           placeholder="비밀번호를 입력해 주세요"
           autoComplete="current-password"
           value={password}
+          trailingContent={
+            <PasswordVisibilityToggle
+              visible={isPasswordVisible}
+              onToggle={() => setIsPasswordVisible((prev) => !prev)}
+            />
+          }
           status={isLoginFailed ? 'negative' : 'normal'}
           description={isLoginFailed ? '이메일 또는 비밀번호가 올바르지 않습니다.' : undefined}
           onChange={(event) => {
