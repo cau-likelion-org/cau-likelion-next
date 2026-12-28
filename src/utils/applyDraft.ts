@@ -68,9 +68,12 @@ const removeStorage = (key: string) => {
   }
 };
 
+const toLateSubmitEndAt = (applyEndAt: Date) => new Date(applyEndAt.getTime() + LATE_SUBMIT_MS);
+
+export const isLateSubmitOpen = (applyEndAt: Date, now = new Date()) => now <= toLateSubmitEndAt(applyEndAt);
+
 // 마감 후 1시간까지 지각 제출을 받으므로, 그때까지 쓴 내용은 남겨 둔다
-export const toApplyDraftExpiresAt = (applyEndAt: Date) =>
-  new Date(applyEndAt.getTime() + LATE_SUBMIT_MS).toISOString();
+export const toApplyDraftExpiresAt = (applyEndAt: Date) => toLateSubmitEndAt(applyEndAt).toISOString();
 
 export const deriveDraftKey = async (email: string, password: string) => {
   const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, [
