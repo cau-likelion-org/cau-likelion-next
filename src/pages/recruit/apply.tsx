@@ -26,6 +26,7 @@ import {
   ApplyBasicDraft,
   clearApplyDraft,
   deriveDraftKey,
+  isEmptyApplyAnswers,
   isEmptyApplyDraft,
   loadApplyDraft,
 } from '@utils/applyDraft';
@@ -190,7 +191,7 @@ const ApplyContent = () => {
               key={restoredDraft ? 'restored' : 'empty'}
               applicant={applicant}
               accessToken={session.accessToken}
-              hasPartAnswers={isPartDirty || !!restoredAnswers}
+              hasPartAnswers={hasVisitedPart ? isPartDirty : !!restoredAnswers && !isEmptyApplyAnswers(restoredAnswers)}
               initialValues={restoredDraft?.basic}
               onPartReset={() => {
                 setRestoredAnswers(null);
