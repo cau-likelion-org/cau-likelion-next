@@ -28,6 +28,7 @@ import {
   deriveDraftKey,
   isEmptyApplyDraft,
   loadApplyDraft,
+  isLateSubmitOpen,
 } from '@utils/applyDraft';
 import { media } from '@utils/constant/breakpoint';
 
@@ -47,10 +48,12 @@ const RecruitApply = () => {
 const ApplyContent = () => {
   const router = useRouter();
   const { data: recruit, isPending: isRecruitPending } = useRecruitInfo();
-  // 접수 기간에 들어왔다면 작성 중에 마감돼도 내보내지 않는다 (마감 후 제출은 지각 제출로 접수된다)
-  const [isEntryAllowed, setIsEntryAllowed] = useState<boolean | null>(null);
-  if (isEntryAllowed === null && !isRecruitPending) setIsEntryAllowed(!!recruit?.isApplyOpen);
   const session = useApplicantSessionStore((state) => state.session);
+  // 접수 기간에 로그인했다면 지각 제출 마감 전까지는 새로고침해도 이어 쓴다
+  const [isEntryAllowed, setIsEntryAllowed] = useState<boolean | null>(null);
+  if (isEntryAllowed === null && !isRecruitPending) {
+    setIsEntryAllowed(!!recruit && (recruit.isApplyOpen || (!!session && isLateSubmitOpen(recruit.applyEndAt))));
+  }
   const setSession = useApplicantSessionStore((state) => state.setSession);
   const clearSession = useApplicantSessionStore((state) => state.clearSession);
   // 지원 내역 확인에서 작성 중인 계정으로 로그인하고 들어오면 1단계부터 이어 쓴다
@@ -150,10 +153,17 @@ const ApplyContent = () => {
     clearSession();
   };
 
+  const leaveAfterClosed = () => {
+    allowLeave();
+    router.replace({ pathname: '/recruit', query: { applyClosed: 'true' } });
+  };
+
   // 지원서 작성은 접수 기간 중 [지원하기]로만 들어올 수 있다
   useEffect(() => {
-    if (isEntryAllowed === false) router.replace('/recruit');
-  }, [isEntryAllowed, router]);
+    if (isEntryAllowed !== false) return;
+    const isClosed = !!recruit && Date.now() > recruit.applyEndAt.getTime();
+    router.replace({ pathname: '/recruit', query: isClosed ? { applyClosed: 'true' } : undefined });
+  }, [isEntryAllowed, recruit, router]);
 
   const goToStep = (nextStep: ApplyStep) => {
     setStep(nextStep);
@@ -218,6 +228,7 @@ const ApplyContent = () => {
               onPrev={() => (isPartDirty ? setIsPrevConfirmOpen(true) : goToStep('basic'))}
               onDirtyChange={setIsPartDirty}
               onAnswersChange={changeAnswersDraft}
+              onApplyClosed={leaveAfterClosed}
               onSubmitted={(date) => {
                 if (applicant) stopAndClear(applicant.email);
                 clearSession();

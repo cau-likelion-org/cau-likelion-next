@@ -25,7 +25,7 @@ import {
   submitApplication,
   uploadApplicantFile,
 } from 'src/apis/recruitment';
-import { ApplyAnswersDraft } from '@utils/applyDraft';
+import { ApplyAnswersDraft, isLateSubmitOpen } from '@utils/applyDraft';
 import { getServerErrorCode, getServerMessage } from '@utils/index';
 import { parseKstDateTime } from '@utils/date';
 import { toRecruitQuestions } from '@utils/recruitQuestion';
@@ -52,7 +52,6 @@ const SUBMIT_ERROR_MESSAGE = '제출에 실패했습니다. 다시 시도해 주
 const SUBMIT_ERROR_CODES_WITH_MESSAGE = [
   'RECRUITMENT_DUPLICATE_STUDENT_NUMBER',
   'RECRUITMENT_ALREADY_APPLIED',
-  'RECRUITMENT_NOT_IN_APPLY_PERIOD',
   'RECRUITMENT_FILE_NOT_UPLOADED',
   'RECRUITMENT_INVALID_INTERVIEW_TIME',
 ];
@@ -110,6 +109,7 @@ interface PartQuestionFormProps {
   onDirtyChange: (isDirty: boolean) => void;
   onAnswersChange: (answers: ApplyAnswersDraft, hasFiles: boolean) => void;
   onSubmitted: (submittedAt: Date) => void;
+  onApplyClosed: () => void;
 }
 
 const PartQuestionForm = ({
@@ -122,6 +122,7 @@ const PartQuestionForm = ({
   onDirtyChange,
   onAnswersChange,
   onSubmitted,
+  onApplyClosed,
 }: PartQuestionFormProps) => {
   const [initial] = useState(() => pickAnswers(questions, initialAnswers));
   const [texts, setTexts] = useState<Record<string, string>>(initial.texts);
@@ -176,6 +177,7 @@ const PartQuestionForm = ({
       setIsSubmitConfirmOpen(false);
       if (isApplicantUnauthorizedError(error)) return expireSession();
       const errorCode = getServerErrorCode(error);
+      if (errorCode === 'RECRUITMENT_NOT_IN_APPLY_PERIOD') return onApplyClosed();
       const message = errorCode && SUBMIT_ERROR_CODES_WITH_MESSAGE.includes(errorCode) && getServerMessage(error);
       showToast('negative', message || SUBMIT_ERROR_MESSAGE);
     },
@@ -227,6 +229,7 @@ const PartQuestionForm = ({
       question.type === 'FILE' ? question.isRequired && !files[question.id] : getError(question, true),
     );
     if (!validate(hasError)) return;
+    if (!isLateSubmitOpen(applyEndAt)) return onApplyClosed();
     setIsLateSubmit(Date.now() > applyEndAt.getTime());
     setIsSubmitConfirmOpen(true);
   };

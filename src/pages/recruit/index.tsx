@@ -7,6 +7,8 @@ import Button from '@common/button/Button';
 import EmptyState from '@common/emptyState/EmptyState';
 import LinearLoading from '@common/loading/LinearLoading';
 import LoadingArea from '@common/loading/LoadingArea';
+import Toast from '@common/toast/Toast';
+import { ToastWrapper } from '@common/toast/toastLayout';
 import TalentSection from '@about/talent/TalentSection';
 import CurriculumSection from '@about/curriculum/CurriculumSection';
 import RoadmapSection from '@about/roadmap/RoadmapSection';
@@ -41,6 +43,14 @@ const Recruit = () => {
           지원하기
         </ApplyButton>
       </BottomAction>
+      <ToastWrapper>
+        <Toast
+          variant="negative"
+          text="서류 접수 기간이 마감되었습니다."
+          show={router.query.applyClosed === 'true'}
+          onHidden={() => router.replace('/recruit', undefined, { shallow: true })}
+        />
+      </ToastWrapper>
     </>
   );
 };
