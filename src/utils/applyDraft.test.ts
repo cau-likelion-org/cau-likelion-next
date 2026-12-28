@@ -9,6 +9,7 @@ import {
   loadApplyDraft,
   saveApplyDraft,
   toApplyDraftExpiresAt,
+  isLateSubmitOpen,
 } from './applyDraft';
 
 const EMAIL = 'lion@example.com';
@@ -88,6 +89,19 @@ describe('applyDraft', () => {
 
     expect(await saveApplyDraft(EMAIL, key, DRAFT, EXPIRES_AT)).toBe(false);
     setItem.mockRestore();
+  });
+});
+
+describe('isLateSubmitOpen', () => {
+  const APPLY_END_AT = new Date('2027-03-09T22:00:00+09:00');
+
+  it('서류 접수 마감 1시간 뒤까지는 지각 제출을 받는다', () => {
+    expect(isLateSubmitOpen(APPLY_END_AT, new Date('2027-03-09T22:01:00+09:00'))).toBe(true);
+    expect(isLateSubmitOpen(APPLY_END_AT, new Date('2027-03-09T23:00:00+09:00'))).toBe(true);
+  });
+
+  it('마감 1시간이 지나면 지각 제출을 받지 않는다', () => {
+    expect(isLateSubmitOpen(APPLY_END_AT, new Date('2027-03-09T23:00:01+09:00'))).toBe(false);
   });
 });
 
