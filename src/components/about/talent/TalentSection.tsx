@@ -38,13 +38,13 @@ const TalentSection = () => {
         ) : (
           <Card>
             {common && <TalentListBlock title={common.partName} items={toItems(common.content)} />}
-            <PartRow>
+            <PartList>
               {parts.map((part) => (
                 <PartCard key={part.id}>
                   <TalentListBlock title={part.partName} items={toItems(part.content)} />
                 </PartCard>
               ))}
-            </PartRow>
+            </PartList>
           </Card>
         )}
       </Content>
@@ -102,21 +102,14 @@ const Card = styled.div`
   background-color: ${Black.b800};
 `;
 
-const PartRow = styled.div`
+const PartList = styled.div`
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
   gap: 20px;
   width: 100%;
-
-  ${media.xs} {
-    flex-direction: column;
-  }
 `;
 
 const PartCard = styled.div`
-  display: flex;
-  flex: 1 0 0;
-  min-width: 0;
   padding: 12px;
   border-radius: 12px;
   background-color: ${Black.b900};
