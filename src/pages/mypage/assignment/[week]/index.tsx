@@ -246,6 +246,10 @@ const Wrapper = styled.div`
   align-items: center;
   ${containerCss}
   padding-bottom: 80px;
+
+  ${media.xs} {
+    padding-bottom: 0;
+  }
 `;
 
 const SubmitPageContent = styled.div`

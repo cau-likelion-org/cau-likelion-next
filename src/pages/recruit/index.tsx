@@ -68,7 +68,7 @@ const BottomAction = styled.div`
   padding: 60px 20px 40px;
 
   ${media.xs} {
-    padding: 22px 20px 171px;
+    padding: 22px 20px 0;
   }
 `;
 

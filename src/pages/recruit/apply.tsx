@@ -312,6 +312,7 @@ const Wrapper = styled.div`
 
   ${media.xs} {
     padding-top: 44px;
+    padding-bottom: 0;
   }
 `;
 
@@ -321,7 +322,7 @@ const CompleteWrapper = styled(Wrapper)`
 
   ${media.xs} {
     padding-top: 0;
-    padding-bottom: 10px;
+    padding-bottom: 0;
   }
 `;
 

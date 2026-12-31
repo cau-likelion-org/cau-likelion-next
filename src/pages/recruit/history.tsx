@@ -9,6 +9,7 @@ import ApplicantLoginForm, { SubmittedHistory } from '@recruit/ApplicantLoginFor
 import RecruitSummary from '@recruit/RecruitSummary';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { toDateTimeLabel } from '@utils/date';
+import { media } from '@utils/constant/breakpoint';
 
 const RecruitHistory = () => {
   const router = useRouter();
@@ -66,8 +67,16 @@ const Wrapper = styled.div`
   justify-content: center;
   width: 100%;
   padding: 0 20px 68px;
+
+  ${media.xs} {
+    padding-bottom: 0;
+  }
 `;
 
 const HistoryWrapper = styled(Wrapper)`
   padding-bottom: 20px;
+
+  ${media.xs} {
+    padding-bottom: 0;
+  }
 `;
