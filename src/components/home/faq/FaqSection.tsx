@@ -42,7 +42,7 @@ const Wrapper = styled.div`
 
   ${media.xs} {
     padding-top: 60px;
-    padding-bottom: 60px;
+    padding-bottom: 0;
   }
 `;
 

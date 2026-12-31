@@ -110,7 +110,7 @@ const Wrapper = styled.div`
 
   ${media.xs} {
     gap: 0;
-    padding: 0 20px 40px;
+    padding: 0 20px;
   }
 `;
 
