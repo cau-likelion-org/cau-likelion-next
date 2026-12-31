@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation } from '@tanstack/react-query';
 import styled from 'styled-components';
@@ -27,6 +27,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 
 import ApplyConfirmModal from './ApplyConfirmModal';
 import ApplyNoticeModal from './ApplyNoticeModal';
+import PrivacyConsentDetail from './PrivacyConsentDetail';
 import { applyFieldHeadingCss } from './applyFieldStyle';
 import { EMAIL_FORMAT_MESSAGE, PHONE_FORMAT_MESSAGE, toFieldStatus } from './validation';
 
@@ -46,6 +47,8 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [isAgreed, setIsAgreed] = useState(false);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const detailId = useId();
   const [touched, setTouched] = useState<Record<FieldKey, boolean>>({
     name: false,
     phone: false,
@@ -151,10 +154,20 @@ const IdentityStep = ({ onComplete }: IdentityStepProps) => {
           onPasswordChange={setPassword}
           onPasswordConfirmChange={setPasswordConfirm}
         />
-        <AgreementRow>
-          <Checkbox label="[필수] 개인정보 수집·이용에 동의합니다" checked={isAgreed} onChange={setIsAgreed} />
-          <DetailButton type="button">내용 확인</DetailButton>
-        </AgreementRow>
+        <Agreement>
+          <AgreementRow>
+            <Checkbox label="[필수] 개인정보 수집·이용에 동의합니다" checked={isAgreed} onChange={setIsAgreed} />
+            <DetailButton
+              type="button"
+              aria-expanded={isDetailOpen}
+              aria-controls={isDetailOpen ? detailId : undefined}
+              onClick={() => setIsDetailOpen((prev) => !prev)}
+            >
+              {isDetailOpen ? '내용 확인 취소' : '내용 확인'}
+            </DetailButton>
+          </AgreementRow>
+          {isDetailOpen && <PrivacyConsentDetail id={detailId} />}
+        </Agreement>
       </Fields>
       <Button
         disabled={!canProceed}
@@ -247,6 +260,13 @@ const ApplyTextField = styled(TextField)`
   ${applyFieldHeadingCss}
 `;
 
+const Agreement = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+`;
+
 const AgreementRow = styled.div`
   display: flex;
   align-items: center;
@@ -255,6 +275,8 @@ const AgreementRow = styled.div`
   width: 100%;
 
   ${media.xs} {
+    gap: 8px;
+
     label {
       ${typographyCss(Typography.label1Normal.regular)}
     }
