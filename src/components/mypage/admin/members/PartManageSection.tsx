@@ -129,9 +129,13 @@ const Row = styled.div<{ $divider: boolean }>`
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding-bottom: 20px;
 
-  ${(props) => props.$divider && `border-bottom: 1px solid ${Line.normal};`}
+  ${(props) =>
+    props.$divider &&
+    `
+    padding-bottom: 20px;
+    border-bottom: 1px solid ${Line.normal};
+  `}
 `;
 
 const RadioCell = styled.div`

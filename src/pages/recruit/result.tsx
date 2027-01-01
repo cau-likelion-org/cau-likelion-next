@@ -12,7 +12,6 @@ import RecruitResultLayout from '@recruit/RecruitResultLayout';
 import RecruitResultMessage from '@recruit/result/RecruitResultMessage';
 import { getLatestApplicantResult } from 'src/apis/recruitment';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
-import { media } from '@utils/constant/breakpoint';
 
 const RecruitResultPage = () => {
   const router = useRouter();
@@ -63,7 +62,7 @@ const RecruitResultPage = () => {
   const isDocumentPassed = result.stage === 'DOCUMENT' && result.status === 'PASS';
 
   return (
-    <ResultWrapper>
+    <Wrapper>
       <RecruitResultLayout
         title={result.stage === 'DOCUMENT' ? '서류 전형 결과' : '최종 결과'}
         subtitle={recruit.title}
@@ -73,7 +72,7 @@ const RecruitResultPage = () => {
       >
         <RecruitResultMessage result={result} />
       </RecruitResultLayout>
-    </ResultWrapper>
+    </Wrapper>
   );
 };
 
@@ -87,17 +86,5 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 0 20px 68px;
-
-  ${media.xs} {
-    padding-bottom: 0;
-  }
-`;
-
-const ResultWrapper = styled(Wrapper)`
-  padding-bottom: 20px;
-
-  ${media.xs} {
-    padding-bottom: 0;
-  }
+  padding: 0 20px;
 `;

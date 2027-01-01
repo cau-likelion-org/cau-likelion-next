@@ -477,7 +477,7 @@ const Page = styled.div`
   flex-direction: column;
   width: 100%;
   max-width: 1060px;
-  padding: 0 20px 80px;
+  padding: 0 20px;
   box-sizing: content-box;
 `;
 

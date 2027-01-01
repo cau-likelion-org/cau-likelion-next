@@ -323,7 +323,6 @@ const Page = styled.div`
   display: flex;
   flex-direction: column;
   ${containerCss}
-  padding-bottom: 80px;
 `;
 
 const PageTitle = styled.h2`

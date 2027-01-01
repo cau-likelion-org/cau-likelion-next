@@ -476,7 +476,6 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-items: flex-start;
   ${containerCss}
-  padding-bottom: 80px;
 `;
 
 const PageTitle = styled.h2`

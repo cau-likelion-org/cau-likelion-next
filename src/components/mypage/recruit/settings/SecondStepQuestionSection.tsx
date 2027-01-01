@@ -295,7 +295,7 @@ const Wrapper = styled.div`
   flex-direction: column;
   gap: 42px;
   width: 100%;
-  padding: 38px 14px;
+  padding: 38px 14px 0;
 `;
 
 const PartCategory = styled(Category)`

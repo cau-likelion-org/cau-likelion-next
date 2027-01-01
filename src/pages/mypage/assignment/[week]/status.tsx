@@ -273,7 +273,6 @@ const Page = styled.div`
   display: flex;
   flex-direction: column;
   ${containerCss}
-  padding-bottom: 80px;
 `;
 
 const WeekRow = styled.div`

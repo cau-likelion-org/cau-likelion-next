@@ -106,7 +106,6 @@ const Wrapper = styled.div`
   gap: 52px;
   ${containerCss}
   padding-top: 90px;
-  padding-bottom: 80px;
 
   ${media.xs} {
     gap: 0;

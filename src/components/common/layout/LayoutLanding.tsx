@@ -25,7 +25,7 @@ const PageContainer = styled.div`
   background-color: ${BackgroundColor};
   min-height: calc(100vh - 184px);
   width: 100%;
-  padding-bottom: 165.75px;
+  padding-bottom: 93px;
   display: flex;
   flex-direction: column;
   align-items: center;
