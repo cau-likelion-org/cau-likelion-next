@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import styled from 'styled-components';
 
@@ -16,6 +16,8 @@ const EmailCopyModal = dynamic(() => import('./EmailCopyModal'), { ssr: false })
 
 const EMAIL = 'puang@likelion.org';
 
+const INITIAL_YEAR = 2027;
+
 const SOCIAL_LINKS = [
   { icon: IcKakaotalk, href: 'https://pf.kakao.com/_HMPxfG', label: '카카오톡 채널' },
   { icon: IcInstagram, href: 'https://www.instagram.com/likelion_cau', label: '인스타그램' },
@@ -24,6 +26,12 @@ const SOCIAL_LINKS = [
 const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const { showToast, toastProps } = useToast();
+  // 정적 페이지 HTML에는 빌드한 해가 남으므로, 첫 렌더는 고정값으로 맞추고 이후 현재 연도로 바꿔 hydration 불일치를 막는다
+  const year = useSyncExternalStore(
+    () => () => {},
+    () => new Date().getFullYear(),
+    () => INITIAL_YEAR,
+  );
 
   // 클립보드 권한이 없거나 막힌 환경에서는 복사 완료 모달 대신 실패를 알린다
   const handleClickEmail = async () => {
@@ -48,7 +56,7 @@ const Footer = ({ isLandingLayout }: { isLandingLayout: boolean }) => {
           <HorizontalDivider />
           <Content>
             <Copyright>
-              © 2026 CAU LIKELION<DesktopOnly>. All rights reserved</DesktopOnly>
+              © {year} CAU LIKELION<DesktopOnly>. All rights reserved</DesktopOnly>
             </Copyright>
             <Action>
               {SOCIAL_LINKS.map(({ icon: Icon, href, label }, index) => (
