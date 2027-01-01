@@ -7,7 +7,7 @@ import { Typography, typographyCss } from '@utils/constant/typography';
 const RecruitPageHeader = styled(PageHeader)`
   ${media.xs} {
     gap: 22px;
-    padding-top: 44px;
+    padding-top: 52px;
 
     h1 {
       ${typographyCss(Typography.title2.bold)}

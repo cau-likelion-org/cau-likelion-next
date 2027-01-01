@@ -176,7 +176,8 @@ const Wrapper = styled.div`
   max-width: 100%;
 
   ${media.xs} {
-    padding: 0 15px;
+    gap: 52px;
+    padding: 0 20px;
   }
 `;
 
@@ -186,10 +187,27 @@ const ContentGroup = styled.div`
   align-items: center;
   gap: 62px;
   width: 100%;
+
+  ${media.xs} {
+    gap: 52px;
+  }
 `;
 
 const Header = styled(PageHeader)`
   gap: 24px;
+
+  ${media.xs} {
+    gap: 22px;
+    padding-top: 52px;
+
+    h1 {
+      ${typographyCss(Typography.title2.bold)}
+    }
+
+    p:last-child {
+      ${typographyCss(Typography.headline1.medium)}
+    }
+  }
 `;
 
 const FieldGroup = styled.div`
@@ -198,6 +216,10 @@ const FieldGroup = styled.div`
   align-items: flex-start;
   gap: 39px;
   width: 100%;
+
+  ${media.xs} {
+    gap: 42px;
+  }
 
   label,
   label + span {

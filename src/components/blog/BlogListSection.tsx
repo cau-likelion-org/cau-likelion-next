@@ -197,12 +197,7 @@ const Intro = styled(PageHeader)`
   padding-bottom: 52px;
 
   ${media.xs} {
-    padding-bottom: 32px;
-  }
-
-  @media (max-width: 600px) {
     padding-top: 52px;
-    padding-bottom: 52px;
   }
 `;
 

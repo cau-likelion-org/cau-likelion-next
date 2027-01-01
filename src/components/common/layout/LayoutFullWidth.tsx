@@ -1,5 +1,5 @@
 import { BackgroundColor } from '@utils/constant/color';
-import { media } from '@utils/constant/breakpoint';
+import { media, MobileNavBarHeight } from '@utils/constant/breakpoint';
 import NavBar from '@common/header/NavBar';
 import Footer from '@common/footer/Footer';
 import styled from 'styled-components';
@@ -32,6 +32,7 @@ const PageContainer = styled.div`
   align-items: center;
 
   ${media.xs} {
+    padding-top: ${MobileNavBarHeight}px;
     padding-bottom: 68px;
   }
 `;

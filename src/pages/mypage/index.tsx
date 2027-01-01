@@ -72,6 +72,10 @@ const CardRow = styled.div`
   gap: 20px;
   width: 100%;
 
+  ${media.xs} {
+    margin-bottom: 8px;
+  }
+
   ${media.lg} {
     flex-direction: row;
     align-items: center;

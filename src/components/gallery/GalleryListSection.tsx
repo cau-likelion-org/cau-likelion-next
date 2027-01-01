@@ -603,7 +603,7 @@ const Intro = styled(PageHeader)`
   gap: 24px;
   padding-bottom: 64px;
 
-  @media (max-width: 600px) {
+  ${media.xs} {
     padding-top: 52px;
   }
 `;

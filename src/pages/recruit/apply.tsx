@@ -311,7 +311,7 @@ const Wrapper = styled.div`
   padding: 80px 20px 0;
 
   ${media.xs} {
-    padding-top: 44px;
+    padding-top: 52px;
   }
 `;
 
