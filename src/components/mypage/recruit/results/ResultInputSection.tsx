@@ -401,5 +401,5 @@ const ResultCell = styled.span`
 `;
 
 const Pagination = styled(PaginationNavigation)`
-  padding: 9px 0;
+  padding: 18px 0 9px;
 `;

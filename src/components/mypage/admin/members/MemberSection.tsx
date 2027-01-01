@@ -427,12 +427,7 @@ const MemberSection = ({
         </Body>
       )}
       {!isLoading && !isError && visibleMembers.length > 0 && (
-        <PaginationNavigation
-          variant="compact"
-          currentPage={currentPage}
-          totalPage={totalPage}
-          onPageChange={setPage}
-        />
+        <Pagination variant="compact" currentPage={currentPage} totalPage={totalPage} onPageChange={setPage} />
       )}
       {deleteTargetId !== null && (
         <Alert
@@ -516,9 +511,17 @@ const Row = styled.div<{ $editing: boolean; $divider: boolean }>`
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding-bottom: 20px;
 
-  ${(props) => props.$divider && `border-bottom: 1px solid ${Line.normal};`}
+  ${(props) =>
+    props.$divider &&
+    `
+    padding-bottom: 20px;
+    border-bottom: 1px solid ${Line.normal};
+  `}
+`;
+
+const Pagination = styled(PaginationNavigation)`
+  padding-top: 18px;
 `;
 
 const NameCell = styled.div`

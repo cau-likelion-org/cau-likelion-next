@@ -474,5 +474,5 @@ const RowLink = styled(Link)`
 `;
 
 const Pagination = styled(PaginationNavigation)`
-  padding-top: 9px;
+  padding-top: 26px;
 `;

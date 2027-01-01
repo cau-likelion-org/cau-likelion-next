@@ -101,12 +101,7 @@ const RecruitSubscriberSection = ({
                 </Row>
               ))}
             </Body>
-            <PaginationNavigation
-              variant="compact"
-              currentPage={currentPage}
-              totalPage={totalPage}
-              onPageChange={onPageChange}
-            />
+            <Pagination variant="compact" currentPage={currentPage} totalPage={totalPage} onPageChange={onPageChange} />
           </>
         )}
       </Table>
@@ -197,9 +192,17 @@ const Row = styled.div<{ $divider: boolean }>`
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding-bottom: 22px;
 
-  ${(props) => props.$divider && `border-bottom: 1px solid ${Line.normal};`}
+  ${(props) =>
+    props.$divider &&
+    `
+    padding-bottom: 22px;
+    border-bottom: 1px solid ${Line.normal};
+  `}
+`;
+
+const Pagination = styled(PaginationNavigation)`
+  padding-top: 18px;
 `;
 
 const CheckboxCell = styled.div`
