@@ -156,6 +156,10 @@ const TextGroup = styled(PageHeader)`
     padding-top: 52px;
     padding-bottom: 42px;
     gap: 22px;
+
+    p:last-child {
+      ${typographyCss(Typography.headline1.medium)}
+    }
   }
 `;
 
