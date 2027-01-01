@@ -28,7 +28,7 @@ const Wrapper = styled.div`
   padding: 32px 0;
 
   ${media.sm} {
-    padding: 90px 0 52px;
+    padding: 80px 0 52px;
   }
 `;
 

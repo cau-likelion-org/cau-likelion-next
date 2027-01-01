@@ -98,5 +98,5 @@ const ContentWrapper = styled.div`
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-  gap: 40px;
+  gap: 62px;
 `;

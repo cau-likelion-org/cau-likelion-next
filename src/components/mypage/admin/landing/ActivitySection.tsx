@@ -238,7 +238,7 @@ const Section = styled.section`
 const Title = styled.h3`
   margin: 0;
   color: ${Label.normal};
-  ${typographyCss(Typography.heading2.bold)}
+  ${typographyCss(Typography.title3.bold)}
 `;
 
 const Card = styled.div`

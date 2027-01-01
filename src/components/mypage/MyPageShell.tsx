@@ -105,7 +105,7 @@ const Wrapper = styled.div`
   align-items: flex-start;
   gap: 52px;
   ${containerCss}
-  padding-top: 90px;
+  padding-top: 80px;
 
   ${media.xs} {
     gap: 0;

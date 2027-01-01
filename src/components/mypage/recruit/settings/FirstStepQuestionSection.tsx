@@ -260,7 +260,7 @@ const Wrapper = styled.div`
   flex-direction: column;
   gap: 42px;
   width: 100%;
-  padding: 38px 14px 0;
+  padding: 40px 14px 0;
 `;
 
 const Emphasis = styled.span`

@@ -227,32 +227,34 @@ const MyPageAdminMembers = () => {
       ) : (
         <>
           <PageTitle>전체 회원/파트 관리</PageTitle>
-          <MemberSection
-            members={filteredMembers}
-            generations={generations ?? []}
-            isLoading={isMembersLoading}
-            isError={isMembersError}
-            nameQuery={nameQuery}
-            onNameQueryChange={setNameQuery}
-            generationFilter={{ value: generationValue, options: generationOptions, onChange: setGenerationValue }}
-            partFilter={{ value: partValue, options: partOptions, onChange: setPartValue }}
-            roleFilter={{ value: roleValue, options: roleOptions, onChange: setRoleValue }}
-            onSave={handleSave}
-            isSaving={saveMutation.isPending}
-          />
-          <AllowedMemberSection
-            items={allowedEmails ?? []}
-            isLoading={isAllowedEmailsLoading}
-            isError={isAllowedEmailsError}
-            onSave={(allowedItems) => saveAllowedEmailsMutation.mutateAsync(allowedItems)}
-            isSaving={saveAllowedEmailsMutation.isPending}
-          />
-          <PartManageSection
-            generations={generations ?? []}
-            onSelectCurrent={(id) => setPendingGenerationId(id)}
-            isUpdatingCurrent={setCurrentGenerationMutation.isPending}
-            onCreate={() => setIsCreateModalOpen(true)}
-          />
+          <Sections>
+            <MemberSection
+              members={filteredMembers}
+              generations={generations ?? []}
+              isLoading={isMembersLoading}
+              isError={isMembersError}
+              nameQuery={nameQuery}
+              onNameQueryChange={setNameQuery}
+              generationFilter={{ value: generationValue, options: generationOptions, onChange: setGenerationValue }}
+              partFilter={{ value: partValue, options: partOptions, onChange: setPartValue }}
+              roleFilter={{ value: roleValue, options: roleOptions, onChange: setRoleValue }}
+              onSave={handleSave}
+              isSaving={saveMutation.isPending}
+            />
+            <AllowedMemberSection
+              items={allowedEmails ?? []}
+              isLoading={isAllowedEmailsLoading}
+              isError={isAllowedEmailsError}
+              onSave={(allowedItems) => saveAllowedEmailsMutation.mutateAsync(allowedItems)}
+              isSaving={saveAllowedEmailsMutation.isPending}
+            />
+            <PartManageSection
+              generations={generations ?? []}
+              onSelectCurrent={(id) => setPendingGenerationId(id)}
+              isUpdatingCurrent={setCurrentGenerationMutation.isPending}
+              onCreate={() => setIsCreateModalOpen(true)}
+            />
+          </Sections>
         </>
       )}
       {isCreateModalOpen && (
@@ -293,4 +295,11 @@ const PageTitle = styled.p`
   margin: 0;
   color: ${Label.normal};
   ${typographyCss(Typography.heading2.bold)}
+`;
+
+const Sections = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 62px;
+  width: 100%;
 `;

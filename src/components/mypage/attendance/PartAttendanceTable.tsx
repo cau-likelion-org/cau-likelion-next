@@ -327,8 +327,12 @@ const PENALTY_CELL_BG = Orange.o50;
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
   width: 100%;
+
+  ${media.xs} {
+    gap: 32px;
+  }
 `;
 
 const Header = styled.div`
