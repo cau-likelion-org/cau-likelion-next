@@ -245,11 +245,6 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-items: center;
   ${containerCss}
-  padding-bottom: 80px;
-
-  ${media.xs} {
-    padding-bottom: 0;
-  }
 `;
 
 const SubmitPageContent = styled.div`

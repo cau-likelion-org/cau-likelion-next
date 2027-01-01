@@ -323,13 +323,12 @@ const Page = styled.div`
   display: flex;
   flex-direction: column;
   ${containerCss}
-  padding-bottom: 80px;
 `;
 
 const PageTitle = styled.h2`
   margin: 0 0 42px;
   color: ${Black.b900};
-  ${typographyCss(Typography.title2.bold)}
+  ${typographyCss(Typography.display3.bold)}
 `;
 
 const FormContent = styled.div`

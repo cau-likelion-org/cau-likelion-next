@@ -409,10 +409,10 @@ const ProjectUploadForm = ({ mode = 'create', initialData }: ProjectUploadFormPr
           </TeamColumn>
         </TeamRow>
 
-        <FieldGroup>
+        <LinkGroup>
           <LinkHeading>링크첨부</LinkHeading>
           <LinkFields rows={linkRows} onChange={setLinkRows} nextId={nextId} />
-        </FieldGroup>
+        </LinkGroup>
 
         <ActionArea>
           {isEditMode ? (
@@ -476,7 +476,6 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-items: flex-start;
   ${containerCss}
-  padding-bottom: 80px;
 `;
 
 const PageTitle = styled.h2`
@@ -489,7 +488,7 @@ const FormContent = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 46px;
+  gap: 42px;
   width: 100%;
 `;
 
@@ -563,6 +562,10 @@ const TeamColumn = styled.div`
   gap: 24px;
 `;
 
+const LinkGroup = styled(FieldGroup)`
+  gap: 20px;
+`;
+
 const LinkHeading = styled.p`
   margin: 0;
   color: ${Label.neutral};
@@ -576,7 +579,7 @@ const ActionArea = styled.div`
   gap: 16px;
   width: 375px;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 58px auto 0;
 
   button {
     width: 100%;

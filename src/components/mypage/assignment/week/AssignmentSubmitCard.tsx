@@ -490,10 +490,11 @@ const AttachmentField = styled.div`
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border: 1px solid ${Line.normal};
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 1px 2px -1px rgba(23, 23, 23, 0.1);
+  box-shadow:
+    inset 0 0 0 1px ${Line.normal},
+    0 1px 2px -1px rgba(23, 23, 23, 0.1);
 `;
 
 const AttachmentIcon = styled.span`
@@ -517,6 +518,7 @@ const AttachmentText = styled.p`
 const LinkInput = styled.input<{ $hasValue: boolean }>`
   flex: 1 0 0;
   min-width: 0;
+  padding: 0;
   border: none;
   outline: none;
   background: none;

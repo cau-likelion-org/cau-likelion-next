@@ -9,7 +9,6 @@ import ApplicantLoginForm, { SubmittedHistory } from '@recruit/ApplicantLoginFor
 import RecruitSummary from '@recruit/RecruitSummary';
 import useRecruitInfo from 'src/apis/useRecruitInfo';
 import { toDateTimeLabel } from '@utils/date';
-import { media } from '@utils/constant/breakpoint';
 
 const RecruitHistory = () => {
   const router = useRouter();
@@ -38,7 +37,7 @@ const RecruitHistory = () => {
   }
 
   return (
-    <HistoryWrapper>
+    <Wrapper>
       <RecruitSummary
         title="지원 내역"
         subtitle={recruit?.title ?? ''}
@@ -52,7 +51,7 @@ const RecruitHistory = () => {
         actionGap={74}
         onAction={() => router.push('/recruit')}
       />
-    </HistoryWrapper>
+    </Wrapper>
   );
 };
 
@@ -66,17 +65,5 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 0 20px 68px;
-
-  ${media.xs} {
-    padding-bottom: 0;
-  }
-`;
-
-const HistoryWrapper = styled(Wrapper)`
-  padding-bottom: 20px;
-
-  ${media.xs} {
-    padding-bottom: 0;
-  }
+  padding: 0 20px;
 `;

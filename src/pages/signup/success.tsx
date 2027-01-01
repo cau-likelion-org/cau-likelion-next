@@ -6,6 +6,9 @@ import styled from 'styled-components';
 import LayoutFullWidth from '@common/layout/LayoutFullWidth';
 import Button from '@common/button/Button';
 import PageHeader from '@common/pageHeader/PageHeader';
+import { MobileBreak } from '@common/lineBreak/LineBreak';
+import { media } from '@utils/constant/breakpoint';
+import { Typography, typographyCss } from '@utils/constant/typography';
 import { IllustSignupComplete } from '@assets/svg';
 import confettiAnimation from 'src/assets/lottie/confetti-success.json';
 import useSessionFlag from 'src/hooks/useSessionFlag';
@@ -40,7 +43,12 @@ const SignUpSuccess = () => {
       <ContentGroup>
         <Header
           align="center"
-          title="가입이 완료되었어요!"
+          title={
+            <>
+              가입이 <MobileBreak />
+              완료되었어요!
+            </>
+          }
           subtitle={
             <>
               멋쟁이사자처럼 중앙대학교 커뮤니티
@@ -93,4 +101,14 @@ const ContentGroup = styled.div`
 
 const Header = styled(PageHeader)`
   gap: 24px;
+
+  ${media.xs} {
+    h1 {
+      ${typographyCss(Typography.display3.bold)}
+    }
+
+    p:last-child {
+      ${typographyCss(Typography.headline1.medium)}
+    }
+  }
 `;

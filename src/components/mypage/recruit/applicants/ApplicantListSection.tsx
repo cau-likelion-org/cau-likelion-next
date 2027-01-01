@@ -304,7 +304,7 @@ const Cell = ({ value, width }: { value?: string | null; width: number }) => (
 const Wrapper = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
   width: 100%;
 `;
 
@@ -474,5 +474,5 @@ const RowLink = styled(Link)`
 `;
 
 const Pagination = styled(PaginationNavigation)`
-  padding: 9px 0;
+  padding-top: 26px;
 `;

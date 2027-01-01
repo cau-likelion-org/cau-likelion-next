@@ -151,7 +151,7 @@ export default RecruitDashboardSection;
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 38px;
+  gap: 40px;
   width: 100%;
 `;
 

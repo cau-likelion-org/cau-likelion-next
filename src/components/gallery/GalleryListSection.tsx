@@ -603,7 +603,7 @@ const Intro = styled(PageHeader)`
   gap: 24px;
   padding-bottom: 64px;
 
-  @media (max-width: 600px) {
+  ${media.xs} {
     padding-top: 52px;
   }
 `;
@@ -645,6 +645,7 @@ const PaginationRow = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
+  padding-top: 4px;
 `;
 
 const CardGrid = styled.div`

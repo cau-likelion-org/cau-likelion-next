@@ -136,6 +136,7 @@ const Wrapper = styled.div<{ $invalid: boolean }>`
 const Input = styled.input`
   flex: 1 0 80px;
   min-width: 0;
+  padding: 0 4px;
   border: none;
   outline: none;
   background: none;

@@ -33,7 +33,6 @@ export default FaqSection;
 const Wrapper = styled.div`
   ${textContainerCss}
   padding-top: 80px;
-  padding-bottom: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,7 +41,6 @@ const Wrapper = styled.div`
 
   ${media.xs} {
     padding-top: 60px;
-    padding-bottom: 0;
   }
 `;
 

@@ -251,6 +251,7 @@ const PaginationRow = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
+  padding-top: 4px;
 `;
 
 const CardGrid = styled.div`

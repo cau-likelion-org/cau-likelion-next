@@ -289,5 +289,5 @@ const PlaceField = styled(TextField)`
 `;
 
 const Pagination = styled(PaginationNavigation)`
-  padding: 9px 0;
+  padding: 26px 0 9px;
 `;

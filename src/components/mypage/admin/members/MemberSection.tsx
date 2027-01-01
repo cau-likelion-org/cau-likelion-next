@@ -317,123 +317,120 @@ const MemberSection = ({
         />
       </FilterRow>
 
-      <HeaderRow $editing={isEditing}>
-        <HeadCell>이름</HeadCell>
-        <HeadCell>마지막 활동 기수</HeadCell>
-        <HeadCell>파트</HeadCell>
-        <HeadCell>로그인 이메일</HeadCell>
-        <HeadCell>권한</HeadCell>
-        {isEditing && <span aria-hidden />}
-      </HeaderRow>
+      <Table>
+        <HeaderRow $editing={isEditing}>
+          <HeadCell>이름</HeadCell>
+          <HeadCell>마지막 활동 기수</HeadCell>
+          <HeadCell>파트</HeadCell>
+          <HeadCell>로그인 이메일</HeadCell>
+          <HeadCell>권한</HeadCell>
+          {isEditing && <span aria-hidden />}
+        </HeaderRow>
 
-      {isLoading ? (
-        <LoadingArea minHeight={240} />
-      ) : isError ? (
-        <TableEmptyState variant="error" />
-      ) : visibleMembers.length === 0 ? (
-        <TableEmptyState message="조건에 맞는 회원이 없습니다." />
-      ) : (
-        <Body>
-          {pageMembers.map((member, index) => {
-            const edit = edits.get(member.id);
-            const generationValue = edit?.generationNumber ?? String(member.generationNumber ?? '');
-            const effectiveGenerationNumber =
-              edit?.generationNumber !== undefined ? Number(edit.generationNumber) : member.generationNumber;
-            const generationParts = excludeCommonPart(
-              generations.find((g) => g.number === effectiveGenerationNumber)?.parts ?? [],
-            );
-            const roleValue = ROLE_LABEL[edit?.role ?? member.role];
-            const partId = edit?.partId !== undefined ? edit.partId : member.partId;
-            const partValue = generationParts.find((part) => part.id === partId)?.name ?? NO_PART_LABEL;
-            const emailValue = edit?.email ?? member.email;
-            const isEmailFormatInvalidValue = isEmailFormatInvalid(emailValue);
-            const isEmailDuplicateValue =
-              !isEmailFormatInvalidValue && (isEmailDuplicate(member) || conflictIds.has(member.id));
-            const emailErrorText = isEmailFormatInvalidValue
-              ? '이메일 형식에 맞지 않습니다.'
-              : isEmailDuplicateValue
-                ? '이미 등록된 이메일입니다.'
-                : undefined;
+        {isLoading ? (
+          <LoadingArea minHeight={240} />
+        ) : isError ? (
+          <TableEmptyState variant="error" />
+        ) : visibleMembers.length === 0 ? (
+          <TableEmptyState message="조건에 맞는 회원이 없습니다." />
+        ) : (
+          <Body>
+            {pageMembers.map((member, index) => {
+              const edit = edits.get(member.id);
+              const generationValue = edit?.generationNumber ?? String(member.generationNumber ?? '');
+              const effectiveGenerationNumber =
+                edit?.generationNumber !== undefined ? Number(edit.generationNumber) : member.generationNumber;
+              const generationParts = excludeCommonPart(
+                generations.find((g) => g.number === effectiveGenerationNumber)?.parts ?? [],
+              );
+              const roleValue = ROLE_LABEL[edit?.role ?? member.role];
+              const partId = edit?.partId !== undefined ? edit.partId : member.partId;
+              const partValue = generationParts.find((part) => part.id === partId)?.name ?? NO_PART_LABEL;
+              const emailValue = edit?.email ?? member.email;
+              const isEmailFormatInvalidValue = isEmailFormatInvalid(emailValue);
+              const isEmailDuplicateValue =
+                !isEmailFormatInvalidValue && (isEmailDuplicate(member) || conflictIds.has(member.id));
+              const emailErrorText = isEmailFormatInvalidValue
+                ? '이메일 형식에 맞지 않습니다.'
+                : isEmailDuplicateValue
+                  ? '이미 등록된 이메일입니다.'
+                  : undefined;
 
-            return (
-              <Row key={member.id} $editing={isEditing} $divider={index !== pageMembers.length - 1}>
-                {isEditing ? (
-                  <NameInput
-                    value={edit?.name ?? member.name}
-                    aria-label={`${member.name} 이름 수정`}
-                    onChange={(event) => changeName(member, event.target.value)}
-                  />
-                ) : (
-                  <NameCell>{member.name}</NameCell>
-                )}
-                {isEditing ? (
-                  <CellInput
-                    aria-label={`${member.name} 마지막 활동 기수 수정`}
-                    value={generationValue}
-                    onChange={(event) => changeGeneration(member, event.target.value, partValue)}
-                  />
-                ) : (
-                  <Cell>{member.generationNumber ?? '-'}</Cell>
-                )}
-                {isEditing ? (
-                  <TextSelect
-                    tone="cell"
-                    value={partValue}
-                    options={[NO_PART_LABEL, ...generationParts.map((part) => part.name)]}
-                    onChange={(label) => changePart(member, label, generationParts)}
-                    ariaLabel={`${member.name} 파트 수정`}
-                  />
-                ) : (
-                  <Cell>{member.partName ?? '-'}</Cell>
-                )}
-                {isEditing ? (
-                  <EmailFieldColumn>
-                    <CellInput
-                      type="email"
-                      value={emailValue}
-                      $invalid={isEmailFormatInvalidValue || isEmailDuplicateValue}
-                      aria-label={`${member.name} 이메일 수정`}
-                      onChange={(event) => changeEmail(member, event.target.value)}
+              return (
+                <Row key={member.id} $editing={isEditing} $divider={index !== pageMembers.length - 1}>
+                  {isEditing ? (
+                    <NameInput
+                      value={edit?.name ?? member.name}
+                      aria-label={`${member.name} 이름 수정`}
+                      onChange={(event) => changeName(member, event.target.value)}
                     />
-                    {emailErrorText && <FieldDescription $status="negative">{emailErrorText}</FieldDescription>}
-                  </EmailFieldColumn>
-                ) : (
-                  <Cell>{member.email}</Cell>
-                )}
-                {isEditing ? (
-                  <TextSelect
-                    tone="cell"
-                    value={roleValue}
-                    options={ROLE_OPTIONS.map((role) => ROLE_LABEL[role])}
-                    onChange={(label) => changeRole(member, label)}
-                    ariaLabel={`${member.name} 권한 수정`}
-                  />
-                ) : (
-                  <Cell>{roleValue}</Cell>
-                )}
-                {isEditing && (
-                  <Button
-                    variant="outlined"
-                    color="assistive"
-                    size="small"
-                    onClick={() => setDeleteTargetId(member.id)}
-                  >
-                    삭제
-                  </Button>
-                )}
-              </Row>
-            );
-          })}
-        </Body>
-      )}
-      {!isLoading && !isError && visibleMembers.length > 0 && (
-        <PaginationNavigation
-          variant="compact"
-          currentPage={currentPage}
-          totalPage={totalPage}
-          onPageChange={setPage}
-        />
-      )}
+                  ) : (
+                    <NameCell>{member.name}</NameCell>
+                  )}
+                  {isEditing ? (
+                    <CellInput
+                      aria-label={`${member.name} 마지막 활동 기수 수정`}
+                      value={generationValue}
+                      onChange={(event) => changeGeneration(member, event.target.value, partValue)}
+                    />
+                  ) : (
+                    <Cell>{member.generationNumber ?? '-'}</Cell>
+                  )}
+                  {isEditing ? (
+                    <TextSelect
+                      tone="cell"
+                      value={partValue}
+                      options={[NO_PART_LABEL, ...generationParts.map((part) => part.name)]}
+                      onChange={(label) => changePart(member, label, generationParts)}
+                      ariaLabel={`${member.name} 파트 수정`}
+                    />
+                  ) : (
+                    <Cell>{member.partName ?? '-'}</Cell>
+                  )}
+                  {isEditing ? (
+                    <EmailFieldColumn>
+                      <CellInput
+                        type="email"
+                        value={emailValue}
+                        $invalid={isEmailFormatInvalidValue || isEmailDuplicateValue}
+                        aria-label={`${member.name} 이메일 수정`}
+                        onChange={(event) => changeEmail(member, event.target.value)}
+                      />
+                      {emailErrorText && <FieldDescription $status="negative">{emailErrorText}</FieldDescription>}
+                    </EmailFieldColumn>
+                  ) : (
+                    <Cell>{member.email}</Cell>
+                  )}
+                  {isEditing ? (
+                    <TextSelect
+                      tone="cell"
+                      value={roleValue}
+                      options={ROLE_OPTIONS.map((role) => ROLE_LABEL[role])}
+                      onChange={(label) => changeRole(member, label)}
+                      ariaLabel={`${member.name} 권한 수정`}
+                    />
+                  ) : (
+                    <Cell>{roleValue}</Cell>
+                  )}
+                  {isEditing && (
+                    <Button
+                      variant="outlined"
+                      color="assistive"
+                      size="small"
+                      onClick={() => setDeleteTargetId(member.id)}
+                    >
+                      삭제
+                    </Button>
+                  )}
+                </Row>
+              );
+            })}
+          </Body>
+        )}
+        {!isLoading && !isError && visibleMembers.length > 0 && (
+          <Pagination variant="compact" currentPage={currentPage} totalPage={totalPage} onPageChange={setPage} />
+        )}
+      </Table>
       {deleteTargetId !== null && (
         <Alert
           size="medium"
@@ -454,7 +451,7 @@ export default MemberSection;
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 42px;
   width: 100%;
   padding: 0 14px;
 `;
@@ -488,6 +485,12 @@ const SearchField = styled(TextField)`
   max-width: 290px;
 `;
 
+const Table = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+`;
+
 const GRID = '90px 130px 118px 354px 80px';
 const GRID_EDITING = '90px 130px 118px 255px 80px 51px';
 
@@ -516,9 +519,17 @@ const Row = styled.div<{ $editing: boolean; $divider: boolean }>`
   gap: 20px;
   align-items: center;
   width: 100%;
-  padding-bottom: 20px;
 
-  ${(props) => props.$divider && `border-bottom: 1px solid ${Line.normal};`}
+  ${(props) =>
+    props.$divider &&
+    `
+    padding-bottom: 20px;
+    border-bottom: 1px solid ${Line.normal};
+  `}
+`;
+
+const Pagination = styled(PaginationNavigation)`
+  padding-top: 18px;
 `;
 
 const NameCell = styled.div`

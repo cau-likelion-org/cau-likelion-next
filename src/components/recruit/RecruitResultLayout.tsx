@@ -53,7 +53,7 @@ const Header = styled(RecruitPageHeader)<{ $hasGraphic: boolean }>`
       props.$hasGraphic
         ? css`
             gap: 24px;
-            padding-top: 72px;
+            padding-top: 80px;
 
             h1 {
               ${typographyCss(Typography.display3.bold)}

@@ -65,7 +65,7 @@ const BottomAction = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 60px 20px 40px;
+  padding: 60px 20px 0;
 
   ${media.xs} {
     padding: 22px 20px 0;

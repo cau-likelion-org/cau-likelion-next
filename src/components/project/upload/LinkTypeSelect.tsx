@@ -17,6 +17,12 @@ const LINK_TYPE_ICON: Record<string, ReactNode> = {
   Behance: <IcBehance width={20} height={14} />,
 };
 
+const TRIGGER_ICON: Record<string, ReactNode> = {
+  Web: <IcLink width={24} height={24} />,
+  GitHub: <IcGithub width={24} height={24} />,
+  Behance: <IcBehance width={24} height={24} />,
+};
+
 const LinkTypeSelect = ({
   value,
   options,
@@ -38,7 +44,7 @@ const LinkTypeSelect = ({
 
   return (
     <LinkTypeWrapper ref={wrapperRef} onKeyDownCapture={handleKeyDown} onBlur={handleBlur}>
-      <Select
+      <IconSelect
         ref={triggerRef}
         value={value}
         onClick={() => setIsOpen((prev) => !prev)}
@@ -47,7 +53,7 @@ const LinkTypeSelect = ({
         aria-controls={listId}
         aria-label="링크 타입 선택"
         hideValue
-        leadingIcon={LINK_TYPE_ICON[value]}
+        leadingIcon={TRIGGER_ICON[value]}
       />
       {isOpen && (
         <MenuPositioner>
@@ -73,6 +79,12 @@ const LinkTypeWrapper = styled.div`
   position: relative;
   flex-shrink: 0;
   width: fit-content;
+`;
+
+const IconSelect = styled(Select)`
+  [role='combobox'] > span:last-child {
+    padding: 4px;
+  }
 `;
 
 const MenuPositioner = styled.div`

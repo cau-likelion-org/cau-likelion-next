@@ -15,10 +15,6 @@ const Wrapper = styled(PageHeader)`
   padding-bottom: 52px;
 
   ${media.xs} {
-    padding-bottom: 32px;
-  }
-
-  @media (max-width: 600px) {
-    padding: 52px 20px;
+    padding-top: 52px;
   }
 `;

@@ -308,21 +308,18 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 80px 20px 68px;
+  padding: 80px 20px 0;
 
   ${media.xs} {
-    padding-top: 44px;
-    padding-bottom: 0;
+    padding-top: 52px;
   }
 `;
 
 const CompleteWrapper = styled(Wrapper)`
   padding-top: 0;
-  padding-bottom: 20px;
 
   ${media.xs} {
     padding-top: 0;
-    padding-bottom: 0;
   }
 `;
 

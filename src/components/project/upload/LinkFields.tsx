@@ -54,7 +54,7 @@ const LinkFields = ({
         </LinkRowWrapper>
       ))}
       <AddLinkButton type="button" onClick={handleAddLinkRow} aria-label="링크 추가">
-        <IcAdd width={20} height={20} />
+        <IcAdd width={24} height={24} />
       </AddLinkButton>
     </>
   );
