@@ -103,6 +103,7 @@ const CancelReservationButton = ({
 };
 
 const SAVE_FAILED_MESSAGE = '저장하지 못했습니다. 다시 시도해 주세요.';
+const INTERVIEW_DELETE_NOTICE = '불합격으로 바꾼 지원자의 면접 정보가 삭제됩니다.';
 const RESULT_LOCKED_MESSAGE = '최종 결과 예약을 취소한 후\n수정해 주세요.';
 
 // 같은 결과끼리 묶어 결과마다 한 번씩 저장한다
@@ -136,7 +137,7 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
   const [interviewPending, setInterviewPending] = useState<Record<number, InterviewInfo>>({});
   const [selected, setSelected] = useState<ReadonlyMap<number, ResultApplicant>>(new Map());
   const [templatePending, setTemplatePending] = useState<Partial<Record<ResultTemplateType, string>>>({});
-  const [confirm, setConfirm] = useState<{ heading: string; onConfirm: () => void } | null>(null);
+  const [confirm, setConfirm] = useState<{ heading: string; body?: string; onConfirm: () => void } | null>(null);
   const [notice, setNotice] = useState('');
 
   const resultRef = useRef<HTMLElement>(null);
@@ -259,12 +260,18 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
 
   const [selectedApplicant] = selected.values();
 
-  const confirmOrRun = (run: () => void, heading = '변경사항을 저장하시겠습니까?') =>
-    setConfirm({ heading: isPublished ? PUBLISHED_CONFIRM : heading, onConfirm: run });
+  const confirmOrRun = (run: () => void, body?: string) =>
+    setConfirm({ heading: isPublished ? PUBLISHED_CONFIRM : '변경사항을 저장하시겠습니까?', body, onConfirm: run });
 
   const saveResults = () => {
     if (isLocked) return;
-    confirmOrRun(() => resultMutation.mutate(resultPending));
+    const deletesInterview =
+      stage === 'DOCUMENT' &&
+      Object.entries(resultPending).some(([id, result]) => {
+        const applicant = changedApplicants.get(Number(id));
+        return result === 'FAIL' && (!!applicant?.interview || !!applicant?.interviewResult);
+      });
+    confirmOrRun(() => resultMutation.mutate(resultPending), deletesInterview ? INTERVIEW_DELETE_NOTICE : undefined);
   };
 
   const saveInterviews = () => {
@@ -368,6 +375,7 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
       {confirm && (
         <Alert
           heading={confirm.heading}
+          body={confirm.body}
           onDimmerClick={() => setConfirm(null)}
           actions={[
             { label: '취소', variant: 'assistive', onClick: () => setConfirm(null) },
