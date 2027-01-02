@@ -177,9 +177,13 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
     onSuccess: (_, results) => {
       setResultPending((prev) => omitSaved(prev, results));
       const resultKey = stage === 'DOCUMENT' ? 'documentResult' : 'interviewResult';
-      updateSelected((applicant) =>
-        applicant.id in results ? { ...applicant, [resultKey]: results[applicant.id] } : applicant,
-      );
+      updateSelected((applicant) => {
+        if (!(applicant.id in results)) return applicant;
+        const updated = { ...applicant, [resultKey]: results[applicant.id] };
+        return stage === 'DOCUMENT' && results[applicant.id] === 'FAIL'
+          ? { ...updated, interview: undefined, interviewResult: undefined }
+          : updated;
+      });
       if (stage === 'DOCUMENT') {
         setInterviewPending((prev) =>
           Object.fromEntries(Object.entries(prev).filter(([id]) => (results[Number(id)] ?? 'PASS') === 'PASS')),
