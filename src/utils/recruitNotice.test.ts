@@ -16,6 +16,8 @@ const source: RecruitNoticeSource = {
   interviewEndAt: '2027-03-19T18:00:00',
   finalResultVisible: true,
   finalResultAt: '2027-03-21T12:00:00',
+  documentResultPublishAt: '2027-03-13T12:00:00',
+  finalResultPublishAt: '2027-03-21T12:00:00',
   resultCheckEndAt: null,
   otVisible: true,
   otAt: '2027-03-27T14:00:00',
@@ -69,8 +71,22 @@ describe('toRecruitInfo', () => {
     ]);
   });
 
+  it('발표 완료는 공고 일정의 발표일이 아니라 결과 공개 시각을 따른다', () => {
+    const delayed = { ...source, documentResultPublishAt: '2027-03-13T18:00:00', finalResultPublishAt: null };
+
+    expect(toRecruitInfo(delayed, kst('2027-03-13T12:00:00')).phase).toBe('APPLY_CLOSED');
+    expect(toRecruitInfo(delayed, kst('2027-03-13T18:00:00')).phase).toBe('DOCUMENT_ANNOUNCED');
+    expect(toRecruitInfo(delayed, kst('2027-03-21T12:00:00')).phase).toBe('DOCUMENT_ANNOUNCED');
+  });
+
+  it('결과 공개 전이면 발표일이 지나도 접수 마감으로 둔다', () => {
+    const unpublished = { ...source, documentResultPublishAt: null, finalResultPublishAt: null };
+
+    expect(toRecruitInfo(unpublished, kst('2027-03-22T00:00:00')).phase).toBe('APPLY_CLOSED');
+  });
+
   it('날짜가 비어 있는 일정은 단계 계산에서 건너뛴다', () => {
-    const withoutDates = { ...source, documentResultVisible: false, documentResultAt: null, otAt: null };
+    const withoutDates = { ...source, documentResultPublishAt: null, otAt: null };
 
     expect(toRecruitInfo(withoutDates, kst('2027-03-15T00:00:00')).phase).toBe('APPLY_CLOSED');
     expect(toRecruitInfo(withoutDates, kst('2027-03-21T12:00:00')).phase).toBe('FINAL_ANNOUNCED');

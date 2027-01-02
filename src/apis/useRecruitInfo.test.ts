@@ -17,6 +17,8 @@ const NOTICE: RoundNoticeResponse = {
   interviewEndAt: '2027-03-19T18:00:00',
   finalResultVisible: true,
   finalResultAt: '2027-03-21T12:00:00',
+  documentResultPublishAt: null,
+  finalResultPublishAt: null,
   resultCheckEndAt: null,
   otVisible: true,
   otAt: '2027-03-25T19:00:00',

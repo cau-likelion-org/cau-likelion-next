@@ -57,6 +57,8 @@ export interface RoundNoticeResponse {
   interviewEndAt: string | null;
   finalResultVisible: boolean;
   finalResultAt: string | null;
+  documentResultPublishAt: string | null;
+  finalResultPublishAt: string | null;
   resultCheckEndAt: string | null;
   otVisible: boolean;
   otAt: string | null;

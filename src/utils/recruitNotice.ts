@@ -64,13 +64,21 @@ const getPhase = (now: Date, { start, end, documentResult, finalResult, resultCl
 export const toRecruitInfo = (source: RecruitNoticeSource, now = new Date()): RecruitInfo => {
   const start = parseKstDateTime(source.applyStartAt);
   const end = parseKstDateTime(source.applyEndAt);
+  const documentResultPublish = parseOptional(source.documentResultPublishAt);
+  const finalResultPublish = parseOptional(source.finalResultPublishAt);
   const documentResult = parseOptional(source.documentResultAt);
   const interviewStart = parseOptional(source.interviewStartAt);
   const interviewEnd = parseOptional(source.interviewEndAt);
   const finalResult = parseOptional(source.finalResultAt);
   // 최종 결과를 예약하기 전에는 결과 확인 종료일이 비어 있어 OT 일시를 대신 쓴다
   const resultClosed = parseOptional(source.resultCheckEndAt ?? source.otAt);
-  const phase = getPhase(now, { start, end, documentResult, finalResult, resultClosed });
+  const phase = getPhase(now, {
+    start,
+    end,
+    documentResult: documentResultPublish,
+    finalResult: finalResultPublish,
+    resultClosed,
+  });
   const applyPeriod = `${toDateTimeLabel(start)} ~ ${toDateTimeLabel(end)}`;
 
   const schedules: RecruitSchedule[] = [{ label: '서류 접수', period: applyPeriod }];
