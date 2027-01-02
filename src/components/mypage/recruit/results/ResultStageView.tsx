@@ -19,7 +19,7 @@ import {
 } from 'src/apis/recruitmentAdmin';
 import useNotifyDirty from 'src/hooks/useNotifyDirty';
 import useTokenStore from 'src/store/useTokenStore';
-import { getServerMessage } from '@utils/index';
+import { getServerErrorCode, getServerMessage } from '@utils/index';
 import { parseKstDateTime, toDateTimeLabel } from '@utils/date';
 import { Label, Orange } from '@utils/constant/color';
 import { Typography, typographyCss } from '@utils/constant/typography';
@@ -103,6 +103,7 @@ const CancelReservationButton = ({
 };
 
 const SAVE_FAILED_MESSAGE = '저장하지 못했습니다. 다시 시도해 주세요.';
+const RESULT_LOCKED_MESSAGE = '최종 결과 예약을 취소한 후\n수정해 주세요.';
 
 // 같은 결과끼리 묶어 결과마다 한 번씩 저장한다
 const groupByResult = (results: Record<number, ApplicationResult>) =>
@@ -173,7 +174,8 @@ const ResultStageView = ({ stage, data, parts, onToast, onDirtyChange }: ResultS
         await saveApplicantResults(stage, { applicationIds, result: result as ApplicationResult }, tokenState);
       }
     },
-    onError: showError,
+    onError: (error) =>
+      getServerErrorCode(error) === 'RECRUITMENT_RESULT_LOCKED' ? setNotice(RESULT_LOCKED_MESSAGE) : showError(error),
     onSuccess: (_, results) => {
       setResultPending((prev) => omitSaved(prev, results));
       const resultKey = stage === 'DOCUMENT' ? 'documentResult' : 'interviewResult';
